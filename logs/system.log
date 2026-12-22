@@ -13392,3 +13392,64 @@ ValueError: invalid literal for int() with base 10: 'null'
 2026-12-22 13:02:34,307 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
 2026-12-22 13:02:34,327 [INFO] database: Database connection pool initialized successfully.
 2026-12-22 13:02:34,331 [ERROR] database: SQL FetchOne Error: Query: SELECT is_protected FROM roles WHERE id = %s | Error: 1054 (42S22): Unknown column 'is_protected' in 'SELECT'
+2026-12-22 17:35:25,982 [INFO] database: Initializing MySQL connection pool...
+2026-12-22 17:35:26,161 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-22 17:35:26,161 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-22 17:35:26,161 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-22 17:35:26,201 [INFO] database: Database connection pool initialized successfully.
+2026-12-22 17:35:29,947 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-22 17:35:29,947 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-22 17:35:32,140 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-22 17:35:32,445 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-22 17:35:32,477 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-22 17:35:32,541 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-22 17:35:32,697 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-22 17:35:32,709 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:32] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-22 17:35:45,032 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-22 17:35:45,265 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-22 17:35:45,316 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-22 17:35:45,316 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-22 17:35:45,346 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-22 17:35:45,585 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:35:45,599 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:45] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-22 17:35:50,078 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "GET /billing/ HTTP/1.1" 200 -
+2026-12-22 17:35:50,093 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-22 17:35:50,240 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-22 17:35:50,248 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-22 17:35:50,345 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "GET /static/js/billing_customer.js HTTP/1.1" 200 -
+2026-12-22 17:35:50,527 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:35:51,014 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:51] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-22 17:35:59,701 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:59] "GET /dashboard/roles HTTP/1.1" 200 -
+2026-12-22 17:35:59,746 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-22 17:35:59,775 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:59] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-22 17:35:59,967 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:35:59] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-22 17:36:00,023 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:00] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:36:00,054 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:00] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-22 17:36:10,004 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:10] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:36:20,004 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:36:30,002 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:36:40,020 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:36:50,002 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:36:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:00,263 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:00] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:10,272 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:10] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:20,280 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:30,272 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:40,287 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:37:50,276 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:37:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:38:40,275 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:38:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:39:40,285 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:39:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:40:12,921 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:40:12] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:40:20,288 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:40:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:40:30,280 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:40:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:40:40,290 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:40:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:40:50,283 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:40:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:41:00,284 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:41:00] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:41:10,268 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:41:10] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:41:40,283 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:41:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:42:40,277 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:42:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:43:40,279 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:43:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:44:40,278 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:44:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:45:40,275 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:45:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:46:40,287 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:46:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-22 17:47:40,291 [INFO] werkzeug: 127.0.0.1 - - [22/Dec/2026 17:47:40] "GET /notifications/get_notifications HTTP/1.1" 200 -

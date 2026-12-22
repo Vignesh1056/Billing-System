@@ -1,0 +1,498 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Settings & Configuration</h4>
+</div>
+
+<form id="settingsForm" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-4 animate__animated animate__fadeIn">
+        <div class="col-lg-8">
+            <div class="dashboard-card p-4 mb-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-building me-2 text-primary"></i> General Information</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Company Name</label>
+                        <input type="text" class="form-control" name="company_name" value="{{ company.company_name or '' }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Tagline</label>
+                        <input type="text" class="form-control" name="tagline" value="{{ company.tagline or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Owner Name</label>
+                        <input type="text" class="form-control" name="owner_name" value="{{ company.owner_name or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Timezone</label>
+                        <input type="text" class="form-control" name="timezone" value="{{ company.timezone or 'Asia/Kolkata' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Store Name</label>
+                        <input type="text" class="form-control" name="store_name" value="{{ company.store_name or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">GST Number</label>
+                        <input type="text" class="form-control" name="gst_number" value="{{ company.gst_number or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">PAN Number</label>
+                        <input type="text" class="form-control" name="pan_number" value="{{ company.pan_number or '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card p-4 mb-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-map-marker-alt me-2 text-danger"></i> Contact & Location</h5>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Address</label>
+                        <textarea class="form-control" name="address" rows="2">{{ company.address or '' }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">City</label>
+                        <input type="text" class="form-control" name="city" value="{{ company.city or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">State</label>
+                        <input type="text" class="form-control" name="state" value="{{ company.state or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Pincode</label>
+                        <input type="text" class="form-control" name="pincode" value="{{ company.pincode or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Phone Number</label>
+                        <input type="text" class="form-control" name="phone" value="{{ company.phone or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Mobile Number</label>
+                        <input type="text" class="form-control" name="mobile" value="{{ company.mobile or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Email Address</label>
+                        <input type="email" class="form-control" name="email" value="{{ company.email or '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">WhatsApp Number</label>
+                        <input type="text" class="form-control" name="whatsapp_number" value="{{ company.whatsapp_number or '' }}" placeholder="For WhatsApp Invoicing">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Website</label>
+                        <input type="text" class="form-control" name="website" value="{{ company.website or '' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-file-invoice-dollar me-2 text-success"></i> Billing & Bank Details</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Currency Symbol</label>
+                        <input type="text" class="form-control" name="currency_symbol" value="{{ company.currency_symbol or '₹' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Currency Name</label>
+                        <input type="text" class="form-control" name="currency_name" value="{{ company.currency_name or 'INR' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Invoice Prefix</label>
+                        <input type="text" class="form-control" name="invoice_prefix" value="{{ company.invoice_prefix or 'INV-' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Employee Prefix</label>
+                        <input type="text" class="form-control" name="employee_prefix" value="{{ company.employee_prefix or 'EMP' }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Bank Account Details (Printed on Invoice)</label>
+                        <textarea class="form-control" name="bank_details" rows="3" placeholder="Bank Name, Acc No, IFSC Code">{{ company.bank_details or '' }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">UPI ID</label>
+                        <input type="text" class="form-control" name="upi_id" value="{{ company.upi_id or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Upload UPI QR Code</label>
+                        <input type="file" class="form-control" name="qr_file" accept="image/*">
+                        {% if company.qr_code_path %}
+                        <small class="text-success"><i class="fas fa-check-circle"></i> QR Code uploaded</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Invoice Footer text (Terms & Conditions)</label>
+                        <textarea class="form-control" name="invoice_footer" rows="2">{{ company.invoice_footer or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-sliders-h me-2 text-primary"></i> Application Modules</h5>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Feature Toggles</h6>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="d-block fw-semibold">Enable GST Processing</span>
+                                <span class="text-xs text-muted">Automatically calculate GST in POS</span>
+                            </div>
+                            <div class="form-check form-switch fs-5">
+                                <input class="form-check-input cursor-pointer" type="checkbox" name="gst_enabled" {% if company.gst_enabled %}checked{% endif %}>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="d-block fw-semibold">Enable Global Discounts</span>
+                                <span class="text-xs text-muted">Allow cashiers to apply discounts</span>
+                            </div>
+                            <div class="form-check form-switch fs-5">
+                                <input class="form-check-input cursor-pointer" type="checkbox" name="discount_enabled" {% if company.discount_enabled %}checked{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Accepted Payment Methods</h6>
+                        <div class="row g-2">
+                            {% set enabled_methods = company.payment_methods_enabled or '["Cash", "UPI", "Credit Card"]' %}
+                            
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Cash" id="pm_cash" {% if 'Cash' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_cash">Cash</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="UPI" id="pm_upi" {% if 'UPI' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_upi">UPI</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Credit Card" id="pm_cc" {% if 'Credit Card' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_cc">Credit Card</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Debit Card" id="pm_dc" {% if 'Debit Card' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_dc">Debit Card</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Debit Card" id="pm_dc" {% if 'Debit Card' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_dc">Debit Card</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Bank Transfer" id="pm_bt" {% if 'Bank Transfer' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_bt">Bank Transfer</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Cheque" id="pm_ch" {% if 'Cheque' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_ch">Cheque</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Wallet" id="pm_wa" {% if 'Wallet' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_wa">Wallet</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="payment_methods" value="Split Payment" id="pm_sp" {% if 'Split Payment' in enabled_methods %}checked{% endif %}>
+                                    <label class="form-check-label" for="pm_sp">Split Payment</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-4 mt-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-print me-2 text-primary"></i> Invoice Design</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Paper Size</label>
+                        <select class="form-select" name="invoice_paper_size">
+                            <option value="A4" {% if (company.invoice_paper_size or 'A4') == 'A4' %}selected{% endif %}>A4</option>
+                            <option value="A5" {% if company.invoice_paper_size == 'A5' %}selected{% endif %}>A5</option>
+                            <option value="thermal" {% if company.invoice_paper_size == 'thermal' %}selected{% endif %}>Thermal (80mm)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Font</label>
+                        <select class="form-select" name="invoice_font">
+                            <option value="Inter" {% if (company.invoice_font or 'Inter') == 'Inter' %}selected{% endif %}>Inter (Default)</option>
+                            <option value="Roboto" {% if company.invoice_font == 'Roboto' %}selected{% endif %}>Roboto</option>
+                            <option value="Poppins" {% if company.invoice_font == 'Poppins' %}selected{% endif %}>Poppins</option>
+                            <option value="Lato" {% if company.invoice_font == 'Lato' %}selected{% endif %}>Lato</option>
+                            <option value="Noto Sans" {% if company.invoice_font == 'Noto Sans' %}selected{% endif %}>Noto Sans</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Accent Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="invoice_primary_color" value="{{ company.invoice_primary_color or '#2563EB' }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Layout Template</label>
+                        <div class="row g-3 mt-1">
+                            {% set layout = company.invoice_layout or 'classic' %}
+                            <div class="col-md-4">
+                                <label class="d-block cursor-pointer">
+                                    <input type="radio" name="invoice_layout" value="classic" class="d-none layout-radio" {% if layout == 'classic' %}checked{% endif %}>
+                                    <div class="border rounded p-2 text-center layout-card {% if layout == 'classic' %}border-primary{% endif %}" style="font-size:0.75rem;">
+                                        <div class="bg-secondary bg-opacity-25 rounded mb-1" style="height:18px;"></div>
+                                        <div class="d-flex gap-1 mb-1"><div class="bg-secondary bg-opacity-25 rounded flex-fill" style="height:10px;"></div><div class="bg-secondary bg-opacity-25 rounded flex-fill" style="height:10px;"></div></div>
+                                        <div class="bg-secondary bg-opacity-10 rounded" style="height:40px;"></div>
+                                        <div class="fw-semibold mt-2">Classic</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="d-block cursor-pointer">
+                                    <input type="radio" name="invoice_layout" value="modern" class="d-none layout-radio" {% if layout == 'modern' %}checked{% endif %}>
+                                    <div class="border rounded p-2 text-center layout-card {% if layout == 'modern' %}border-primary{% endif %}" style="font-size:0.75rem;">
+                                        <div class="rounded mb-1" style="height:18px; background: {{ company.invoice_primary_color or '#2563EB' }};"></div>
+                                        <div class="d-flex gap-1 mb-1"><div class="bg-secondary bg-opacity-25 rounded flex-fill" style="height:10px;"></div><div class="bg-secondary bg-opacity-25 rounded flex-fill" style="height:10px;"></div></div>
+                                        <div class="bg-secondary bg-opacity-10 rounded" style="height:40px;"></div>
+                                        <div class="fw-semibold mt-2">Modern</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="d-block cursor-pointer">
+                                    <input type="radio" name="invoice_layout" value="thermal" class="d-none layout-radio" {% if layout == 'thermal' %}checked{% endif %}>
+                                    <div class="border rounded p-2 text-center layout-card {% if layout == 'thermal' %}border-primary{% endif %}" style="font-size:0.75rem;">
+                                        <div class="text-center fw-bold mb-1" style="font-size:0.65rem;">RECEIPT</div>
+                                        <div class="bg-secondary bg-opacity-10 rounded mb-1" style="height:50px;"></div>
+                                        <div class="border-top pt-1" style="font-size:0.65rem;">Thank you!</div>
+                                        <div class="fw-semibold mt-1">Thermal</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-primary fw-bold px-5 py-2 shadow"><i class="fas fa-save me-2"></i> Save All Settings</button>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Logo Upload -->
+            <div class="dashboard-card p-4 mb-4 text-center">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3 text-start"><i class="fas fa-image me-2 text-info"></i> Company Logo</h5>
+                
+                <div class="mb-3 d-flex justify-content-center align-items-center bg-body-tertiary rounded border border-secondary" style="height: 150px;">
+                    {% if company.logo_path %}
+                    <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Company Logo" class="img-fluid" style="max-height: 130px;">
+                    {% else %}
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                    {% endif %}
+                </div>
+                <input type="file" class="form-control form-control-sm" name="logo_file" accept="image/*">
+                <p class="text-xs text-muted mt-2 text-start">Upload a high-quality logo (PNG/JPG). This logo will appear on all invoices, login screens, and headers automatically.</p>
+                
+                <hr>
+                <h6 class="fw-bold text-start mb-3"><i class="fas fa-icons text-warning me-2"></i> Company Favicon</h6>
+                <div class="mb-3 d-flex justify-content-center align-items-center bg-body-tertiary rounded border border-secondary" style="height: 64px;">
+                    {% if company.favicon_path %}
+                    <img src="{{ url_for('uploaded_file', filename=company.favicon_path) }}" alt="Favicon" class="img-fluid" style="max-height: 48px;">
+                    {% else %}
+                    <i class="fas fa-icons fa-2x text-muted"></i>
+                    {% endif %}
+                </div>
+                <input type="file" class="form-control form-control-sm" name="favicon_file" accept="image/x-icon,image/png,image/jpeg">
+                <p class="text-xs text-muted mt-2 text-start">Upload a small square icon for browser tabs.</p>
+            </div>
+
+            <!-- Database Backup Module -->
+            <div class="dashboard-card p-4 mb-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-database me-2 text-warning"></i> Database Backup & Restore</h5>
+                <p class="text-muted text-sm mb-4">Generate a full SQL backup of your entire billing and inventory database. Recommended to run daily.</p>
+                <div class="d-flex flex-column gap-2">
+                    <button type="button" class="btn btn-warning w-100 fw-bold text-dark" onclick="triggerBackup()" id="backupBtn">
+                        <i class="fas fa-download me-2"></i> Create Backup Now
+                    </button>
+                    <button type="button" class="btn btn-outline-danger w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#restoreModal">
+                        <i class="fas fa-upload me-2"></i> Restore Database
+                    </button>
+                </div>
+            </div>
+            
+            <div class="dashboard-card p-4">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-palette me-2 text-success"></i> Appearance</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-sm fw-semibold">Default to Dark Mode</span>
+                    <div class="form-check form-switch fs-5">
+                        <input class="form-check-input cursor-pointer" type="checkbox" name="dark_mode_default" id="themeSwitch" {% if company.dark_mode_default %}checked{% endif %}>
+                    </div>
+                </div>
+                <p class="text-xs text-muted">Toggle the default application theme across all screens.</p>
+                
+                <hr>
+                <h6 class="fw-bold mb-3">Custom Theme Colors</h6>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label text-muted text-xs fw-semibold">Primary Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_primary" value="{{ company.theme_colors.primary if company.theme_colors else '#2563EB' }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted text-xs fw-semibold">Accent Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_accent" value="{{ company.theme_colors.accent if company.theme_colors else '#F59E0B' }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted text-xs fw-semibold">Button Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_button" value="{{ company.theme_colors.button if company.theme_colors else '#10B981' }}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted text-xs fw-semibold">Sidebar Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_sidebar" value="{{ company.theme_colors.sidebar if company.theme_colors else '#1E293B' }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted text-xs fw-semibold">Navbar Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_navbar" value="{{ company.theme_colors.navbar if company.theme_colors else '#FFFFFF' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Hidden form for backup -->
+<form id="backupForm" action="{{ url_for('settings.backup') }}" method="POST" class="d-none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+
+<!-- Restore Modal -->
+<div class="modal fade" id="restoreModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" style="background: var(--bg-dark); border: 1px solid var(--border-color);">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title fw-bold text-danger"><i class="fas fa-exclamation-triangle me-2"></i> Restore Database</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="restoreForm" action="{{ url_for('settings.restore') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning text-dark text-sm">
+                        <strong>Warning!</strong> Restoring a database will completely overwrite all existing data. Make sure you are using a verified `.sql` backup file.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted text-xs fw-semibold text-uppercase">Select SQL Backup File</label>
+                        <input type="file" class="form-control" name="restore_file" accept=".sql" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="restoreBtn" onclick="this.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span> Restoring...'; this.form.submit(); this.disabled=true;">Restore Database</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.layout-radio').forEach(radio => {
+        radio.addEventListener('change', () => {
+            document.querySelectorAll('.layout-card').forEach(c => c.classList.remove('border-primary'));
+            radio.closest('label').querySelector('.layout-card').classList.add('border-primary');
+        });
+    });
+
+    document.getElementById('themeSwitch').addEventListener('change', function() {
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+            themeToggle.click();
+        }
+    });
+
+    function triggerBackup() {
+        const btn = document.getElementById('backupBtn');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Generating...';
+        btn.disabled = true;
+        document.getElementById('backupForm').submit();
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = this.querySelector('button[type="submit"]');
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Saving...';
+
+        const formData = new FormData(this);
+
+        const csrfToken = this.querySelector('input[name="csrf_token"]').value;
+
+        fetch("{{ url_for('settings.index') }}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                // If it's a 4xx or 5xx, try to parse JSON error first
+                return response.json().then(errData => {
+                    throw new Error(errData.message || errData.error || `HTTP error! status: ${response.status}`);
+                }).catch(() => {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            
+            if (data.success) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: data.message,
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+
+                // Update UI instantly
+                if (data.data.company_name) {
+                    const navNames = document.querySelectorAll('.company-name-display');
+                    navNames.forEach(el => el.textContent = data.data.company_name);
+                }
+                if (data.data.logo_path) {
+                    const logoUrl = "{{ url_for('uploaded_file', filename='') }}" + data.data.logo_path;
+                    const logos = document.querySelectorAll('.company-logo-display');
+                    logos.forEach(el => el.src = logoUrl);
+                }
+            } else {
+                Swal.fire('Error', data.error || data.message || 'Failed to update settings', 'error');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            Swal.fire('Error', err.message || 'An unexpected error occurred.', 'error');
+            console.error(err);
+        });
+    });
+</script>
+{% endblock %}

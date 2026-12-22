@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Attendance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Employee Attendance</h4>
+        <p class="text-muted mb-0">Record and review daily attendance.</p>
+    </div>
+</div>
+
+{% if current_user.has_permission('Human Resources', 'can_add') %}
+<div class="dashboard-card p-3 mb-4">
+    <h6 class="fw-bold mb-3">Record Attendance</h6>
+    {% if employees %}
+    <form action="{{ url_for('employees.add_attendance') }}" method="POST" class="row g-3 align-items-end">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-3">
+            <label class="form-label">Employee</label>
+            <select class="form-select" name="employee_id" required>
+                <option value="">Select employee</option>
+                {% for employee in employees %}
+                <option value="{{ employee.id }}">{{ employee.full_name }} ({{ employee.employee_id or 'No ID' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Date</label>
+            <input class="form-control" type="date" name="date" value="{{ today }}" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select class="form-select" name="status" required>
+                {% for status in ['Present', 'Absent', 'Half Day', 'On Leave'] %}
+                <option value="{{ status }}">{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Check-in</label>
+            <input class="form-control" type="time" name="check_in">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Check-out</label>
+            <input class="form-control" type="time" name="check_out">
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100" title="Save attendance"><i class="fas fa-save"></i></button>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Notes</label>
+            <input class="form-control" type="text" name="notes" maxlength="500" placeholder="Optional notes">
+        </div>
+    </form>
+    {% else %}
+    <p class="text-muted mb-0">Add an active employee before recording attendance.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="dashboard-card p-0">
+    <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Attendance Register</h6></div>
+    <div class="p-3 table-responsive">
+        <table class="table table-hover align-middle datatable">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Notes</th>
+                    {% if current_user.has_permission('Human Resources', 'can_delete') %}<th class="text-end">Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.date.strftime('%Y-%m-%d') if record.date else '' }}</td>
+                    <td>{{ record.employee_name }} <span class="text-muted small">({{ record.employee_code or 'No ID' }})</span></td>
+                    <td><span class="badge bg-secondary">{{ record.status }}</span></td>
+                    <td>{{ record.check_in or '—' }}</td>
+                    <td>{{ record.check_out or '—' }}</td>
+                    <td>{{ record.notes or '' }}</td>
+                    {% if current_user.has_permission('Human Resources', 'can_delete') %}
+                    <td class="text-end">
+                        <form action="{{ url_for('employees.delete_attendance', id=record.id) }}" method="POST" onsubmit="return confirm('Delete this attendance record?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

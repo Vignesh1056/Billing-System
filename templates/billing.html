@@ -1,0 +1,936 @@
+{% extends 'base.html' %}
+
+{% block title %}POS Billing{% endblock %}
+
+{% block content %}
+<div class="row g-4 h-100 animate__animated animate__fadeIn pos-layout-row">
+    <!-- Left Column: Product Search & Cart -->
+    <div class="col-lg-8 d-flex flex-column">
+        <div class="dashboard-card p-3 mb-3" style="position: relative; z-index: 9999; overflow: visible;">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-primary text-white border-primary"><i class="fas fa-barcode"></i></span>
+                        <input type="text" class="form-control border-primary" id="barcodeInput" placeholder="Scan Barcode..." autofocus>
+                    </div>
+                </div>
+                <div class="col-md-1 text-center fw-bold text-muted">OR</div>
+                <div class="col-md-6 position-relative">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="productSearch" placeholder="Search by Product Name..." autocomplete="off">
+                    </div>
+                    <!-- Search Results Dropdown -->
+                    <div id="searchResults" class="list-group position-absolute w-100 shadow-lg d-none" style="z-index: 99999; top: 100%; left: 0; max-height: 300px; overflow-y: auto; margin-top: 5px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-card p-0 flex-grow-1 overflow-hidden d-flex flex-column" style="min-height: 400px;">
+            <div class="table-responsive table-responsive-cards flex-grow-1">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-body-tertiary position-sticky top-0">
+                        <tr>
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 ps-4">Product</th>
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center" width="100">Price (₹)</th>
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center" width="120">Qty</th>
+                            {% if company.gst_enabled %}
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center" width="100">GST %</th>
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center" width="100">GST (₹)</th>
+                            {% endif %}
+                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end" width="120">Total (₹)</th>
+                            <th class="border-0" width="50"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartBody">
+                        <tr id="emptyCartRow">
+                            <td colspan="{{ 7 if company.gst_enabled else 5 }}" class="text-center py-5 text-muted">
+                                <i class="fas fa-shopping-cart fa-3x mb-3 opacity-50"></i>
+                                <h5>Cart is empty</h5>
+                                <p class="text-sm">Scan a barcode or search for a product to add it to the cart.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Checkout & Summary -->
+    <div class="col-lg-4 checkout-panel-wrapper">
+        <div class="dashboard-card p-4 h-100 d-flex flex-column" style="overflow-y: auto; max-height: calc(100vh - 100px);">
+            <h5 class="fw-bold mb-4 d-flex justify-content-between align-items-center">
+                Checkout
+                <span class="badge bg-primary rounded-pill">{{ invoice_no }}</span>
+            </h5>
+            
+            <div class="mb-4">
+                <label class="form-label text-muted text-xs text-uppercase fw-semibold">Customer</label>
+                <div class="input-group position-relative">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="customerSearch" placeholder="Search mobile or name..." autocomplete="off">
+                    <input type="hidden" id="selectedCustomerId">
+                    <button class="btn btn-outline-primary position-relative" style="z-index: 5;" type="button" data-bs-toggle="modal" data-bs-target="#quickAddCustomerModal" title="Add New Customer">
+                        <i class="fas fa-user-plus pe-none"></i>
+                    </button>
+                    <!-- Customer Search Results Dropdown -->
+                    <div id="customerSearchResults" class="list-group position-absolute w-100 shadow-lg d-none" style="z-index: 1050; top: 100%; max-height: 250px; overflow-y: auto;"></div>
+                </div>
+                <div id="selectedCustomerBadge" class="mt-2 d-none">
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success w-100 text-start p-2 fs-6">
+                        <i class="fas fa-user-check me-2"></i> <span id="selectedCustomerName"></span>
+                        <i class="fas fa-times float-end mt-1 cursor-pointer" id="clearCustomerBtn" style="cursor:pointer;"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="bg-body-tertiary p-4 rounded-3 mb-4 border" style="border-color: var(--border-color) !important;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted fw-semibold">Subtotal</span>
+                    <span class="fw-bold" id="summarySubtotal">₹0.00</span>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted fw-semibold">Discount</span>
+                    <div class="d-flex w-50">
+                        <select class="form-select form-select-sm w-50 me-1" id="discountType">
+                            <option value="Fixed">Flat (₹)</option>
+                            <option value="Percentage">Percentage (%)</option>
+                        </select>
+                        <input type="number" class="form-control form-control-sm w-50 text-end fw-bold" id="discountInput" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted fw-semibold">Discount Amount</span>
+                    <span class="fw-semibold text-success" id="summaryDiscount">₹0.00</span>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted fw-semibold">GST Amount</span>
+                    <span class="fw-semibold text-danger" id="summaryTax">₹0.00</span>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted fw-semibold">Round Off</span>
+                    <span class="fw-semibold text-warning" id="summaryRoundOff">₹0.00</span>
+                </div>
+                
+                <hr class="border-secondary">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold text-uppercase fs-5">Grand Total</span>
+                    <span class="fw-bold text-primary fs-3" id="summaryGrandTotal">₹0.00</span>
+                </div>
+            </div>
+            
+            <h6 class="fw-bold mb-3 d-flex justify-content-between">
+                Payment Methods
+                <span class="badge bg-secondary" id="paymentStatusBadge">UNPAID</span>
+            </h6>
+            <div class="bg-body-tertiary p-3 rounded-3 mb-4 border" id="multiPaymentContainer" style="border-color: var(--border-color) !important;">
+                {% set enabled_methods = [] %}
+                {% if company.payment_methods_enabled %}
+                    {% set enabled_methods = company.payment_methods_enabled | tojson | safe %}
+                {% endif %}
+                <div class="payment-row d-flex align-items-center justify-content-between mb-2 {% if 'Cash' not in (company.payment_methods_enabled or '["Cash"]') %}d-none{% endif %}" id="row_Cash">
+                    <div class="form-check">
+                        <input class="form-check-input payment-checkbox" type="checkbox" id="chkCash" value="Cash">
+                        <label class="form-check-label fw-semibold" for="chkCash"><i class="fas fa-money-bill-wave text-success me-2"></i>Cash</label>
+                    </div>
+                    <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtCash" placeholder="₹0.00" min="0" step="0.01">
+                </div>
+                <div class="payment-row d-flex align-items-center justify-content-between mb-2 {% if 'UPI' not in (company.payment_methods_enabled or '["UPI"]') %}d-none{% endif %}" id="row_UPI">
+                    <div class="form-check">
+                        <input class="form-check-input payment-checkbox" type="checkbox" id="chkUPI" value="UPI">
+                        <label class="form-check-label fw-semibold" for="chkUPI"><i class="fas fa-qrcode text-primary me-2"></i>UPI</label>
+                    </div>
+                    <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtUPI" placeholder="₹0.00" min="0" step="0.01">
+                </div>
+                <div class="payment-row d-flex align-items-center justify-content-between mb-2 {% if 'Credit Card' not in (company.payment_methods_enabled or '["Credit Card"]') %}d-none{% endif %}" id="row_CreditCard">
+                    <div class="form-check">
+                        <input class="form-check-input payment-checkbox" type="checkbox" id="chkCreditCard" value="Credit Card">
+                        <label class="form-check-label fw-semibold" for="chkCreditCard"><i class="fas fa-credit-card text-warning me-2"></i>Credit Card</label>
+                    </div>
+                    <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtCreditCard" placeholder="₹0.00" min="0" step="0.01">
+                </div>
+                <div class="payment-row d-flex align-items-center justify-content-between mb-2 {% if 'Debit Card' not in (company.payment_methods_enabled or '[]') %}d-none{% endif %}" id="row_DebitCard">
+                    <div class="form-check">
+                        <input class="form-check-input payment-checkbox" type="checkbox" id="chkDebitCard" value="Debit Card">
+                        <label class="form-check-label fw-semibold" for="chkDebitCard"><i class="fas fa-credit-card text-info me-2"></i>Debit Card</label>
+                    </div>
+                    <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtDebitCard" placeholder="₹0.00" min="0" step="0.01">
+                </div>
+                <div class="payment-row mb-2 {% if 'Cheque' not in (company.payment_methods_enabled or '[]') %}d-none{% endif %}" id="row_Cheque">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <div class="form-check">
+                            <input class="form-check-input payment-checkbox" type="checkbox" id="chkCheque" value="Cheque">
+                            <label class="form-check-label fw-semibold" for="chkCheque"><i class="fas fa-money-check text-secondary me-2"></i>Cheque</label>
+                        </div>
+                        <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtCheque" placeholder="₹0.00" min="0" step="0.01">
+                    </div>
+                    <div id="chequeDetails" class="d-none bg-dark p-2 rounded border border-secondary mt-1">
+                        <input type="text" class="form-control form-control-sm mb-1" id="chequeNo" placeholder="Cheque Number">
+                        <input type="text" class="form-control form-control-sm mb-1" id="chequeBank" placeholder="Bank Name">
+                        <input type="date" class="form-control form-control-sm" id="chequeDate">
+                    </div>
+                </div>
+                <div class="payment-row mb-2 {% if 'Bank Transfer' not in (company.payment_methods_enabled or '[]') %}d-none{% endif %}" id="row_BankTransfer">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <div class="form-check">
+                            <input class="form-check-input payment-checkbox" type="checkbox" id="chkBankTransfer" value="Bank Transfer">
+                            <label class="form-check-label fw-semibold" for="chkBankTransfer"><i class="fas fa-university text-danger me-2"></i>Bank Transfer</label>
+                        </div>
+                        <input type="number" class="form-control form-control-sm text-end fw-bold w-50 payment-input d-none" id="amtBankTransfer" placeholder="₹0.00" min="0" step="0.01">
+                    </div>
+                    <div id="bankTransferDetails" class="d-none bg-dark p-2 rounded border border-secondary mt-1">
+                        <input type="text" class="form-control form-control-sm" id="bankRefNo" placeholder="Bank Reference No (Optional)">
+                    </div>
+                </div>
+                <div class="payment-row mb-0" id="row_CreditSale">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="form-check">
+                            <input class="form-check-input payment-checkbox" type="checkbox" id="chkCreditSale" value="Credit Sale">
+                            <label class="form-check-label fw-bold text-warning" for="chkCreditSale"><i class="fas fa-hand-holding-usd me-2"></i>Credit Sale</label>
+                        </div>
+                        <span class="small text-muted d-none" id="creditSaleDuePreview"></span>
+                    </div>
+                    <div class="small text-muted ms-4 mt-1 d-none" id="creditSaleHint">The unpaid amount will be added to this customer's outstanding balance.</div>
+                </div>
+            </div>
+
+            <!-- Balance Returns -->
+            <div class="bg-dark text-light p-3 rounded-3 mb-4 shadow-sm border border-secondary">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted fw-semibold text-sm">Total Paid</span>
+                    <span class="fw-bold fs-5 text-success" id="calcTotalPaid">₹0.00</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted fw-semibold text-sm" id="remainingAmountLabel">Remaining Balance</span>
+                    <span class="fw-bold fs-5 text-warning" id="calcRemaining">₹0.00</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center border-top border-secondary pt-2 mt-2">
+                    <span class="text-muted fw-bold">Change Return</span>
+                    <span class="fw-bold fs-4 text-info" id="calcChange">₹0.00</span>
+                </div>
+            </div>
+            
+             <!-- Generate Bill Button -->
+            <div class="mt-auto pt-3 mobile-sticky-pay">
+                <button class="btn btn-primary w-100 py-3 fw-bold fs-5 shadow" id="btnGenerateBill" disabled>
+                    <i class="fas fa-check-circle me-2"></i><span id="generateBillLabel">Pay & Generate Bill</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Quick Add Customer Modal -->
+<div class="modal fade" id="quickAddCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0 shadow-lg">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title fw-bold text-primary"><i class="fas fa-user-plus me-2"></i> Quick Add Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="quickAddCustomerForm">
+                    <div class="mb-3">
+                        <label class="form-label text-muted text-xs text-uppercase fw-semibold">Customer Name *</label>
+                        <input type="text" class="form-control" id="qa_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted text-xs text-uppercase fw-semibold">Mobile Number *</label>
+                        <input type="text" class="form-control" id="qa_phone" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted text-xs text-uppercase fw-semibold">Email (Optional)</label>
+                        <input type="email" class="form-control" id="qa_email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted text-xs text-uppercase fw-semibold">Address</label>
+                        <textarea class="form-control" id="qa_address" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top border-secondary bg-body-tertiary rounded-bottom">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary fw-bold" id="btnSaveQuickCustomer"><i class="fas fa-save me-2"></i> Save & Select</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{{ url_for('static', filename='js/billing_customer.js') }}"></script>
+<script>
+    const gstEnabled = {{ 'true' if company.gst_enabled else 'false' }};
+    const discountEnabled = {{ 'true' if company.discount_enabled else 'false' }};
+    const rawMethods = '{{ company.payment_methods_enabled | safe }}';
+    let availableMethods = ["Cash"];
+    try {
+        if(rawMethods) {
+            availableMethods = JSON.parse(rawMethods);
+        }
+    } catch(e) { console.error("Could not parse payment methods"); }
+
+    let cart = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Setup Checkbox Listeners
+        document.querySelectorAll('.payment-checkbox').forEach(chk => {
+            chk.addEventListener('change', function() {
+                const inputId = 'amt' + this.id.replace('chk', '');
+                const inputEl = document.getElementById(inputId);
+                
+                if(this.checked) {
+                    if(inputEl) {
+                        inputEl.classList.remove('d-none');
+                        const grandTotal = parseFloat(document.getElementById('summaryGrandTotal').innerText.replace('₹', '')) || 0;
+                        const currentPaid = parseFloat(document.getElementById('calcTotalPaid').innerText.replace('₹', '')) || 0;
+                        if(currentPaid < grandTotal) {
+                            inputEl.value = (grandTotal - currentPaid).toFixed(2);
+                        }
+                    }
+                    if(this.id === 'chkCheque') {
+                        document.getElementById('chequeDetails').classList.remove('d-none');
+                    }
+                    if(this.id === 'chkBankTransfer') {
+                        document.getElementById('bankTransferDetails').classList.remove('d-none');
+                    }
+                } else {
+                    if(inputEl) {
+                        inputEl.classList.add('d-none');
+                        inputEl.value = '';
+                    }
+                    if(this.id === 'chkCheque') {
+                        document.getElementById('chequeDetails').classList.add('d-none');
+                    }
+                    if(this.id === 'chkBankTransfer') {
+                        document.getElementById('bankTransferDetails').classList.add('d-none');
+                    }
+                }
+                calculateBalance();
+            });
+        });
+        
+        // Setup Amount Listeners
+        document.querySelectorAll('.payment-input').forEach(inp => {
+            inp.addEventListener('input', calculateBalance);
+        });
+
+        if(discountEnabled) {
+            document.getElementById('discountInput').addEventListener('input', calculateTotals);
+            document.getElementById('discountType').addEventListener('change', calculateTotals);
+        }
+    });
+
+    function calculateBalance() {
+        const grandTotal = parseFloat(document.getElementById('summaryGrandTotal').innerText.replace('₹', '')) || 0;
+        
+        let totalPaid = 0;
+        document.querySelectorAll('.payment-input').forEach(inp => {
+            if(!inp.classList.contains('d-none')) {
+                totalPaid += parseFloat(inp.value) || 0;
+            }
+        });
+        
+        document.getElementById('calcTotalPaid').innerText = '₹' + totalPaid.toFixed(2);
+        
+        let remaining = grandTotal - totalPaid;
+        let change = 0;
+        
+        if (remaining < 0) {
+            change = Math.abs(remaining);
+            remaining = 0;
+        }
+        if (remaining < 0.01) remaining = 0;
+        
+        document.getElementById('calcRemaining').innerText = '₹' + remaining.toFixed(2);
+        document.getElementById('calcChange').innerText = '₹' + change.toFixed(2);
+        
+        const badge = document.getElementById('paymentStatusBadge');
+        const creditSaleSelected = document.getElementById('chkCreditSale').checked;
+        document.getElementById('generateBillLabel').innerText =
+            creditSaleSelected && remaining > 0 ? 'Record Credit Sale' : 'Pay & Generate Bill';
+        document.getElementById('remainingAmountLabel').innerText = creditSaleSelected ? 'Credit Due' : 'Remaining Balance';
+        const creditSaleHint = document.getElementById('creditSaleHint');
+        const creditSaleDuePreview = document.getElementById('creditSaleDuePreview');
+        creditSaleHint.classList.toggle('d-none', !creditSaleSelected);
+        creditSaleDuePreview.classList.toggle('d-none', !creditSaleSelected);
+        creditSaleDuePreview.innerText = creditSaleSelected ? 'Due: ₹' + remaining.toFixed(2) : '';
+
+        if (remaining === 0 && grandTotal > 0) {
+            badge.className = 'badge bg-success';
+            badge.innerText = 'PAID';
+        } else if (creditSaleSelected && remaining > 0) {
+            badge.className = 'badge bg-warning text-dark';
+            badge.innerText = totalPaid > 0 ? 'PARTIAL CREDIT' : 'CREDIT SALE';
+        } else if (remaining > 0 && remaining < grandTotal) {
+            badge.className = 'badge bg-warning text-dark';
+            badge.innerText = 'PARTIAL';
+        } else {
+            badge.className = 'badge bg-secondary';
+            badge.innerText = 'UNPAID';
+        }
+    }
+
+    // Helper functions for Cart Operations
+    function updateCartUI() {
+        const tbody = document.getElementById('cartBody');
+        const btnGenerate = document.getElementById('btnGenerateBill');
+        
+        if (cart.length === 0) {
+            tbody.innerHTML = `
+                <tr id="emptyCartRow">
+                    <td colspan="${gstEnabled ? 7 : 5}" class="text-center py-5 text-muted">
+                        <i class="fas fa-shopping-cart fa-3x mb-3 opacity-50"></i>
+                        <h5>Cart is empty</h5>
+                        <p class="text-sm">Scan a barcode or search for a product to add it to the cart.</p>
+                    </td>
+                </tr>
+            `;
+            btnGenerate.disabled = true;
+        } else {
+            tbody.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                
+                let gstCol = '';
+                if(gstEnabled) {
+                    const itemSubtotal = item.price * item.qty;
+                    const itemGstAmt = itemSubtotal * (item.gst / 100);
+                    gstCol = `
+                        <td class="text-center text-muted" data-label="GST%">${item.gst}%</td>
+                        <td class="text-center text-danger fw-semibold" data-label="GST Amt">₹${itemGstAmt.toFixed(2)}</td>
+                    `;
+                }
+
+                tr.innerHTML = `
+                    <td class="ps-4" data-label="Product">
+                        <div class="fw-bold text-dark">${item.name}</div>
+                        <div class="text-xs text-muted">Stock: ${item.stock} | HSN: ${item.hsn || 'N/A'}</div>
+                    </td>
+                    <td class="text-center fw-semibold" data-label="Price">₹${parseFloat(item.price).toFixed(2)}</td>
+                    <td data-label="Quantity">
+                        <div class="input-group input-group-sm w-100">
+                            <button class="btn btn-outline-secondary px-2 qty-minus" type="button" data-index="${index}"><i class="fas fa-minus text-xs pointer-events-none"></i></button>
+                            <input type="text" class="form-control text-center fw-bold px-1" value="${item.qty}" readonly>
+                            <button class="btn btn-outline-secondary px-2 qty-plus" type="button" data-index="${index}"><i class="fas fa-plus text-xs pointer-events-none"></i></button>
+                        </div>
+                    </td>
+                    ${gstCol}
+                    <td class="text-end fw-bold text-primary" data-label="Total">₹${(item.price * item.qty).toFixed(2)}</td>
+                    <td class="text-center" data-label="Remove">
+                        <button class="btn btn-sm btn-light text-danger remove-item" type="button" data-index="${index}">
+                            <i class="fas fa-times pointer-events-none"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            btnGenerate.disabled = false;
+        }
+        
+        calculateTotals();
+    }
+
+    function addToCart(product) {
+        const existingItem = cart.find(i => i.id === product.id);
+        if (existingItem) {
+            if (existingItem.qty < existingItem.stock) {
+                existingItem.qty += 1;
+            } else {
+                Swal.fire({toast: true, position: 'top-end', icon: 'error', title: 'Not enough stock!', showConfirmButton: false, timer: 3000});
+                return;
+            }
+        } else {
+            const price = parseFloat(product.selling_price);
+            const gst = parseFloat(product.gst_percent);
+            
+            cart.push({
+                id: product.id,
+                name: product.name,
+                price: price,
+                qty: 1,
+                gst: gst,
+                hsn: product.hsn_code,
+                stock: product.stock_quantity
+            });
+        }
+        
+        updateCartUI();
+        Swal.fire({toast: true, position: 'top-end', icon: 'success', title: 'Item added', showConfirmButton: false, timer: 1500});
+    }
+
+    // Event Delegation for Cart Interactions
+    document.addEventListener('click', function(e) {
+        if (e.target.matches('.qty-plus') || e.target.closest('.qty-plus')) {
+            const btn = e.target.matches('.qty-plus') ? e.target : e.target.closest('.qty-plus');
+            const index = parseInt(btn.getAttribute('data-index'));
+            const item = cart[index];
+            const newQty = item.qty + 1;
+            
+            if (newQty <= item.stock) {
+                item.qty = newQty;
+                updateCartUI();
+            } else {
+                Swal.fire({toast: true, position: 'top-end', icon: 'error', title: 'Not enough stock!', showConfirmButton: false, timer: 3000});
+            }
+        }
+        
+        if (e.target.matches('.qty-minus') || e.target.closest('.qty-minus')) {
+            const btn = e.target.matches('.qty-minus') ? e.target : e.target.closest('.qty-minus');
+            const index = parseInt(btn.getAttribute('data-index'));
+            const item = cart[index];
+            const newQty = item.qty - 1;
+            
+            if (newQty > 0) {
+                item.qty = newQty;
+                updateCartUI();
+            } else if (newQty === 0) {
+                Swal.fire({
+                    title: 'Remove Item?',
+                    text: "Do you want to remove this item from the cart?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, remove it',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        cart.splice(index, 1);
+                        updateCartUI();
+                    }
+                });
+            }
+        }
+        
+        if (e.target.matches('.remove-item') || e.target.closest('.remove-item')) {
+            const btn = e.target.matches('.remove-item') ? e.target : e.target.closest('.remove-item');
+            const index = parseInt(btn.getAttribute('data-index'));
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+    });
+
+    function calculateTotals() {
+        let subtotal = 0;
+        
+        cart.forEach(item => {
+            subtotal += (item.price * item.qty);
+        });
+        
+        let discountAmt = 0;
+        if(discountEnabled) {
+            const discountInput = parseFloat(document.getElementById('discountInput').value) || 0;
+            const discountType = document.getElementById('discountType').value;
+            
+            if(discountType === 'Percentage') {
+                discountAmt = subtotal * (discountInput / 100);
+            } else {
+                discountAmt = discountInput; // Fixed
+            }
+            
+            if(discountAmt > subtotal) {
+                discountAmt = subtotal;
+            }
+        }
+        
+        let discountedSubtotal = subtotal - discountAmt;
+        
+        let totalGst = 0;
+        if(gstEnabled) {
+            // Calculate GST proportionally on the discounted amount
+            cart.forEach(item => {
+                const itemSubtotal = item.price * item.qty;
+                const ratio = subtotal > 0 ? (itemSubtotal / subtotal) : 0;
+                const itemDiscountedAmt = itemSubtotal - (discountAmt * ratio);
+                totalGst += itemDiscountedAmt * (item.gst / 100);
+            });
+        }
+        
+        const rawGrandTotal = discountedSubtotal + totalGst;
+        const grandTotal = Math.round(rawGrandTotal);
+        const roundOff = grandTotal - rawGrandTotal;
+        
+        document.getElementById('summarySubtotal').innerText = '₹' + subtotal.toFixed(2);
+        if(discountEnabled) document.getElementById('summaryDiscount').innerText = '₹' + discountAmt.toFixed(2);
+        if(gstEnabled) document.getElementById('summaryTax').innerText = '₹' + totalGst.toFixed(2);
+        document.getElementById('summaryRoundOff').innerText = (roundOff >= 0 ? '+' : '') + roundOff.toFixed(2);
+        document.getElementById('summaryGrandTotal').innerText = '₹' + grandTotal.toFixed(2);
+        
+        // Auto-fill cash amount if nothing is selected and total > 0
+        const checkedBoxes = document.querySelectorAll('.payment-checkbox:checked');
+        if(checkedBoxes.length === 1 && grandTotal > 0) {
+            const inputId = 'amt' + checkedBoxes[0].id.replace('chk', '');
+            const activeInput = document.getElementById(inputId);
+            if(activeInput && !activeInput.value) {
+                activeInput.value = grandTotal.toFixed(2);
+            }
+        }
+        
+        calculateBalance();
+    }
+
+    // Barcode Scanner
+    document.getElementById('barcodeInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Prevent form submission
+            const barcode = this.value.trim();
+            if (barcode) {
+                const inputElement = this;
+                $.ajax({
+                    url: '/billing/get_product_by_barcode',
+                    data: { barcode: barcode },
+                    success: function(res) {
+                        if (res.success) {
+                            addToCart(res.product);
+                        } else {
+                            Swal.fire({toast: true, position: 'top-end', icon: 'error', title: res.message, showConfirmButton: false, timer: 3000});
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({toast: true, position: 'top-end', icon: 'error', title: 'Error searching barcode', showConfirmButton: false, timer: 3000});
+                    },
+                    complete: function() {
+                        inputElement.value = ''; // clear input
+                        inputElement.focus(); // focus back for next scan
+                    }
+                });
+            }
+        }
+    });
+
+    // Product Search Typeahead
+    const searchInput = document.getElementById('productSearch');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+    let activeSuggestionIndex = -1;
+
+    function renderSuggestions(data) {
+        searchResults.innerHTML = '';
+        activeSuggestionIndex = -1;
+        
+        if (data.length > 0) {
+            data.forEach((p, index) => {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center suggestion-item';
+                a.setAttribute('data-index', index);
+                
+                const isOOS = p.stock_quantity <= 0;
+                const badge = isOOS ? `<span class="badge bg-danger rounded-pill">Out of Stock</span>` : `<span class="badge bg-primary rounded-pill">₹${p.selling_price}</span>`;
+                const disabledClass = isOOS ? 'text-muted' : '';
+                
+                a.innerHTML = `
+                    <div class="${disabledClass}">
+                        <div class="fw-bold">${p.name}</div>
+                        <div class="text-xs">Stock: ${p.stock_quantity} | Barcode: ${p.barcode || 'N/A'}</div>
+                    </div>
+                    ${badge}
+                `;
+                
+                if (!isOOS) {
+                    a.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        addToCart(p);
+                        searchInput.value = '';
+                        searchResults.classList.add('d-none');
+                        searchInput.focus();
+                    });
+                } else {
+                    a.addEventListener('click', (e) => e.preventDefault());
+                }
+                
+                // Store product data on element for keyboard enter
+                a.productData = p;
+                a.isOOS = isOOS;
+                
+                searchResults.appendChild(a);
+            });
+            searchResults.classList.remove('d-none');
+        } else {
+            searchResults.innerHTML = '<div class="list-group-item text-muted text-center py-3">No products found</div>';
+            searchResults.classList.remove('d-none');
+        }
+    }
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            searchResults.classList.add('d-none');
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+            $.ajax({
+                url: '/billing/search_product',
+                data: { q: query },
+                success: function(data) {
+                    renderSuggestions(data);
+                }
+            });
+        }, 300);
+    });
+
+    searchInput.addEventListener('keydown', function(e) {
+        const items = searchResults.querySelectorAll('.suggestion-item');
+        if (!items.length || searchResults.classList.contains('d-none')) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
+            updateActiveSuggestion(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
+            updateActiveSuggestion(items);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (activeSuggestionIndex >= 0 && activeSuggestionIndex < items.length) {
+                const activeItem = items[activeSuggestionIndex];
+                if (!activeItem.isOOS) {
+                    addToCart(activeItem.productData);
+                    searchInput.value = '';
+                    searchResults.classList.add('d-none');
+                }
+            }
+        } else if (e.key === 'Escape') {
+            searchResults.classList.add('d-none');
+        }
+    });
+
+    function updateActiveSuggestion(items) {
+        items.forEach(item => item.classList.remove('active', 'bg-light'));
+        if (activeSuggestionIndex >= 0) {
+            const activeItem = items[activeSuggestionIndex];
+            activeItem.classList.add('active', 'bg-light');
+            activeItem.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+            searchResults.classList.add('d-none');
+        }
+    });
+
+    // Checkout Process
+    document.getElementById('btnGenerateBill').addEventListener('click', function() {
+        if (cart.length === 0) {
+            Swal.fire('Empty Cart', 'Please add at least one product before generating a bill.', 'warning');
+            return;
+        }
+        
+        const customerId = document.getElementById('selectedCustomerId').value;
+        const grandTotal = parseFloat(document.getElementById('summaryGrandTotal').innerText.replace('₹', '')) || 0;
+        const roundOff = parseFloat(document.getElementById('summaryRoundOff').innerText.replace('+', '')) || 0;
+        
+        let discountAmt = 0;
+        if(discountEnabled) {
+            discountAmt = parseFloat(document.getElementById('summaryDiscount').innerText.replace('₹', '')) || 0;
+        }
+
+        // Collect payment details
+        const payments = {};
+        document.querySelectorAll('.payment-checkbox:checked').forEach(chk => {
+            const method = chk.value;
+            if (method === 'Credit Sale') return;
+            const inputId = 'amt' + chk.id.replace('chk', '');
+            const inputEl = document.getElementById(inputId);
+            let amt = 0;
+            if(inputEl && !inputEl.classList.contains('d-none')) {
+                amt = parseFloat(inputEl.value) || 0;
+            }
+            if(amt > 0) {
+                payments[method] = amt;
+            }
+        });
+        
+        const totalPaid = parseFloat(document.getElementById('calcTotalPaid').innerText.replace('₹', '')) || 0;
+        const creditSaleSelected = document.getElementById('chkCreditSale').checked;
+        const creditDue = Math.max(grandTotal - totalPaid, 0);
+        
+        if (Object.keys(payments).length === 0 && grandTotal > 0) {
+            if (!creditSaleSelected) {
+                Swal.fire('Payment Required', 'Please select a payment method and enter the amount, or select Credit Sale.', 'warning');
+                return;
+            }
+        }
+        
+        if (!creditSaleSelected && Math.abs(totalPaid - grandTotal) > 0.01) {
+            Swal.fire('Amount Mismatch', `The total paid (₹${totalPaid.toFixed(2)}) must match the Grand Total (₹${grandTotal.toFixed(2)}) unless it is a Credit Sale.`, 'warning');
+            return;
+        }
+        
+        if (creditSaleSelected && creditDue > 0.01 && !customerId) {
+            Swal.fire('Customer Required', 'Select a customer to record the credit due.', 'warning');
+            return;
+        }
+
+        let chequeNo, chequeBank, chequeDate, bankRefNo;
+        if (payments['Cheque'] > 0) {
+            chequeNo = document.getElementById('chequeNo').value.trim();
+            chequeBank = document.getElementById('chequeBank').value.trim();
+            chequeDate = document.getElementById('chequeDate').value;
+            if (!chequeNo || !chequeBank || !chequeDate) {
+                Swal.fire('Missing Information', 'Please provide Cheque Number, Bank Name, and Date.', 'warning');
+                return;
+            }
+        }
+        
+        if (payments['Bank Transfer'] > 0) {
+            bankRefNo = document.getElementById('bankRefNo').value.trim();
+        }
+
+        const payload = {
+            customer_id: customerId,
+            items: cart,
+            discount_amt: discountAmt,
+            round_off: roundOff,
+            payments: payments,
+            credit_sale: creditSaleSelected,
+            cheque_no: chequeNo,
+            bank_name: chequeBank,
+            cheque_date: chequeDate,
+            bank_reference_number: bankRefNo
+        };
+        
+        const digitalAmount = (payments['UPI'] || 0) + (payments['Credit Card'] || 0) + (payments['Debit Card'] || 0);
+        const isRazorpayRequired = digitalAmount > 0;
+
+        Swal.fire({
+            title: 'Confirm Payment',
+            text: `Process payment for ₹${grandTotal}?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Complete',
+            confirmButtonColor: '#2563EB',
+            showLoaderOnConfirm: true,
+            preConfirm: () => {
+                if (isRazorpayRequired) {
+                    return $.ajax({
+                        url: '/billing/create_razorpay_order',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ amount_to_pay: digitalAmount })
+                    }).then(res => {
+                        if (!res.success) throw new Error(res.message);
+                        return res;
+                    });
+                } else {
+                    return $.ajax({
+                        url: '/billing/save_bill',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(payload)
+                    });
+                }
+            },
+            allowOutsideClick: () => !Swal.isLoading()
+        }).then((result) => {
+            if (result.isConfirmed) {
+                if (isRazorpayRequired) {
+                    const options = {
+                        "key": result.value.key,
+                        "amount": result.value.amount,
+                        "currency": "INR",
+                        "name": result.value.company_name,
+                        "description": "Invoice Payment",
+                        "order_id": result.value.order_id,
+                        "handler": function (response) {
+                            // Verify Payment
+                            Swal.fire({
+                                title: 'Verifying Payment...',
+                                text: 'Please do not close this window.',
+                                allowOutsideClick: false,
+                                didOpen: () => { Swal.showLoading(); }
+                            });
+                            
+                            $.ajax({
+                                url: '/billing/verify_payment',
+                                type: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_signature: response.razorpay_signature,
+                                    bill_data: payload
+                                })
+                            }).then(verifyRes => {
+                                if(verifyRes.success) {
+                                    Swal.fire({
+                                        title: 'Payment Successful!',
+                                        text: verifyRes.message + ' Invoice: ' + verifyRes.invoice_no,
+                                        icon: 'success',
+                                        confirmButtonText: 'Print Invoice',
+                                        confirmButtonColor: '#10B981',
+                                        showCancelButton: true,
+                                        cancelButtonText: 'New Bill'
+                                    }).then((r) => {
+                                        if (r.isConfirmed) {
+                                            window.location.href = `/reports/invoice/print/${verifyRes.sale_id}`;
+                                        } else {
+                                            location.reload();
+                                        }
+                                    });
+                                } else {
+                                    Swal.fire('Verification Failed', verifyRes.message, 'error');
+                                }
+                            }).catch(err => {
+                                Swal.fire('Error', 'Payment verification failed.', 'error');
+                            });
+                        },
+                        "theme": {
+                            "color": "#1f6aa5"
+                        }
+                    };
+                    const rzp = new Razorpay(options);
+                    rzp.on('payment.failed', function (response){
+                        Swal.fire('Payment Failed', response.error.description, 'error');
+                    });
+                    rzp.open();
+                } else {
+                    if (result.value.success) {
+                        Swal.fire({
+                            title: 'Payment Successful!',
+                            text: result.value.message + ' Invoice: ' + result.value.invoice_no,
+                            icon: 'success',
+                            confirmButtonText: 'Print Invoice',
+                            confirmButtonColor: '#10B981',
+                            showCancelButton: true,
+                            cancelButtonText: 'New Bill'
+                        }).then((r) => {
+                            if (r.isConfirmed) {
+                                window.location.href = `/reports/invoice/print/${result.value.sale_id}`;
+                            } else {
+                                location.reload();
+                            }
+                        });
+                    } else {
+                        Swal.fire('Error', result.value.message, 'error');
+                    }
+                }
+            }
+        }).catch(err => {
+            let errorMsg = 'Failed to process request.';
+            if (err.responseJSON && err.responseJSON.error) {
+                errorMsg = err.responseJSON.error;
+            } else if (err.responseJSON && err.responseJSON.message) {
+                errorMsg = err.responseJSON.message;
+            } else if (err.message) {
+                errorMsg = err.message;
+            } else if (typeof err === 'string') {
+                errorMsg = err;
+            }
+            Swal.fire('Error', errorMsg, 'error');
+        });
+    });
+
+</script>
+{% endblock %}

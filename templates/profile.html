@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">My Profile</h4>
+</div>
+
+<div class="row g-4 animate__animated animate__fadeIn">
+    <!-- Left Column: Profile Picture & Security -->
+    <div class="col-lg-4">
+        <!-- Profile Picture Card -->
+        <div class="dashboard-card p-4 mb-4 text-center">
+            <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3 text-start"><i class="fas fa-camera me-2 text-primary"></i> Profile Picture</h5>
+            <div class="position-relative d-inline-block mb-3">
+                {% if user.profile_picture %}
+                <img id="profileImagePreview" src="{{ url_for('uploaded_file', filename=user.profile_picture) }}" alt="Profile" class="rounded-circle img-thumbnail shadow" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                <div id="profileImagePreviewPlaceholder" class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow" style="width: 150px; height: 150px; font-size: 4rem;">
+                    {{ user.username[0]|upper }}
+                </div>
+                <img id="profileImagePreview" src="" class="rounded-circle img-thumbnail shadow d-none" style="width: 150px; height: 150px; object-fit: cover;">
+                {% endif %}
+                <label for="profileUpload" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 shadow" style="cursor: pointer;" title="Change Picture">
+                    <i class="fas fa-pencil-alt"></i>
+                </label>
+                <form id="profileUploadForm">
+                    <input type="file" id="profileUpload" name="profile_picture" class="d-none" accept="image/png, image/jpeg, image/jpg, image/webp">
+                </form>
+            </div>
+            <p class="text-xs text-muted text-start mt-2">Allowed: JPG, PNG, WEBP. Max size: 2MB.</p>
+        </div>
+
+        <!-- Password Change Card -->
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-key me-2 text-danger"></i> Change Password</h5>
+            <form id="passwordForm">
+                <div class="mb-3">
+                    <label class="form-label text-xs fw-semibold text-muted text-uppercase">Current Password</label>
+                    <input type="password" class="form-control" name="current_password" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-xs fw-semibold text-muted text-uppercase">New Password</label>
+                    <input type="password" class="form-control" name="new_password" required minlength="8">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-xs fw-semibold text-muted text-uppercase">Confirm New Password</label>
+                    <input type="password" class="form-control" name="confirm_password" required minlength="8">
+                </div>
+                <button type="submit" class="btn btn-danger w-100 fw-bold"><i class="fas fa-lock me-2"></i> Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Personal Information -->
+    <div class="col-lg-8">
+        <div class="dashboard-card p-4 h-100">
+            <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-user-edit me-2 text-info"></i> Personal Information</h5>
+            
+            <form id="profileInfoForm">
+                <div class="row g-4">
+                    <!-- Read-Only Info -->
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Role / Designation</label>
+                        <input type="text" class="form-control bg-dark text-muted" value="{{ user.role_name if user.role_name else current_user.role }}" readonly disabled>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Status</label>
+                        <input type="text" class="form-control bg-dark text-success fw-bold" value="{{ user.status }}" readonly disabled>
+                    </div>
+
+                    <!-- Editable Fields -->
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Username</label>
+                        <input type="text" class="form-control" name="username" value="{{ user.username }}" required>
+                        <small class="text-xs text-muted">Used for login.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Full Name</label>
+                        <input type="text" class="form-control" name="full_name" value="{{ user.full_name or '' }}" required placeholder="Enter full name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Email Address</label>
+                        <input type="email" class="form-control" name="email" value="{{ user.email or '' }}" placeholder="Enter email">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Phone Number</label>
+                        <input type="text" class="form-control" name="phone" value="{{ user.phone or '' }}" placeholder="Enter phone">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-xs fw-semibold text-muted text-uppercase">Address</label>
+                        <textarea class="form-control" name="address" rows="3" placeholder="Enter home address">{{ user.address or '' }}</textarea>
+                    </div>
+                    
+                    <div class="col-12 mt-5 text-end border-top border-secondary pt-4">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold shadow"><i class="fas fa-save me-2"></i> Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // 1. Handle Profile Info Form Submission via AJAX
+    $('#profileInfoForm').on('submit', function(e) {
+        e.preventDefault();
+        const btn = $(this).find('button[type="submit"]');
+        const originalText = btn.html();
+        btn.html('<i class="fas fa-spinner fa-spin me-2"></i> Saving...').prop('disabled', true);
+        
+        $.ajax({
+            url: "{{ url_for('profile.update_info') }}",
+            type: "POST",
+            data: $(this).serialize(),
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire('Success', response.message, 'success');
+                } else {
+                    Swal.fire('Error', response.message, 'error');
+                }
+            },
+            error: function() {
+                Swal.fire('Error', 'Server connection failed', 'error');
+            },
+            complete: function() {
+                btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+
+    // 2. Handle Password Change Form Submission via AJAX
+    $('#passwordForm').on('submit', function(e) {
+        e.preventDefault();
+        const btn = $(this).find('button[type="submit"]');
+        const originalText = btn.html();
+        
+        if ($('input[name="new_password"]').val() !== $('input[name="confirm_password"]').val()) {
+            Swal.fire('Error', 'New passwords do not match!', 'error');
+            return;
+        }
+
+        btn.html('<i class="fas fa-spinner fa-spin me-2"></i> Updating...').prop('disabled', true);
+        
+        $.ajax({
+            url: "{{ url_for('profile.update_password') }}",
+            type: "POST",
+            data: $(this).serialize(),
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire('Success', response.message, 'success');
+                    $('#passwordForm')[0].reset();
+                } else {
+                    Swal.fire('Error', response.message, 'error');
+                }
+            },
+            error: function() {
+                Swal.fire('Error', 'Server connection failed', 'error');
+            },
+            complete: function() {
+                btn.html(originalText).prop('disabled', false);
+            }
+        });
+    });
+
+    // 3. Handle Profile Picture Upload automatically when file selected
+    $('#profileUpload').on('change', function() {
+        if (this.files && this.files[0]) {
+            const formData = new FormData($('#profileUploadForm')[0]);
+            
+            // Show loading Toast
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timerProgressBar: true
+            });
+            Toast.fire({
+                icon: 'info',
+                title: 'Uploading picture...'
+            });
+
+            $.ajax({
+                url: "{{ url_for('profile.upload_picture') }}",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        // Update UI preview
+                        if($('#profileImagePreviewPlaceholder').length) {
+                            $('#profileImagePreviewPlaceholder').addClass('d-none');
+                            $('#profileImagePreview').removeClass('d-none');
+                        }
+                        $('#profileImagePreview').attr('src', response.file_url);
+                        
+                        Toast.fire({
+                            icon: 'success',
+                            title: response.message,
+                            timer: 2000
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                        $('#profileUpload').val('');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Server connection failed', 'error');
+                    $('#profileUpload').val('');
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

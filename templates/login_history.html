@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Login History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Employee Login History</h4>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.location.reload();">
+        <i class="fas fa-sync-alt me-1"></i> Refresh
+    </button>
+</div>
+
+<div class="dashboard-card p-0">
+    <div class="table-responsive p-4">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Employee Name</th>
+                    <th>Role</th>
+                    <th>Login Time</th>
+                    <th>Logout Time</th>
+                    <th>Status / Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in history %}
+                <tr>
+                    <td class="text-muted">#{{ log.id }}</td>
+                    <td class="fw-bold">{{ log.employee_name }}</td>
+                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">{{ log.role }}</span></td>
+                    <td>
+                        <div class="text-sm">
+                            <i class="fas fa-sign-in-alt text-success me-1"></i>
+                            {{ log.login_time.strftime('%Y-%m-%d %I:%M %p') }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if log.logout_time %}
+                        <div class="text-sm">
+                            <i class="fas fa-sign-out-alt text-danger me-1"></i>
+                            {{ log.logout_time.strftime('%Y-%m-%d %I:%M %p') }}
+                        </div>
+                        {% else %}
+                        <span class="badge bg-success bg-opacity-10 text-success">Active Now</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.logout_reason == 'Auto Logout' %}
+                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> Auto Logout</span>
+                        {% elif log.logout_reason == 'Manual Logout' %}
+                        <span class="badge bg-info text-dark"><i class="fas fa-user-check me-1"></i> Manual Logout</span>
+                        {% elif log.logout_reason %}
+                        <span class="badge bg-secondary">{{ log.logout_reason }}</span>
+                        {% else %}
+                        <span class="badge bg-success bg-opacity-10 text-success"><i class="fas fa-circle fa-xs me-1"></i> Session Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

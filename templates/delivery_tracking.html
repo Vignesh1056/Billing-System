@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery Tracking{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-1"><i class="fas fa-map-marker-alt text-primary me-2"></i>Delivery Tracking</h4>
+    <p class="text-muted mb-0">
+        {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
+        Find deliveries, update their status, and review delivery history.
+        {% else %}
+        Review delivery statuses by delivery number.
+        {% endif %}
+    </p>
+</div>
+
+<div class="dashboard-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('delivery.tracking') }}" class="row g-2">
+        <div class="col">
+            <label class="visually-hidden" for="deliverySearch">Search deliveries</label>
+            <input class="form-control" type="search" id="deliverySearch" name="q" value="{{ search_term }}" placeholder="{{ 'Search delivery number, invoice number, or customer name' if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') else 'Search by delivery number' }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search me-2"></i>Search</button>
+        </div>
+        {% if search_term %}
+        <div class="col-auto">
+            <a class="btn btn-outline-secondary" href="{{ url_for('delivery.tracking') }}">Clear</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+{% if search_term %}
+<div class="dashboard-card p-0 mb-4">
+    <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Search Results</h6></div>
+    {% if deliveries %}
+    <div class="list-group list-group-flush">
+        {% for delivery in deliveries %}
+        <a class="list-group-item list-group-item-action d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 {% if selected_delivery and selected_delivery.id == delivery.id %}active{% endif %}"
+           href="{{ url_for('delivery.tracking', q=search_term, delivery_id=delivery.id) }}">
+            <span><strong>{{ delivery.delivery_number }}</strong>{% if current_user.has_permission('Delivery & Logistics', 'can_add') %} · {{ delivery.invoice_number or 'No invoice' }} · {{ delivery.customer_name }}{% endif %}</span>
+            <span class="badge {% if delivery.status == 'Pending' %}bg-warning text-dark{% elif delivery.status == 'Out for Delivery' %}text-dark{% elif delivery.status == 'Delivered' %}bg-success{% else %}bg-danger{% endif %}" {% if delivery.status == 'Out for Delivery' %}style="background:#f97316"{% endif %}>{{ delivery.status }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-5 text-center text-muted">
+        <i class="fas fa-search fs-2 d-block mb-2"></i>No deliveries match “{{ search_term }}”.
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="dashboard-card text-center p-5 mb-4 text-muted">
+    <i class="fas fa-search-location fs-2 d-block mb-2"></i>
+    {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
+    Search by delivery number, invoice number, or customer name to view tracking details.
+    {% else %}
+    Search by delivery number to view its current status.
+    {% endif %}
+</div>
+{% endif %}
+
+{% if selected_delivery %}
+<div class="dashboard-card p-0 mb-4">
+    <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <h5 class="fw-bold mb-0">{{ selected_delivery.delivery_number }}</h5>
+        {% if selected_delivery.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
+        {% elif selected_delivery.status == 'Out for Delivery' %}<span class="badge text-dark" style="background:#f97316">Out for Delivery</span>
+        {% elif selected_delivery.status == 'Delivered' %}<span class="badge bg-success">Delivered</span>
+        {% elif selected_delivery.status == 'Cancelled' %}<span class="badge bg-danger">Cancelled</span>
+        {% else %}<span class="badge bg-danger">Failed</span>{% endif %}
+    </div>
+    <div class="p-3">
+        <div class="row g-3">
+            {% if current_user.has_permission('Delivery & Logistics', 'can_add') %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Invoice Number</span><strong>{{ selected_delivery.invoice_number or '—' }}</strong></div>
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Customer</span><strong>{{ selected_delivery.customer_name }}</strong></div>
+            {% endif %}
+            {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Phone</span><strong>{{ selected_delivery.phone or '—' }}</strong></div>
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Address</span><strong class="text-break">{{ selected_delivery.address }}</strong></div>
+            {% endif %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Delivery Date</span><strong>{{ selected_delivery.delivery_date.strftime('%Y-%m-%d') if selected_delivery.delivery_date else '—' }}</strong></div>
+            {% if current_user.has_permission('Delivery & Logistics', 'can_add') %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Assigned Driver</span><strong>{{ selected_delivery.driver_name }}</strong></div>
+            {% endif %}
+            {% if current_user.has_permission('Delivery & Logistics', 'can_view_cost') %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Amount</span><strong>{{ company.currency_symbol or '₹' }}{{ '%.2f'|format(selected_delivery.amount or 0) }}</strong></div>
+            {% endif %}
+            {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
+            <div class="col-12">
+                <span class="text-muted small d-block">Items</span>
+                {% for item in selected_delivery.items or [] %}
+                <span class="me-2">{{ item.product_name }} × {{ item.quantity }}</span>
+                {% else %}<span>—</span>{% endfor %}
+            </div>
+            {% endif %}
+            {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Dispatch Date</span><strong>{{ selected_delivery.dispatched_at.strftime('%Y-%m-%d %H:%M') if selected_delivery.dispatched_at else '—' }}</strong></div>
+            <div class="col-sm-6 col-lg-4"><span class="text-muted small d-block">Out for Delivery Since</span><strong>{{ selected_delivery.out_for_delivery_at.strftime('%Y-%m-%d %H:%M') if selected_delivery.out_for_delivery_at else '—' }}</strong></div>
+            <div class="col-12"><span class="text-muted small d-block">Delivery Notes</span><span>{{ selected_delivery.notes or '—' }}</span></div>
+            {% endif %}
+        </div>
+        {% if allowed_statuses and current_user.has_permission('Delivery & Logistics', 'can_edit') %}
+        <form method="POST" action="{{ url_for('delivery.delivery_action', delivery_id=selected_delivery.id) }}" class="row g-2 align-items-end mt-3 pt-3 border-top">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="update_status">
+            <input type="hidden" name="return_to" value="tracking">
+            <input type="hidden" name="q" value="{{ search_term }}">
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="nextDeliveryStatus">Update Status</label>
+                <select class="form-select" id="nextDeliveryStatus" name="status" required>
+                    <option value="">Select status</option>
+                    {% for status in allowed_statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if not current_user.has_permission('Delivery & Logistics', 'can_add') %}
+            <div class="col-md-6">
+                <label class="form-label" for="deliveryProof">Proof or notes</label>
+                <input class="form-control" id="deliveryProof" name="proof" maxlength="2000">
+            </div>
+            {% endif %}
+            <div class="col-sm-auto"><button type="submit" class="btn btn-primary"><i class="fas fa-sync-alt me-2"></i>Update Status</button></div>
+        </form>
+        {% elif not allowed_statuses %}
+        <div class="mt-3 pt-3 border-top text-muted"><i class="fas fa-check-circle me-2"></i>This delivery has reached a final status.</div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="dashboard-card p-0">
+    <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Delivery History</h6></div>
+    {% if history %}
+    <div class="table-responsive p-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Delivery Number</th>{% if current_user.has_permission('Delivery & Logistics', 'can_add') %}<th>Invoice Number</th><th>Customer</th>{% endif %}<th>Final Status</th><th>Delivery Date</th>{% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}<th>Completed Date</th>{% endif %}{% if current_user.has_permission('Delivery & Logistics', 'can_add') %}<th>Assigned Driver</th>{% endif %}</tr>
+            </thead>
+            <tbody>
+                {% for delivery in history %}
+                <tr>
+                    <td><a href="{{ url_for('delivery.tracking', q=delivery.delivery_number, delivery_id=delivery.id) }}">{{ delivery.delivery_number }}</a></td>
+                    {% if current_user.has_permission('Delivery & Logistics', 'can_add') %}
+                    <td>{{ delivery.invoice_number or '—' }}</td>
+                    <td>{{ delivery.customer_name }}</td>
+                    {% endif %}
+                    <td>
+                        {% if delivery.status == 'Delivered' %}<span class="badge bg-success">Delivered</span>
+                        {% else %}<span class="badge bg-danger">{{ delivery.status }}</span>{% endif %}
+                    </td>
+                    <td class="text-nowrap">{{ delivery.delivery_date.strftime('%Y-%m-%d') if delivery.delivery_date else '—' }}</td>
+                    {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}<td class="text-nowrap">{{ delivery.completed_at.strftime('%Y-%m-%d %H:%M') if delivery.completed_at else '—' }}</td>{% endif %}
+                    {% if current_user.has_permission('Delivery & Logistics', 'can_add') %}<td>{{ delivery.driver_name }}</td>{% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-5 text-center text-muted">
+        <i class="fas fa-history fs-2 d-block mb-2"></i>No completed, cancelled, or failed deliveries in history.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

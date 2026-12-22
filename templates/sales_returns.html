@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales Returns History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Sales Returns History</h4>
+    {% if current_user.has_permission('Sales Returns', 'can_add') %}
+    <a href="{{ url_for('billing.initiate_return') }}" class="btn btn-primary fw-bold px-4">
+        <i class="fas fa-undo-alt me-2"></i> Initiate New Return
+    </a>
+    {% endif %}
+</div>
+
+<div class="dashboard-card p-0">
+    <div class="table-responsive p-4">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th>Return ID</th>
+                    <th>Date</th>
+                    <th>Invoice No.</th>
+                    <th>Customer</th>
+                    <th>Refund Amount</th>
+                    <th>Processed By</th>
+                    <th>Reason</th>
+                    <th>Approval</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in returns %}
+                <tr>
+                    <td class="fw-bold text-danger">#{{ r.id }}</td>
+                    <td>
+                        <div class="text-sm">
+                            {{ r.return_date.strftime('%Y-%m-%d %I:%M %p') }}
+                        </div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ r.invoice_number }}</span></td>
+                    <td>{{ r.customer_name if r.customer_name else 'Walk-in Customer' }}</td>
+                    <td class="fw-bold text-success">{{ company.currency }}{{ "{:,.2f}".format(r.total_refund) }}</td>
+                    <td>
+                        <div class="text-sm">
+                            <i class="fas fa-user-circle text-muted me-1"></i> {{ r.cashier_name }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="text-sm text-muted text-truncate d-inline-block" style="max-width: 150px;">
+                            {{ r.reason if r.reason else '-' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {{ 'bg-warning text-dark' if r.approval_status == 'Pending' else 'bg-success' }}">
+                            {{ r.approval_status or 'Approved' }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.approval_status == 'Pending' and current_user.has_permission('Sales Returns', 'can_approve') %}
+                        <form action="{{ url_for('billing.approve_return', return_id=r.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

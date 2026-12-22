@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Collect Credit Payment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Collect Payment</h4>
+                <p class="text-muted mb-0">{{ invoice.invoice_number }} · {{ invoice.customer_name }}</p>
+            </div>
+            <a href="{{ url_for('reports.credit_sales') }}" class="btn btn-outline-secondary">Back to Credit Sales</a>
+        </div>
+
+        <div class="dashboard-card p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-sm-4">
+                    <div class="text-muted small">Invoice Total</div>
+                    <div class="fw-bold fs-5">{{ company.currency }}{{ "{:,.2f}".format(invoice.total_amount|float) }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Amount Paid</div>
+                    <div class="fw-bold fs-5 text-success">{{ company.currency }}{{ "{:,.2f}".format(invoice.amount_paid|float) }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="text-muted small">Balance Due</div>
+                    <div class="fw-bold fs-5 text-danger">{{ company.currency }}{{ "{:,.2f}".format(invoice.balance_due|float) }}</div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('reports.collect_credit_payment', sale_id=invoice.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+
+                <div class="mb-3">
+                    <label for="collectionAmount" class="form-label fw-semibold">Payment Amount</label>
+                    <input type="number" class="form-control" id="collectionAmount" name="amount"
+                           min="0.01" max="{{ invoice.balance_due }}" step="0.01" required autofocus>
+                    <div class="form-text">Cannot exceed the current balance due.</div>
+                </div>
+                <div class="mb-4">
+                    <label for="paymentMethod" class="form-label fw-semibold">Payment Method</label>
+                    <select class="form-select" id="paymentMethod" name="payment_method" required>
+                        <option value="">Select a method</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('reports.credit_payment_history', sale_id=invoice.id) }}" class="btn btn-outline-info">View Payment History</a>
+                    <button type="submit" class="btn btn-primary fw-bold"><i class="fas fa-check me-2"></i>Record Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

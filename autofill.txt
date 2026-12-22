@@ -1,0 +1,5 @@
+Auto-fill amount received if method is cash
+        const amtInput = document.getElementById('amountReceivedInput');
+        if(amtInput && (parseFloat(amtInput.value) === 0 || document.getElementById('paymentMethodSelect').value !== 'Cash')) {
+            amtInput.value = grandTotal.toFixed(2);
+   

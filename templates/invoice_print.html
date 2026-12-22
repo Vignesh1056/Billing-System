@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ sale.invoice_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    {% set layout    = company.invoice_layout or 'classic' %}
+    {% set font      = company.invoice_font or 'Inter' %}
+    {% set color     = company.invoice_primary_color or '#2563EB' %}
+    {% set paper     = company.invoice_paper_size or 'A4' %}
+
+    <link href="https://fonts.googleapis.com/css2?family={{ font | replace(' ', '+') }}:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --inv-color: {{ color }}; }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: #f0f2f5;
+            font-family: '{{ font }}', -apple-system, sans-serif;
+            color: #333;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* ── Paper sizes ─────────────────────────────────────────── */
+        .invoice-container {
+            margin: 2rem auto;
+            background: #fff;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+        }
+        {% if paper == 'A5' %}
+        .invoice-container { max-width: 560px; padding: 2rem; font-size: 0.82rem; }
+        {% elif paper == 'thermal' %}
+        .invoice-container { max-width: 320px; padding: 1rem 0.75rem; font-size: 0.78rem; }
+        {% else %}{# A4 #}
+        .invoice-container { max-width: 800px; padding: 3rem; }
+        {% endif %}
+
+        /* ── Action buttons ──────────────────────────────────────── */
+        .btn-print-bar { margin-bottom: 1.5rem; }
+        @media print {
+            body { background: #fff; }
+            .invoice-container { margin: 0; padding: {% if paper == 'thermal' %}0.5rem{% else %}1.5rem{% endif %}; box-shadow: none; max-width: 100%; }
+            .btn-print-bar { display: none !important; }
+            @page {
+                {% if paper == 'A5' %}size: A5;{% elif paper == 'thermal' %}size: 80mm auto;{% else %}size: A4;{% endif %}
+                margin: 10mm;
+            }
+        }
+
+        /* ── Shared table styles ─────────────────────────────────── */
+        .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+        .inv-table th {
+            background: var(--inv-color) !important;
+            color: #fff !important;
+            font-weight: 600;
+            padding: 0.5rem 0.65rem;
+            font-size: {% if paper == 'thermal' %}0.72rem{% else %}0.8rem{% endif %};
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inv-table td { padding: 0.45rem 0.65rem; border-bottom: 1px solid #e9ecef; font-size: {% if paper == 'thermal' %}0.75rem{% else %}0.85rem{% endif %}; }
+        .inv-table tbody tr:last-child td { border-bottom: none; }
+
+        .grand-total-val { font-size: {% if paper == 'thermal' %}1.1rem{% else %}1.4rem{% endif %}; font-weight: 700; color: var(--inv-color); }
+        .footer-note { font-size: 0.8rem; color: #64748b; text-align: center; border-top: 1px solid #e9ecef; padding-top: 0.75rem; margin-top: 1.5rem; }
+
+        /* ════════════════════════════════════════════════════════════
+           CLASSIC layout
+        ════════════════════════════════════════════════════════════ */
+        {% if layout == 'classic' %}
+        .inv-header { border-bottom: 2px solid #e9ecef; padding-bottom: 1.25rem; margin-bottom: 1.25rem; }
+        .inv-title { font-size: {% if paper == 'thermal' %}1.4rem{% elif paper == 'A5' %}1.8rem{% else %}2.2rem{% endif %}; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 2px; }
+        .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 0.4rem; }
+
+        /* ════════════════════════════════════════════════════════════
+           MODERN layout
+        ════════════════════════════════════════════════════════════ */
+        {% elif layout == 'modern' %}
+        .inv-header-bar {
+            background: var(--inv-color);
+            color: #fff;
+            padding: {% if paper == 'thermal' %}0.75rem{% else %}1.5rem 2rem{% endif %};
+            margin: {% if paper == 'thermal' %}-0.75rem -0.75rem{% else %}-3rem -3rem{% endif %} 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        {% if paper == 'A5' %}.inv-header-bar { margin: -2rem -2rem 1.25rem; padding: 1rem 1.5rem; }{% endif %}
+        .inv-header-bar .inv-title { font-size: {% if paper == 'thermal' %}1.2rem{% elif paper == 'A5' %}1.5rem{% else %}2rem{% endif %}; font-weight: 700; letter-spacing: 2px; color: #fff; }
+        .inv-header-bar address { color: rgba(255,255,255,0.85); font-size: 0.82rem; margin: 0; }
+        .inv-meta { background: #f8fafc; border-left: 4px solid var(--inv-color); padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-bottom: 1.25rem; font-size: 0.85rem; }
+        .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--inv-color); margin-bottom: 0.4rem; }
+
+        /* ════════════════════════════════════════════════════════════
+           THERMAL layout
+        ════════════════════════════════════════════════════════════ */
+        {% elif layout == 'thermal' %}
+        .inv-header { text-align: center; border-bottom: 1px dashed #aaa; padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
+        .inv-title { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .inv-divider { border: none; border-top: 1px dashed #aaa; margin: 0.5rem 0; }
+        .inv-table th { background: #333 !important; font-size: 0.7rem; padding: 0.3rem 0.4rem; }
+        .inv-table td { padding: 0.25rem 0.4rem; font-size: 0.75rem; }
+        .section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #555; margin-bottom: 0.25rem; }
+        {% endif %}
+    </style>
+</head>
+<body>
+<div class="container invoice-container">
+
+    <!-- Action Buttons -->
+    <div class="d-flex justify-content-end btn-print-bar gap-2 flex-wrap">
+        <button class="btn btn-primary btn-sm shadow-sm" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Print
+        </button>
+        {% set wa_text = "Dear " ~ (customer.name if customer else 'Customer') ~ ",%0A%0A" ~
+                         "Thank you for shopping with " ~ company.company_name ~ "%0A%0A" ~
+                         "Invoice No : " ~ company.invoice_prefix ~ sale.invoice_number ~ "%0A%0A" ~
+                         "Amount Paid : " ~ company.currency_symbol ~ "{:,.0f}".format(sale.grand_total) ~ "%0A%0A" ~
+                         "Visit Again 😊" %}
+        {% set wa_phone = customer.phone if customer else '' %}
+        <a href="https://wa.me/{{ '91' ~ wa_phone if wa_phone else '' }}?text={{ wa_text }}" target="_blank" class="btn btn-success btn-sm shadow-sm">
+            <i class="fab fa-whatsapp me-2"></i>WhatsApp
+        </a>
+        <a href="{{ url_for('billing.index') }}" class="btn btn-outline-secondary btn-sm">Back to POS</a>
+    </div>
+
+    {# ══════════════════════════════════════════════════════════════
+       CLASSIC
+    ══════════════════════════════════════════════════════════════ #}
+    {% if layout == 'classic' %}
+
+    <div class="row inv-header align-items-center">
+        <div class="col-sm-6">
+            {% if company.logo_path %}
+            <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Logo" style="max-height:70px;" class="mb-2">
+            {% endif %}
+            <address class="mb-0" style="font-size:0.88rem; line-height:1.6;">
+                <strong>{{ company.company_name }}</strong><br>
+                {% if company.address %}{{ company.address }}<br>{% endif %}
+                {% if company.city or company.state %}{{ company.city }}, {{ company.state }} {{ company.pincode }}<br>{% endif %}
+                {% if company.phone %}Phone: {{ company.phone }}<br>{% endif %}
+                {% if company.gst_number %}<strong>GSTIN:</strong> {{ company.gst_number }}{% endif %}
+            </address>
+        </div>
+        <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+            <div class="inv-title">INVOICE</div>
+            <div class="text-muted mt-2" style="font-size:0.88rem;">
+                <strong>Invoice No:</strong> {{ company.invoice_prefix }}{{ sale.invoice_number }}<br>
+                <strong>Date:</strong> {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') if sale.sale_date else '' }}<br>
+                {% if sale.display_cashier_name %}<strong>Cashier:</strong> {{ sale.display_cashier_name }}{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ══════════════════════════════════════════════════════════════
+       MODERN
+    ══════════════════════════════════════════════════════════════ #}
+    {% elif layout == 'modern' %}
+
+    <div class="inv-header-bar">
+        <div>
+            {% if company.logo_path %}
+            <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Logo" style="max-height:55px; filter:brightness(0) invert(1);" class="mb-1 d-block">
+            {% endif %}
+            <address style="font-size:0.82rem; margin:0; line-height:1.5;">
+                <strong>{{ company.company_name }}</strong><br>
+                {% if company.address %}{{ company.address }}<br>{% endif %}
+                {% if company.phone %}{{ company.phone }}{% endif %}
+                {% if company.gst_number %} &nbsp;|&nbsp; GSTIN: {{ company.gst_number }}{% endif %}
+            </address>
+        </div>
+        <div class="text-sm-end">
+            <div class="inv-title">INVOICE</div>
+        </div>
+    </div>
+    <div class="inv-meta">
+        <strong>Invoice No:</strong> {{ company.invoice_prefix }}{{ sale.invoice_number }} &nbsp;&nbsp;
+        <strong>Date:</strong> {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') if sale.sale_date else '' }}
+        {% if sale.display_cashier_name %} &nbsp;&nbsp; <strong>Cashier:</strong> {{ sale.display_cashier_name }}{% endif %}
+    </div>
+
+    {# ══════════════════════════════════════════════════════════════
+       THERMAL
+    ══════════════════════════════════════════════════════════════ #}
+    {% elif layout == 'thermal' %}
+
+    <div class="inv-header">
+        {% if company.logo_path %}
+        <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Logo" style="max-height:50px;" class="mb-1">
+        {% endif %}
+        <div class="fw-bold" style="font-size:0.95rem;">{{ company.company_name }}</div>
+        {% if company.address %}<div style="font-size:0.72rem;">{{ company.address }}</div>{% endif %}
+        {% if company.phone %}<div style="font-size:0.72rem;">Ph: {{ company.phone }}</div>{% endif %}
+        {% if company.gst_number %}<div style="font-size:0.72rem;">GSTIN: {{ company.gst_number }}</div>{% endif %}
+        <hr class="inv-divider">
+        <div class="inv-title">RECEIPT</div>
+        <div style="font-size:0.72rem;">
+            No: {{ company.invoice_prefix }}{{ sale.invoice_number }} &nbsp;|&nbsp;
+            {{ sale.sale_date.strftime('%d-%m-%Y %I:%M %p') if sale.sale_date else '' }}
+        </div>
+    </div>
+
+    {% endif %}
+
+    {# ── Billed To + Payment (Classic & Modern only) ── #}
+    {% if layout != 'thermal' %}
+    <div class="row mb-4">
+        <div class="col-sm-6">
+            <div class="section-label">Billed To</div>
+            {% if customer %}
+            <address style="font-size:0.88rem;">
+                <strong>{{ customer.name }}</strong><br>
+                {% if customer.address %}{{ customer.address }}<br>{% endif %}
+                {% if customer.phone %}Phone: {{ customer.phone }}<br>{% endif %}
+                {% if customer.email %}{{ customer.email }}<br>{% endif %}
+                {% if customer.gst_number %}<strong>GSTIN:</strong> {{ customer.gst_number }}{% endif %}
+            </address>
+            {% else %}<p><strong>Walk-in Customer</strong></p>{% endif %}
+        </div>
+        <div class="col-sm-6 text-sm-end">
+            <div class="section-label">Payment</div>
+            {% include '_invoice_payment_block.html' ignore missing %}
+            {% if not self._TemplateReference__context.resolve('_invoice_payment_block') %}
+            {% if payments and payments|length > 0 %}
+                {% for p in payments %}
+                <span class="badge {% if sale.payment_status in ['PAID','Captured'] %}bg-success{% elif sale.payment_status == 'PARTIALLY PAID' %}bg-warning text-dark{% else %}bg-danger{% endif %} mb-1">
+                    {% if sale.payment_status in ['PAID','Captured'] %}&#128994; PAID{% elif sale.payment_status == 'PARTIALLY PAID' %}&#128993; PARTIAL{% else %}&#128308; {{ sale.payment_status }}{% endif %}
+                </span><br>
+                {% if p.cash_amount > 0 %}<small>Cash: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.cash_amount) }}</small><br>{% endif %}
+                {% if p.upi_amount > 0 %}<small>UPI: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.upi_amount) }}</small><br>{% endif %}
+                {% if p.credit_card_amount > 0 %}<small>Card: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.credit_card_amount) }}</small><br>{% endif %}
+                {% if p.total_paid > sale.grand_total %}<small class="text-success">Change: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.total_paid - sale.grand_total) }}</small><br>{% endif %}
+                {% if p.total_paid < sale.grand_total %}<small class="text-danger">Balance: {{ company.currency_symbol }}{{ "{:,.2f}".format(sale.grand_total - p.total_paid) }}</small><br>{% endif %}
+                {% endfor %}
+            {% else %}
+                <span class="badge bg-secondary">{{ sale.payment_status|default('UNPAID', true) }}</span>
+            {% endif %}
+            {% endif %}
+            {% if company.qr_code_path %}
+            <div class="mt-2">
+                <img src="{{ url_for('uploaded_file', filename=company.qr_code_path) }}" alt="UPI QR" style="max-width:80px; border:1px solid #ddd; padding:4px; border-radius:4px;">
+                <div class="text-muted" style="font-size:0.68rem;">Scan to Pay via UPI</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    {# Thermal: compact customer + payment #}
+    {% if customer %}<div style="font-size:0.75rem;"><strong>{{ customer.name }}</strong>{% if customer.phone %} | {{ customer.phone }}{% endif %}</div>{% endif %}
+    <hr class="inv-divider">
+    {% endif %}
+
+    {# ── Items table ── #}
+    {% if layout == 'thermal' %}
+    <table class="inv-table">
+        <thead><tr><th>Item</th><th class="text-center">Qty</th><th class="text-end">Amt</th></tr></thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(item.total_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <table class="inv-table">
+        <thead>
+            <tr>
+                <th width="5%">#</th>
+                <th width="38%">Item Description</th>
+                <th width="10%" class="text-center">Qty</th>
+                <th width="15%" class="text-end">Price</th>
+                <th width="10%" class="text-center">GST%</th>
+                <th width="22%" class="text-end">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    <div class="fw-semibold">{{ item.product_name }}</div>
+                    {% if item.hsn_code %}<div class="text-muted" style="font-size:0.72rem;">HSN: {{ item.hsn_code }}</div>{% endif %}
+                </td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(item.selling_price) }}</td>
+                <td class="text-center">{{ item.gst_percent }}%</td>
+                <td class="text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(item.total_price) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# ── Totals ── #}
+    {% if layout == 'thermal' %}
+    <hr class="inv-divider">
+    <table style="width:100%; font-size:0.78rem;">
+        <tr><td>Subtotal</td><td class="text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.subtotal) }}</td></tr>
+        <tr><td>GST</td><td class="text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.tax_amount) }}</td></tr>
+        {% if sale.discount_amount > 0 %}<tr><td>Discount</td><td class="text-end text-danger">-{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.discount_amount) }}</td></tr>{% endif %}
+        <tr><td colspan="2"><hr class="inv-divider"></td></tr>
+        <tr><td class="fw-bold">TOTAL</td><td class="text-end grand-total-val">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.grand_total) }}</td></tr>
+    </table>
+    {% if payments and payments|length > 0 %}
+    {% for p in payments %}
+    <hr class="inv-divider">
+    {% if p.cash_amount > 0 %}<div style="font-size:0.75rem;">Cash: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.cash_amount) }}</div>{% endif %}
+    {% if p.upi_amount > 0 %}<div style="font-size:0.75rem;">UPI: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.upi_amount) }}</div>{% endif %}
+    {% if p.total_paid > sale.grand_total %}<div style="font-size:0.75rem;" class="text-success">Change: {{ company.currency_symbol }}{{ "{:,.2f}".format(p.total_paid - sale.grand_total) }}</div>{% endif %}
+    {% endfor %}
+    {% endif %}
+    {% else %}
+    <div class="row">
+        <div class="col-sm-5">
+            {% if company.bank_details %}
+            <div class="p-3 rounded" style="background:#f8fafc; font-size:0.82rem;">
+                <strong>Bank Details:</strong><br>{{ company.bank_details | replace('\n', '<br>') | safe }}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-sm-7">
+            <table style="width:100%; font-size:0.88rem;">
+                <tr><td class="text-end text-muted py-1">Subtotal:</td><td class="text-end py-1" width="35%">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.subtotal) }}</td></tr>
+                <tr><td class="text-end text-muted py-1">GST:</td><td class="text-end py-1">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.tax_amount) }}</td></tr>
+                {% if sale.discount_amount > 0 %}<tr><td class="text-end text-muted py-1">Discount:</td><td class="text-end py-1 text-danger">-{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.discount_amount) }}</td></tr>{% endif %}
+                {% if sale.round_off and sale.round_off != 0 %}<tr><td class="text-end text-muted py-1">Round Off:</td><td class="text-end py-1">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.round_off) }}</td></tr>{% endif %}
+                <tr><td class="text-end fw-bold pt-2" style="border-top:2px solid #e9ecef;">Grand Total:</td><td class="text-end pt-2 grand-total-val" style="border-top:2px solid #e9ecef;">{{ company.currency_symbol }}{{ "{:,.2f}".format(sale.grand_total) }}</td></tr>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {# ── Footer ── #}
+    <div class="footer-note">
+        {% if company.invoice_footer %}{{ company.invoice_footer | replace('\n', '<br>') | safe }}
+        {% else %}Thank you for your business!{% endif %}
+    </div>
+
+</div>
+</body>
+</html>

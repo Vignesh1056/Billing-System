@@ -1,0 +1,1005 @@
+{% extends "base.html" %}
+{% block title %}Invoice Scanner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .scanner-panel {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - 220px);
+        min-height: 480px;
+    }
+    .scanner-panel-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+    .scanner-panel-header h6 {
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin: 0;
+        color: var(--text-main);
+    }
+    .scanner-panel-body {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 1.25rem;
+        scroll-behavior: smooth;
+    }
+    /* Results panel overrides — table fills full width, no padding */
+    #resultsPanel {
+        padding: 0;
+        overflow: auto;
+    }
+    /* Thin scrollbar matching existing style */
+    .scanner-panel-body::-webkit-scrollbar { width: 5px; }
+    .scanner-panel-body::-webkit-scrollbar-track { background: transparent; }
+    .scanner-panel-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    [data-bs-theme="dark"] .scanner-panel-body::-webkit-scrollbar-thumb { background: #475569; }
+
+    /* Drop zone */
+    .drop-zone {
+        border: 2px dashed var(--border-color);
+        border-radius: 0.75rem;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: transparent;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+        border-color: var(--primary);
+        background-color: rgba(37, 99, 235, 0.04);
+    }
+    .drop-zone i { font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .drop-zone p { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+    .drop-zone .browse-link { color: var(--primary); font-weight: 600; cursor: pointer; }
+
+    /* File queue items */
+    .file-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--border-color);
+        margin-bottom: 0.6rem;
+        background-color: var(--background);
+        transition: var(--transition);
+    }
+    .file-item:last-child { margin-bottom: 0; }
+    .file-item-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .file-item-name { font-size: 0.82rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .file-item-status { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+    .file-item-remove { background: none; border: none; color: var(--text-muted); padding: 0 0.2rem; cursor: pointer; flex-shrink: 0; transition: color 0.2s; }
+    .file-item-remove:hover { color: var(--danger); }
+    .file-item.status-processing { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.05); }
+    .file-item.status-done { border-color: #10b981; background-color: rgba(16, 185, 129, 0.05); }
+    .file-item.status-error { border-color: #ef4444; background-color: rgba(239, 68, 68, 0.05); }
+
+    /* Progress bar */
+    .file-progress { height: 3px; border-radius: 2px; margin-top: 4px; background: var(--border-color); overflow: hidden; }
+    .file-progress-bar { height: 100%; border-radius: 2px; background: var(--primary); transition: width 0.4s ease; }
+
+    /* Results table */
+    .results-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .results-table-wrap::-webkit-scrollbar { height: 5px; }
+    .results-table-wrap::-webkit-scrollbar-track { background: transparent; }
+    .results-table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    [data-bs-theme="dark"] .results-table-wrap::-webkit-scrollbar-thumb { background: #475569; }
+
+    .results-table {
+        width: 100%;
+        min-width: 820px;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        table-layout: fixed;
+    }
+    .results-table thead th {
+        position: sticky;
+        top: 0;
+        background-color: var(--sidebar-bg) !important;
+        color: #fff !important;
+        font-weight: 600;
+        padding: 0.6rem 0.75rem;
+        white-space: nowrap;
+        border-bottom: 2px solid var(--border-color);
+        z-index: 2;
+        overflow: hidden;
+    }
+    .results-table tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background 0.15s;
+    }
+    .results-table tbody tr:hover { background-color: rgba(37,99,235,0.05); }
+    .results-table tbody tr:nth-child(even) { background-color: rgba(0,0,0,0.02); }
+    [data-bs-theme="dark"] .results-table tbody tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+    .results-table td {
+        padding: 0.45rem 0.6rem;
+        color: var(--text-main);
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .results-table td.na { color: var(--text-muted); font-style: italic; }
+    .results-table td.amount { text-align: right; font-variant-numeric: tabular-nums; }
+    .results-table td.custom-cell-placeholder {
+        padding: 0;
+        border-color: transparent;
+        background: transparent;
+    }
+    .results-table td.custom-cell-saving { opacity: 0.6; }
+    .results-table td.custom-cell-saved { box-shadow: inset 0 0 0 1px rgba(25,135,84,0.5); }
+    .results-table td.custom-cell-error { box-shadow: inset 0 0 0 1px #dc3545; }
+    .column-row-list { max-height: 280px; overflow-y: auto; }
+    .column-row-option { border: 1px solid var(--border-color); border-radius: 0.5rem; }
+    .column-row-option:hover { background: rgba(37,99,235,0.04); }
+    /* Editable cells */
+    .results-table td[contenteditable="true"] {
+        cursor: text;
+        outline: none;
+        border-radius: 4px;
+    }
+    .results-table td[contenteditable="true"]:hover {
+        background-color: rgba(37,99,235,0.06);
+    }
+    .results-table td[contenteditable="true"]:focus {
+        background-color: rgba(37,99,235,0.1);
+        box-shadow: inset 0 0 0 2px var(--primary);
+        white-space: normal;
+        overflow: visible;
+        z-index: 1;
+        position: relative;
+    }
+
+    /* Line items expand row */
+    .results-table tr.items-row td { padding: 0; background: var(--background) !important; }
+    .items-sub-table { width: 100%; font-size: 0.77rem; border-collapse: collapse; }
+    .items-sub-table th { background: rgba(37,99,235,0.08) !important; color: var(--text-main) !important; padding: 0.35rem 0.75rem; font-weight: 600; border-bottom: 1px solid var(--border-color); }
+    .items-sub-table td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+    .items-sub-table tr:last-child td { border-bottom: none; }
+    .expand-btn { background: none; border: none; color: var(--primary); font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; white-space: nowrap; }
+
+    /* Badges */
+    .badge-method { font-size: 0.68rem; padding: 0.25em 0.55em; border-radius: 0.4rem; font-weight: 600; }
+    .badge-review { font-size: 0.68rem; padding: 0.25em 0.55em; border-radius: 0.4rem; font-weight: 600; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; }
+    .empty-state p { font-size: 0.875rem; margin: 0; }
+
+    /* Scan button */
+    #scanBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="fw-bold mb-0" style="color: var(--text-main);">
+            <i class="fas fa-file-invoice me-2 text-primary"></i>Invoice Scanner
+        </h4>
+        <p class="text-muted text-xs mb-0 mt-1">Upload bill images or PDFs — extract data via OCR + AI and export to Excel</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm px-3" id="addRowBtn" onclick="addRow()" disabled>
+            <i class="fas fa-plus me-2"></i>Add Row
+        </button>
+        <button class="btn btn-outline-primary btn-sm px-3" id="addColumnBtn" onclick="openAddColumnModal()" disabled>
+            <i class="fas fa-columns me-2"></i>Add Column
+        </button>
+        <button class="btn btn-success btn-sm px-3" id="downloadBtn" onclick="downloadExcel()" disabled>
+            <i class="fas fa-file-excel me-2"></i>Download Excel
+        </button>
+    </div>
+</div>
+
+<!-- Two-panel layout -->
+<div class="row g-3">
+    <!-- LEFT: Upload Panel -->
+    <div class="col-lg-5">
+        <div class="scanner-panel">
+            <div class="scanner-panel-header">
+                <h6><i class="fas fa-upload me-2 text-primary"></i>Upload Files</h6>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-danger btn-sm px-2 py-1" id="clearBtn" onclick="clearAll()" style="font-size:0.75rem;" disabled>
+                        <i class="fas fa-trash-alt me-1"></i>Clear
+                    </button>
+                    <button class="btn btn-primary btn-sm px-3 py-1" id="scanBtn" onclick="startScan()" style="font-size:0.75rem;" disabled>
+                        <i class="fas fa-magic me-1"></i>Scan All
+                    </button>
+                </div>
+            </div>
+            <div class="scanner-panel-body">
+                <!-- Drop Zone -->
+                <div class="drop-zone mb-3" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt d-block mx-auto"></i>
+                    <p class="fw-semibold mb-1" style="color: var(--text-main);">Drag & drop files here</p>
+                    <p>or <span class="browse-link">browse to upload</span></p>
+                    <p class="mt-2" style="font-size:0.75rem;">Supports PDF, images, Excel, and CSV files</p>
+                </div>
+                <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.xls,.xlsx,.xlsm,.csv" class="d-none">
+
+                <!-- File Queue -->
+                <div id="fileQueue"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Extracted Data Panel -->
+    <div class="col-lg-7">
+        <div class="scanner-panel">
+            <div class="scanner-panel-header">
+                <h6><i class="fas fa-table me-2 text-success"></i>Extracted Data</h6>
+                <span class="text-muted text-xs" id="resultCount">0 invoices extracted</span>
+            </div>
+            <div class="scanner-panel-body p-0" id="resultsPanel">
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-inbox d-block mx-auto"></i>
+                    <p>Extracted invoice data will appear here after scanning.</p>
+                </div>
+                <div class="results-table-wrap" id="tableWrap" style="display:none; height:100%;">
+                    <table class="results-table" id="resultsTable">
+                        <colgroup>
+                            <col style="width:38px">
+                            <col style="width:130px">
+                            <col style="width:130px">
+                            <col style="width:110px">
+                            <col style="width:90px">
+                            <col style="width:80px">
+                            <col style="width:70px">
+                            <col style="width:80px">
+                            <col style="width:80px">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Source File</th>
+                                <th>Vendor</th>
+                                <th>Invoice No.</th>
+                                <th>Date</th>
+                                <th>Subtotal</th>
+                                <th>Tax</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addColumnModal" tabindex="-1" aria-labelledby="addColumnModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-semibold" id="addColumnModalTitle">Add custom column</h5>
+                    <p class="text-muted small mb-0">Add a field to selected invoice rows and the master workbook.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="columnNameStep">
+                    <label for="customColumnName" class="form-label fw-medium">Column name</label>
+                    <input type="text" class="form-control" id="customColumnName" maxlength="50"
+                           placeholder="e.g. Purchase Order" autocomplete="off">
+                    <div class="form-text">Choose a short, descriptive name (up to 50 characters).</div>
+                    <div class="alert alert-danger py-2 mt-3 d-none" id="columnNameError" role="alert"></div>
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-primary px-4" onclick="continueAddColumn()">
+                            Continue <i class="fas fa-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="columnRowsStep" class="d-none">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div>
+                            <div class="fw-semibold" id="columnRowsHeading"></div>
+                            <div class="text-muted small">Choose the rows that should have an editable cell.</div>
+                        </div>
+                        <button type="button" class="btn btn-link btn-sm text-decoration-none" onclick="toggleAllColumnRows(true)">Select all</button>
+                    </div>
+                    <div class="column-row-list d-grid gap-2" id="columnRowChoices"></div>
+                    <div class="alert alert-danger py-2 mt-3 d-none" id="columnRowsError" role="alert"></div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" onclick="backToColumnName()">
+                            <i class="fas fa-arrow-left me-1"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary px-4" id="createColumnBtn" onclick="createCustomColumn()">
+                            <i class="fas fa-check me-1"></i> Add Column
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+    <div id="scannerToast" class="toast border-0 text-bg-success" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="scannerToastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = $('meta[name="csrf-token"]').attr('content');
+
+let fileQueue = [];       // {file, id, status, jobId}
+let resultCount = 0;
+let hasResults = false;
+let customColumns = [];
+let pendingColumnName = '';
+
+// ── Drag & Drop ────────────────────────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addFiles(Array.from(e.dataTransfer.files));
+});
+document.getElementById('fileInput').addEventListener('change', e => {
+    addFiles(Array.from(e.target.files));
+    e.target.value = '';
+});
+
+function addFiles(files) {
+    const allowed = ['pdf','png','jpg','jpeg','bmp','tif','tiff','xls','xlsx','xlsm','csv'];
+    files.forEach(f => {
+        const ext = f.name.split('.').pop().toLowerCase();
+        if (!allowed.includes(ext)) return;
+        const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        fileQueue.push({ file: f, id, status: 'pending', jobId: null });
+        renderFileItem({ file: f, id, status: 'pending' });
+    });
+    updateControls();
+}
+
+function renderFileItem(item) {
+    const ext = item.file.name.split('.').pop().toLowerCase();
+    const icon = ext === 'pdf' ? 'fas fa-file-pdf text-danger'
+        : ['xls','xlsx','xlsm'].includes(ext) ? 'fas fa-file-excel text-success'
+        : ext === 'csv' ? 'fas fa-file-alt text-success'
+        : 'fas fa-file-image text-primary';
+    const size = (item.file.size / 1024).toFixed(1) + ' KB';
+    const html = `
+        <div class="file-item" id="item_${item.id}">
+            <i class="${icon} file-item-icon"></i>
+            <div style="flex:1;min-width:0;">
+                <div class="file-item-name" title="${item.file.name}">${item.file.name}</div>
+                <div class="file-progress"><div class="file-progress-bar" id="prog_${item.id}" style="width:0%"></div></div>
+            </div>
+            <span class="file-item-status" id="status_${item.id}">${size}</span>
+            <button class="file-item-remove" onclick="removeFile('${item.id}')" title="Remove"><i class="fas fa-times"></i></button>
+        </div>`;
+    document.getElementById('fileQueue').insertAdjacentHTML('beforeend', html);
+}
+
+function removeFile(id) {
+    fileQueue = fileQueue.filter(f => f.id !== id);
+    document.getElementById('item_' + id)?.remove();
+    updateControls();
+}
+
+function clearAll() {
+    fileQueue = [];
+    document.getElementById('fileQueue').innerHTML = '';
+    updateControls();
+}
+
+function updateControls() {
+    const hasPending = fileQueue.some(f => f.status === 'pending');
+    const hasAny = fileQueue.length > 0;
+    document.getElementById('scanBtn').disabled = !hasPending;
+    document.getElementById('clearBtn').disabled = !hasAny;
+}
+
+// ── Scan ───────────────────────────────────────────────────────────────────
+async function startScan() {
+    const pending = fileQueue.filter(f => f.status === 'pending');
+    if (!pending.length) return;
+
+    document.getElementById('scanBtn').disabled = true;
+    document.getElementById('emptyState')?.remove();
+
+    for (const item of pending) {
+        await processFile(item);
+    }
+    updateControls();
+    if (hasResults) document.getElementById('downloadBtn').disabled = false;
+}
+
+async function processFile(item) {
+    setFileStatus(item.id, 'processing', 'Uploading…', 20);
+
+    const fd = new FormData();
+    fd.append('file', item.file);
+
+    let jobId;
+    try {
+        const res = await fetch('/invoice-scanner/extract', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': CSRF },
+            body: fd
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Upload failed');
+        jobId = data.job_id;
+        item.jobId = jobId;
+    } catch (e) {
+        setFileStatus(item.id, 'error', 'Upload failed', 0);
+        item.status = 'error';
+        return;
+    }
+
+    setFileStatus(item.id, 'processing', 'Processing…', 55);
+    await pollJob(item, jobId);
+}
+
+async function pollJob(item, jobId) {
+    const maxWait = 180;
+    let elapsed = 0;
+    while (elapsed < maxWait) {
+        await sleep(2000);
+        elapsed += 2;
+        try {
+            const res = await fetch(`/invoice-scanner/status/${jobId}`);
+            const data = await res.json();
+            if (!data.success) break;
+            if (data.status === 'done') {
+                item.status = 'done';
+                const count = data.invoice_count || 1;
+                const skipped = data.skipped_count || 0;
+                let label = `${count} invoice${count > 1 ? 's' : ''}`;
+                if (skipped) label += `, ${skipped} dup`;
+                setFileStatus(item.id, 'done', label, 100);
+                const results = data.results || [data.result];
+                // tag duplicates: if saved_count < total, some were skipped
+                const saved = data.saved_count || 0;
+                results.forEach((inv, i) => {
+                    if (inv) inv._duplicate = (i >= saved);
+                });
+                renderResults(results);
+                return;
+            }
+            if (data.status === 'error') {
+                item.status = 'error';
+                setFileStatus(item.id, 'error', 'Error', 0);
+                showErrorCard(item.file.name, data.error);
+                return;
+            }
+            // still running — animate progress
+            const prog = Math.min(55 + elapsed * 1.5, 90);
+            document.getElementById('prog_' + item.id)?.style && (document.getElementById('prog_' + item.id).style.width = prog + '%');
+        } catch (_) { /* network hiccup, keep polling */ }
+    }
+    item.status = 'error';
+    setFileStatus(item.id, 'error', 'Timeout', 0);
+}
+
+function setFileStatus(id, cls, label, progress) {
+    const el = document.getElementById('item_' + id);
+    if (!el) return;
+    el.className = `file-item status-${cls}`;
+    const st = document.getElementById('status_' + id);
+    const icons = { processing: '<i class="fas fa-spinner fa-spin me-1"></i>', done: '<i class="fas fa-check-circle text-success me-1"></i>', error: '<i class="fas fa-exclamation-circle text-danger me-1"></i>' };
+    if (st) st.innerHTML = (icons[cls] || '') + label;
+    const bar = document.getElementById('prog_' + id);
+    if (bar) {
+        bar.style.width = progress + '%';
+        bar.style.background = cls === 'done' ? '#10b981' : cls === 'error' ? '#ef4444' : '';
+    }
+}
+
+// ── Render Results ─────────────────────────────────────────────────────────
+function renderResults(invoices) {
+    if (!invoices || !invoices.length) return;
+    invoices.forEach(inv => {
+        if (!inv) return;
+        hasResults = true;
+        resultCount++;
+        document.getElementById('resultCount').textContent = `${resultCount} invoice${resultCount > 1 ? 's' : ''} extracted`;
+        appendTableRow(inv, resultCount);
+    });
+    document.getElementById('emptyState')?.remove();
+    document.getElementById('tableWrap').style.display = 'block';
+    document.getElementById('addRowBtn').disabled = false;
+    document.getElementById('addColumnBtn').disabled = false;
+}
+
+function appendTableRow(inv, rowNum) {
+    const tbody = document.getElementById('resultsTbody');
+    const fv = v => (!v || v === 'N/A') ? '' : v;
+    const savedCustomFields = inv.custom_fields || {};
+    const selectedCustomNames = new Set(inv.custom_selected || []);
+
+    Object.keys(savedCustomFields).forEach(name => ensureCustomColumn(name));
+
+    let statusBadge;
+    if (inv._duplicate) {
+        statusBadge = '<span class="badge bg-warning text-dark">Duplicate</span>';
+    } else if (inv.needs_review) {
+        statusBadge = '<span class="badge bg-danger">Review</span>';
+    } else {
+        statusBadge = '<span class="badge bg-success">Saved</span>';
+    }
+
+    const srcFile = escHtml((inv.source_file || 'Unknown').replace(/ \(invoice \d+\/\d+\)/, ''));
+
+    const tr = document.createElement('tr');
+    tr.dataset.rowNumber = rowNum;
+    tr.dataset.masterRow = inv._master_row || '';
+    tr.innerHTML = `
+        <td style="text-align:center;">${rowNum}</td>
+        <td title="${escHtml(inv.source_file || '')}">${srcFile}</td>
+        <td contenteditable="true" spellcheck="false">${escHtml(fv(inv.vendor_name))}</td>
+        <td contenteditable="true" spellcheck="false">${escHtml(fv(inv.invoice_number))}</td>
+        <td contenteditable="true" spellcheck="false">${escHtml(fv(inv.invoice_date))}</td>
+        <td contenteditable="true" spellcheck="false" class="amount">${escHtml(fv(inv.subtotal))}</td>
+        <td contenteditable="true" spellcheck="false" class="amount">${escHtml(fv(inv.tax))}</td>
+        <td contenteditable="true" spellcheck="false" class="amount fw-bold">${escHtml(fv(inv.total))}</td>
+        <td data-status>${statusBadge}</td>`;
+    customColumns.forEach(column => {
+        const value = savedCustomFields[column.name] || '';
+        if (value || selectedCustomNames.has(column.name)) column.selectedRows.add(rowNum);
+        tr.appendChild(createCustomCell(column, rowNum, value));
+    });
+    tbody.appendChild(tr);
+}
+
+function ensureCustomColumn(name) {
+    let column = customColumns.find(item => item.name === name);
+    if (column) return column;
+
+    column = { name, selectedRows: new Set() };
+    customColumns.push(column);
+    const header = document.createElement('th');
+    header.textContent = name;
+    header.title = name;
+    document.querySelector('#resultsTable thead tr').appendChild(header);
+    const col = document.createElement('col');
+    col.style.width = '150px';
+    document.querySelector('#resultsTable colgroup').appendChild(col);
+
+    document.querySelectorAll('#resultsTbody tr[data-row-number]').forEach(row => {
+        row.appendChild(createCustomCell(column, Number(row.dataset.rowNumber), ''));
+    });
+    return column;
+}
+
+function createCustomCell(column, rowNum, value) {
+    const cell = document.createElement('td');
+    const isSelected = column.selectedRows.has(rowNum);
+    if (isSelected) {
+        cell.className = 'custom-cell';
+        cell.contentEditable = 'true';
+        cell.spellcheck = false;
+        cell.dataset.customColumn = column.name;
+        cell.textContent = value || '';
+        cell.title = 'Editable custom value; saved to the master workbook when you leave this cell.';
+    } else {
+        cell.className = 'custom-cell-placeholder';
+        cell.setAttribute('aria-hidden', 'true');
+    }
+    return cell;
+}
+
+function showErrorCard(filename, errMsg) {
+    document.getElementById('emptyState')?.remove();
+    document.getElementById('tableWrap').style.display = 'block';
+    const tbody = document.getElementById('resultsTbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="${document.querySelectorAll('#resultsTable thead th').length}" class="text-danger" style="font-size:0.82rem;">
+        <i class="fas fa-exclamation-triangle me-1"></i><strong>${escHtml(filename)}</strong> — ${escHtml(errMsg || 'Unknown error')}
+    </td>`;
+    tbody.appendChild(tr);
+}
+
+function addRow() {
+    const tbody = document.getElementById('resultsTbody');
+    resultCount++;
+    document.getElementById('resultCount').textContent = `${resultCount} invoice${resultCount > 1 ? 's' : ''} extracted`;
+    const tr = document.createElement('tr');
+    tr.dataset.rowNumber = resultCount;
+    tr.dataset.manual = 'true';
+    const numTd = document.createElement('td');
+    numTd.style.textAlign = 'center';
+    numTd.textContent = resultCount;
+    tr.appendChild(numTd);
+    for (let i = 0; i < 7; i++) {
+        const td = document.createElement('td');
+        td.contentEditable = 'true';
+        td.spellcheck = false;
+        td.dataset.manualField = [
+            'source_file', 'vendor_name', 'invoice_number', 'invoice_date',
+            'subtotal', 'tax', 'total',
+        ][i];
+        tr.appendChild(td);
+    }
+    const statusTd = document.createElement('td');
+    statusTd.dataset.status = '';
+    statusTd.innerHTML = '<span class="badge bg-secondary">Manual · unsaved</span>';
+    tr.appendChild(statusTd);
+    customColumns.forEach(column => {
+        tr.appendChild(createCustomCell(column, resultCount, ''));
+    });
+    tbody.appendChild(tr);
+    document.getElementById('addColumnBtn').disabled = false;
+}
+
+function openAddColumnModal() {
+    pendingColumnName = '';
+    document.getElementById('customColumnName').value = '';
+    document.getElementById('columnNameError').classList.add('d-none');
+    document.getElementById('columnRowsError').classList.add('d-none');
+    document.getElementById('columnNameStep').classList.remove('d-none');
+    document.getElementById('columnRowsStep').classList.add('d-none');
+    const modal = document.getElementById('addColumnModal');
+    if (modal.parentElement !== document.body) document.body.appendChild(modal);
+    modal.addEventListener('shown.bs.modal', () => {
+        document.getElementById('customColumnName').focus();
+    }, { once: true });
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+
+function continueAddColumn() {
+    const name = document.getElementById('customColumnName').value.trim();
+    const error = document.getElementById('columnNameError');
+    const existingHeaders = Array.from(document.querySelectorAll('#resultsTable thead th'))
+        .map(header => header.textContent.trim().toLowerCase());
+    if (!name || name.length > 50 || /^[=+\-@]/.test(name)) {
+        error.textContent = 'Enter a safe column name between 1 and 50 characters.';
+        error.classList.remove('d-none');
+        return;
+    }
+    if (existingHeaders.includes(name.toLowerCase())) {
+        error.textContent = 'That column name is already in use.';
+        error.classList.remove('d-none');
+        return;
+    }
+
+    pendingColumnName = name;
+    error.classList.add('d-none');
+    document.getElementById('columnRowsHeading').textContent = `Add “${name}” to these rows`;
+    renderColumnRowChoices();
+    document.getElementById('columnNameStep').classList.add('d-none');
+    document.getElementById('columnRowsStep').classList.remove('d-none');
+}
+
+function renderColumnRowChoices() {
+    const list = document.getElementById('columnRowChoices');
+    list.replaceChildren();
+    document.querySelectorAll('#resultsTbody tr[data-row-number]').forEach(row => {
+        const rowNumber = row.dataset.rowNumber;
+        const vendor = row.children[2].textContent.trim();
+        const invoiceNumber = row.children[3].textContent.trim();
+        const source = row.children[1].textContent.trim();
+        const title = vendor || invoiceNumber || source || 'Manual row';
+        const detail = [invoiceNumber, source].filter(Boolean).join(' · ');
+
+        const label = document.createElement('label');
+        label.className = 'column-row-option d-flex align-items-center gap-3 p-3';
+        const checkbox = document.createElement('input');
+        checkbox.className = 'form-check-input m-0';
+        checkbox.type = 'checkbox';
+        checkbox.value = rowNumber;
+        const text = document.createElement('span');
+        text.className = 'flex-grow-1';
+        const strong = document.createElement('span');
+        strong.className = 'd-block fw-medium';
+        strong.textContent = `Row ${rowNumber} · ${title}`;
+        const small = document.createElement('span');
+        small.className = 'd-block text-muted small';
+        small.textContent = detail || (row.dataset.manual === 'true' ? 'Manual entry' : 'Invoice row');
+        text.append(strong, small);
+        label.append(checkbox, text);
+        list.appendChild(label);
+    });
+}
+
+function toggleAllColumnRows(checked) {
+    document.querySelectorAll('#columnRowChoices input[type="checkbox"]').forEach(input => {
+        input.checked = checked;
+    });
+}
+
+function backToColumnName() {
+    document.getElementById('columnRowsStep').classList.add('d-none');
+    document.getElementById('columnNameStep').classList.remove('d-none');
+}
+
+async function createCustomColumn() {
+    const error = document.getElementById('columnRowsError');
+    const selected = Array.from(document.querySelectorAll('#columnRowChoices input:checked'));
+    if (!selected.length) {
+        error.textContent = 'Select at least one invoice row.';
+        error.classList.remove('d-none');
+        return;
+    }
+
+    const button = document.getElementById('createColumnBtn');
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+    document.querySelectorAll('#columnRowChoices input').forEach(input => { input.disabled = true; });
+    error.classList.add('d-none');
+    try {
+        for (const input of selected) {
+            const row = document.querySelector(`#resultsTbody tr[data-row-number="${input.value}"]`);
+            if (row.dataset.manual === 'true') await waitForManualSave(row);
+        }
+
+        const selectedRows = selected.map(input => {
+            const row = document.querySelector(`#resultsTbody tr[data-row-number="${input.value}"]`);
+            return {
+                client_id: row.dataset.rowNumber,
+                master_row: row.dataset.masterRow || null,
+                manual: row.dataset.manual === 'true',
+                fields: row.dataset.manual === 'true' ? collectManualFields(row) : null,
+            };
+        });
+        const response = await fetch('/invoice-scanner/custom-columns', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+            body: JSON.stringify({ name: pendingColumnName, rows: selectedRows }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'Could not add the column.');
+
+        const column = { name: data.name, selectedRows: new Set(selected.map(input => Number(input.value))) };
+        customColumns.push(column);
+        const header = document.createElement('th');
+        header.textContent = data.name;
+        header.title = data.name;
+        document.querySelector('#resultsTable thead tr').appendChild(header);
+        const col = document.createElement('col');
+        col.style.width = '150px';
+        document.querySelector('#resultsTable colgroup').appendChild(col);
+
+        selected.forEach(input => {
+            const row = document.querySelector(`#resultsTbody tr[data-row-number="${input.value}"]`);
+            row.dataset.masterRow = data.row_ids[row.dataset.rowNumber];
+            if (row.dataset.manual === 'true') setManualRowStatus(row, 'Saved', 'success');
+        });
+        document.querySelectorAll('#resultsTbody tr[data-row-number]').forEach(row => {
+            row.appendChild(createCustomCell(column, Number(row.dataset.rowNumber), ''));
+        });
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('addColumnModal')).hide();
+        showScannerToast(`“${data.name}” added. Selected cells are ready to edit.`);
+    } catch (e) {
+        error.textContent = e.message || 'Could not add the column.';
+        error.classList.remove('d-none');
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-check me-1"></i> Add Column';
+        document.querySelectorAll('#columnRowChoices input').forEach(input => { input.disabled = false; });
+    }
+}
+
+function collectManualFields(row) {
+    const cellText = index => row.children[index].textContent.trim();
+    return {
+        source_file: cellText(1),
+        vendor_name: cellText(2),
+        invoice_number: cellText(3),
+        invoice_date: cellText(4),
+        subtotal: cellText(5),
+        tax: cellText(6),
+        total: cellText(7),
+    };
+}
+
+function collectManualCustomValues(row) {
+    const values = {};
+    row.querySelectorAll('td[data-custom-column]').forEach(cell => {
+        values[cell.dataset.customColumn] = cell.textContent.trim();
+    });
+    return values;
+}
+
+async function saveManualRow(row) {
+    if (row._savePromise) {
+        row.dataset.saveAgain = 'true';
+        return row._savePromise;
+    }
+    row._savePromise = (async () => {
+        let saved = false;
+        do {
+            row.dataset.saveAgain = 'false';
+            row.dataset.saving = 'true';
+            setManualRowStatus(row, 'Saving…', 'secondary');
+            try {
+                const response = await fetch('/invoice-scanner/manual-row', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                    body: JSON.stringify({
+                        master_row: row.dataset.masterRow || null,
+                        fields: collectManualFields(row),
+                        custom_values: collectManualCustomValues(row),
+                    }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) throw new Error(data.error || 'Could not save this row.');
+                row.dataset.masterRow = data.master_row;
+                setManualRowStatus(row, 'Saved', 'success');
+                saved = true;
+            } catch (e) {
+                setManualRowStatus(row, 'Save failed', 'danger');
+                showScannerToast(e.message || 'Could not save this row.', true);
+                saved = false;
+            } finally {
+                row.dataset.saving = 'false';
+            }
+        } while (row.dataset.saveAgain === 'true');
+        return saved;
+    })();
+    try {
+        return await row._savePromise;
+    } finally {
+        row._savePromise = null;
+    }
+}
+
+async function waitForManualSave(row) {
+    if (row._savePromise) await row._savePromise;
+}
+
+function setManualRowStatus(row, label, color) {
+    const status = row.querySelector('[data-status]');
+    if (status) status.innerHTML = `<span class="badge bg-${color}">${escHtml(label)}</span>`;
+}
+
+async function saveCustomCell(cell) {
+    const row = cell.closest('tr');
+    if (row.dataset.manual === 'true') return saveManualRow(row);
+    if (!row.dataset.masterRow) {
+        showScannerToast('This row is not linked to the master workbook.', true);
+        return false;
+    }
+    if (cell._savePromise) {
+        cell.dataset.saveAgain = 'true';
+        return cell._savePromise;
+    }
+
+    cell._savePromise = (async () => {
+        let saved = false;
+        do {
+            cell.dataset.saveAgain = 'false';
+            cell.classList.add('custom-cell-saving');
+            cell.classList.remove('custom-cell-error', 'custom-cell-saved');
+            try {
+                const response = await fetch('/invoice-scanner/custom-columns/value', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                    body: JSON.stringify({
+                        master_row: row.dataset.masterRow,
+                        name: cell.dataset.customColumn,
+                        value: cell.textContent.trim(),
+                    }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) throw new Error(data.error || 'Could not save this value.');
+                cell.title = 'Saved to the master workbook.';
+                cell.classList.add('custom-cell-saved');
+                saved = true;
+            } catch (e) {
+                cell.classList.add('custom-cell-error');
+                cell.title = e.message || 'Could not save this value.';
+                showScannerToast(cell.title, true);
+                saved = false;
+            } finally {
+                cell.classList.remove('custom-cell-saving');
+            }
+        } while (cell.dataset.saveAgain === 'true');
+        return saved;
+    })();
+    try {
+        return await cell._savePromise;
+    } finally {
+        cell._savePromise = null;
+    }
+}
+
+document.getElementById('resultsTbody').addEventListener('input', event => {
+    const cell = event.target.closest('td[data-custom-column]');
+    if (cell) cell.classList.remove('custom-cell-saved', 'custom-cell-error');
+});
+
+document.getElementById('resultsTbody').addEventListener('focusout', event => {
+    const cell = event.target.closest('td');
+    const row = cell?.closest('tr');
+    if (!row) return;
+    if (cell.dataset.customColumn) {
+        saveCustomCell(cell);
+    } else if (row.dataset.manual === 'true' && cell.dataset.manualField) {
+        saveManualRow(row);
+    }
+});
+
+function showScannerToast(message, isError = false) {
+    const toast = document.getElementById('scannerToast');
+    toast.classList.toggle('text-bg-danger', isError);
+    toast.classList.toggle('text-bg-success', !isError);
+    document.getElementById('scannerToastMessage').textContent = message;
+    bootstrap.Toast.getOrCreateInstance(toast, { delay: 4000 }).show();
+}
+
+async function downloadExcel() {
+    const button = document.getElementById('downloadBtn');
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+    try {
+        const active = document.activeElement;
+        if (active?.matches('#resultsTbody td[contenteditable="true"]')) active.blur();
+
+        for (const row of document.querySelectorAll('#resultsTbody tr[data-row-number]')) {
+            if (row.dataset.manual === 'true') {
+                const fields = collectManualFields(row);
+                const hasValues = Object.values(fields).some(value => value.trim());
+                if (row.dataset.masterRow || hasValues) {
+                    if (!await saveManualRow(row)) throw new Error('A manual row could not be saved.');
+                }
+            } else {
+                for (const cell of row.querySelectorAll('td[data-custom-column]')) {
+                    if (!await saveCustomCell(cell)) throw new Error(`Could not save the “${cell.dataset.customColumn}” value.`);
+                }
+            }
+        }
+
+        const response = await fetch('/invoice-scanner/download');
+        const contentType = response.headers.get('content-type') || '';
+        if (!response.ok || !contentType.includes('spreadsheetml')) {
+            let message = response.ok
+                ? 'The server did not return an Excel workbook.'
+                : `Download failed (${response.status}).`;
+            if (contentType.includes('application/json')) {
+                const result = await response.json();
+                message = result.error || message;
+            }
+            throw new Error(message);
+        }
+
+        const downloadUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = 'invoices_master.xlsx';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (e) {
+        showScannerToast(e.message || 'Could not save changes before download.', true);
+    } finally {
+        button.disabled = false;
+        button.innerHTML = '<i class="fas fa-file-excel me-2"></i>Download Excel';
+    }
+}
+
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+{% endblock %}

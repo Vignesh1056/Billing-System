@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Credit Payment History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Payment History</h4>
+        <p class="text-muted mb-0">{{ invoice.invoice_number }} · {{ invoice.customer_name }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if invoice.balance_due|float > 0.01 %}
+            <a href="{{ url_for('reports.collect_credit_payment', sale_id=invoice.id) }}" class="btn btn-primary"><i class="fas fa-hand-holding-usd me-1"></i>Collect Payment</a>
+        {% endif %}
+        <a href="{{ url_for('reports.credit_sales') }}" class="btn btn-outline-secondary">Credit Sales</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="dashboard-card p-3"><div class="small text-muted">Invoice Total</div><div class="fw-bold fs-5">{{ company.currency }}{{ "{:,.2f}".format(invoice.total_amount|float) }}</div></div></div>
+    <div class="col-md-4"><div class="dashboard-card p-3"><div class="small text-muted">Amount Paid</div><div class="fw-bold fs-5 text-success">{{ company.currency }}{{ "{:,.2f}".format(invoice.amount_paid|float) }}</div></div></div>
+    <div class="col-md-4"><div class="dashboard-card p-3"><div class="small text-muted">Balance Due</div><div class="fw-bold fs-5 text-danger">{{ company.currency }}{{ "{:,.2f}".format(invoice.balance_due|float) }}</div></div></div>
+</div>
+
+<div class="dashboard-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Payment Date</th>
+                    <th>Payment Method</th>
+                    <th class="text-end">Amount</th>
+                    <th>Status</th>
+                    <th class="text-end">Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.payment_date.strftime('%d-%m-%Y %I:%M %p') if payment.payment_date else '—' }}</td>
+                    <td>{{ payment.payment_method }}</td>
+                    <td class="text-end fw-semibold">{{ company.currency }}{{ "{:,.2f}".format(payment.total_paid|float) }}</td>
+                    <td>{{ payment.payment_status or 'Recorded' }}</td>
+                    <td class="text-end">
+                        {% if payment.total_paid|float > 0 %}
+                            <a href="{{ url_for('reports.credit_payment_receipt', payment_id=payment.id) }}" class="btn btn-sm btn-outline-success" title="Print Receipt"><i class="fas fa-receipt"></i></a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No payment records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

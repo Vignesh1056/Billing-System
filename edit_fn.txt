@@ -1,0 +1,9 @@
+function editProduct(product) {
+        document.getElementById('edit_name').value = product.name;
+        document.getElementById('edit_category').value = product.category_id || '';
+        document.getElementById('edit_barcode').value = product.barcode || '';
+        document.getElementById('edit_purchase').value = product.purchase_price;
+        document.getElementById('edit_selling').value = product.selling_price;
+        document.getElementById('edit_mrp').value = product.mrp;
+        document.getElementById('edit_gst').value = parseFloat(product.gst_percent).toFixed(2);
+        document.

@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+
+{% block title %}Products Management{% endblock %}
+
+{% block content %}
+{% set can_add_product = current_user.has_permission('Products', 'can_add') %}
+{% set can_edit_product = current_user.has_permission('Products', 'can_edit') %}
+{% set can_delete_product = current_user.has_permission('Products', 'can_delete') %}
+{% set can_view_product_cost = current_user.has_permission('Products', 'can_view_cost') %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Products Catalog</h4>
+    {% if can_add_product %}
+    <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addProductModal">
+        <i class="fas fa-plus me-2"></i> Add Product
+    </button>
+    {% endif %}
+</div>
+
+<div class="dashboard-card p-4 animate__animated animate__fadeIn">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center" width="60">Img</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Barcode</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Product Name</th>
+                    {% if can_view_product_cost %}<th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Purchase</th>{% endif %}
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Selling</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Stock</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Status</th>
+                    {% if can_edit_product or can_delete_product %}
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td class="text-center">
+                        {% if p.product_image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + p.product_image) }}" alt="Img" class="rounded shadow-sm" width="40" height="40" style="object-fit: cover;">
+                        {% else %}
+                            <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center mx-auto text-secondary" style="width: 40px; height: 40px;"><i class="fas fa-box"></i></div>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold text-primary">
+                        <div class="d-flex align-items-center">
+                            {{ p.barcode or 'N/A' }}
+                            {% if p.barcode %}
+                                <a href="{{ url_for('static', filename='barcodes/' + p.barcode + '.png') }}" target="_blank" class="ms-2 text-muted" title="View Barcode"><i class="fas fa-barcode"></i></a>
+                                <a href="{{ url_for('static', filename='qrcodes/qr_' + p.barcode + '.png') }}" target="_blank" class="ms-1 text-muted" title="View QR"><i class="fas fa-qrcode"></i></a>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="fw-bold">{{ p.name }}</td>
+                    {% if can_view_product_cost %}<td class="text-end">₹{{ "{:,.2f}".format(p.purchase_price) }}</td>{% endif %}
+                    <td class="text-end fw-semibold">₹{{ "{:,.2f}".format(p.selling_price) }}</td>
+                    <td class="text-center fw-bold">{{ p.stock_quantity }}</td>
+                    <td class="text-center">
+                        {% if p.stock_quantity <= 0 %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Out of Stock</span>
+                        {% elif p.stock_quantity <= p.min_stock %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">Low Stock</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">In Stock</span>
+                        {% endif %}
+                    </td>
+                    {% if can_edit_product or can_delete_product %}
+                    <td class="text-end">
+                        {% if can_edit_product %}
+                        <button class="btn btn-sm btn-outline-primary me-1 btn-edit-product" 
+                            data-id="{{ p.id }}"
+                            data-name="{{ p.name|e }}"
+                            data-category="{{ p.category_id or '' }}"
+                            data-barcode="{{ p.barcode or '' }}"
+                            {% if can_view_product_cost %}data-purchase="{{ p.purchase_price }}"{% endif %}
+                            data-selling="{{ p.selling_price }}"
+                            data-mrp="{{ p.mrp }}"
+                            data-gst="{{ p.gst_percent }}"
+                            data-hsn="{{ p.hsn_code or '' }}"
+                            data-stock="{{ p.stock_quantity }}"
+                            data-min="{{ p.min_stock }}"
+                            data-unit="{{ p.unit or 'pcs' }}"
+                            data-discount="{{ p.discount }}"
+                            data-expiry="{{ p.expiry_date or '' }}"
+                            title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        {% endif %}
+                        {% if can_delete_product %}
+                        <button class="btn btn-sm btn-outline-danger btn-delete-product" data-id="{{ p.id }}" data-name="{{ p.name|e }}" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+{% block modals %}
+{% if can_add_product %}
+<!-- Add Product Modal -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content glass-card border-0 shadow-lg">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title fw-bold text-primary"><i class="fas fa-box-open me-2"></i> Add New Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('products.add') }}" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Product Name *</label>
+                            <input type="text" class="form-control" name="name" required placeholder="e.g. Wireless Mouse">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Category</label>
+                            <select class="form-select" name="category_id">
+                                <option value="">Uncategorized</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Product Image</label>
+                            <input type="file" class="form-control" name="product_image" accept="image/*">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Barcode</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-barcode"></i></span>
+                                <input type="text" class="form-control" name="barcode" placeholder="Scan...">
+                            </div>
+                        </div>
+                        
+                        {% if can_view_product_cost %}
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Purchase Price (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="purchase_price" required value="0">
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Selling Price (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" name="selling_price" required value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">GST %</label>
+                            <select class="form-select" name="gst_percent">
+                                <option value="0">0%</option>
+                                <option value="5">5%</option>
+                                <option value="12">12%</option>
+                                <option value="18" selected>18%</option>
+                                <option value="28">28%</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">HSN Code</label>
+                            <input type="text" class="form-control" name="hsn_code">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">MRP (₹)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" name="mrp" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Unit</label>
+                            <select class="form-select" name="unit">
+                                <option value="pcs">Pieces</option>
+                                <option value="kg">Kilograms</option>
+                                <option value="ltr">Litres</option>
+                                <option value="mtr">Metres</option>
+                                <option value="box">Box</option>
+                                <option value="doz">Dozen</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Discount (₹)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" name="discount" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Expiry Date</label>
+                            <input type="date" class="form-control" name="expiry_date">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Opening Stock</label>
+                            <input type="number" class="form-control" name="stock_quantity" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Low Stock Alert</label>
+                            <input type="number" class="form-control" name="min_stock" value="5">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary bg-body-tertiary rounded-bottom">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold"><i class="fas fa-save me-2"></i> Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if can_edit_product %}
+<!-- Edit Product Modal -->
+<div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content glass-card border-0 shadow-lg">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title fw-bold text-primary"><i class="fas fa-edit me-2"></i> Edit Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editProductForm" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Product Name *</label>
+                            <input type="text" class="form-control" id="edit_name" name="name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Category</label>
+                            <select class="form-select" id="edit_category" name="category_id">
+                                <option value="">Uncategorized</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Update Image</label>
+                            <input type="file" class="form-control" name="product_image" accept="image/*">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Barcode</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-barcode"></i></span>
+                                <input type="text" class="form-control" id="edit_barcode" name="barcode">
+                            </div>
+                        </div>
+                        
+                        {% if can_view_product_cost %}
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Purchase Price (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" id="edit_purchase" name="purchase_price" required>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Selling Price (₹) *</label>
+                            <input type="number" step="0.01" class="form-control" id="edit_selling" name="selling_price" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">GST %</label>
+                            <select class="form-select" id="edit_gst" name="gst_percent">
+                                <option value="0.00">0%</option>
+                                <option value="5.00">5%</option>
+                                <option value="12.00">12%</option>
+                                <option value="18.00">18%</option>
+                                <option value="28.00">28%</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">HSN Code</label>
+                            <input type="text" class="form-control" id="edit_hsn" name="hsn_code">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">MRP (₹)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="edit_mrp" name="mrp">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Unit</label>
+                            <select class="form-select" id="edit_unit" name="unit">
+                                <option value="pcs">Pieces</option>
+                                <option value="kg">Kilograms</option>
+                                <option value="ltr">Litres</option>
+                                <option value="mtr">Metres</option>
+                                <option value="box">Box</option>
+                                <option value="doz">Dozen</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Discount (₹)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="edit_discount" name="discount">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Expiry Date</label>
+                            <input type="date" class="form-control" id="edit_expiry" name="expiry_date">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Current Stock</label>
+                            <input type="number" class="form-control" id="edit_stock" name="stock_quantity">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted text-xs text-uppercase fw-semibold">Low Stock Alert</label>
+                            <input type="number" class="form-control" id="edit_min" name="min_stock">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary bg-body-tertiary rounded-bottom">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold"><i class="fas fa-save me-2"></i> Update Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('click', function(e) {
+        const editBtn = e.target.closest('.btn-edit-product');
+        if (editBtn && document.getElementById('editProductForm')) {
+            const d = editBtn.dataset;
+            document.getElementById('edit_name').value = d.name;
+            document.getElementById('edit_category').value = d.category || '';
+            document.getElementById('edit_barcode').value = d.barcode || '';
+            const purchaseInput = document.getElementById('edit_purchase');
+            if (purchaseInput) purchaseInput.value = d.purchase;
+            document.getElementById('edit_selling').value = d.selling;
+            document.getElementById('edit_mrp').value = d.mrp;
+            document.getElementById('edit_gst').value = parseFloat(d.gst).toFixed(2);
+            document.getElementById('edit_hsn').value = d.hsn || '';
+            document.getElementById('edit_unit').value = d.unit || 'pcs';
+            document.getElementById('edit_discount').value = d.discount;
+            document.getElementById('edit_expiry').value = d.expiry || '';
+            document.getElementById('edit_stock').value = d.stock;
+            document.getElementById('edit_min').value = d.min;
+            document.getElementById('editProductForm').action = `/products/edit/${d.id}`;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editProductModal')).show();
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        const delBtn = e.target.closest('.btn-delete-product');
+        if (delBtn) {
+            const id = delBtn.dataset.id;
+            const name = delBtn.dataset.name;
+            Swal.fire({
+                title: 'Are you sure?',
+                html: `You are about to delete <b>${name}</b>.<br>This action cannot be undone!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                cancelButtonColor: '#64748B',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: `/products/delete/${id}`,
+                        type: 'POST',
+                        headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value},
+                        success: function(response) {
+                            if(response.success) {
+                                Swal.fire('Deleted!', response.message, 'success').then(() => { location.reload(); });
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        },
+                        error: function() { Swal.fire('Error', 'Server error occurred.', 'error'); }
+                    });
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip - {{ record.employee_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; }
+        .payslip-container { max-width: 800px; margin: 40px auto; background: #fff; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-radius: 8px; }
+        .company-header { border-bottom: 2px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px; }
+        .section-title { background-color: #f1f5f9; padding: 8px 15px; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #475569; margin-bottom: 15px; border-left: 4px solid #3b82f6; }
+        .table th { font-weight: 600; color: #475569; background-color: #f8fafc; }
+        .total-row { background-color: #f8fafc; font-weight: bold; font-size: 1.1rem; }
+        .net-pay-box { border: 2px dashed #10b981; padding: 15px; text-align: center; border-radius: 8px; background-color: #ecfdf5; margin-top: 20px; }
+        
+        @media print {
+            body { background: white; }
+            .payslip-container { box-shadow: none; margin: 0; padding: 15px; max-width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text-end mt-4 mb-2 no-print">
+            <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print me-1"></i> Print Payslip</button>
+            <a href="{{ url_for('employees.view_payslip', id=record.id, export='pdf') }}" class="btn btn-danger"><i class="fas fa-file-pdf me-1"></i> Download PDF</a>
+            <a href="{{ url_for('employees.payroll') }}" class="btn btn-secondary">Back to Payroll</a>
+        </div>
+        
+        <div class="payslip-container">
+            <!-- Header -->
+            <div class="company-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold text-primary mb-1">{{ company.company_name or 'Company Name' }}</h2>
+                    <p class="text-muted mb-0 small">{{ company.address or 'Company Address' }}</p>
+                    <p class="text-muted mb-0 small">Email: {{ company.email or 'N/A' }} | Phone: {{ company.phone or 'N/A' }}</p>
+                </div>
+                <div class="text-end">
+                    <h4 class="text-uppercase fw-bold text-secondary mb-1">Payslip</h4>
+                    <p class="mb-0 fw-bold">Pay Period: <span class="text-primary">{{ record.month }} {{ record.year }}</span></p>
+                    <p class="mb-0 small text-muted">Generated: {{ now.strftime('%Y-%m-%d') if now else '' }}</p>
+                </div>
+            </div>
+
+            <!-- Employee Details -->
+            <div class="section-title">Employee Details</div>
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <table class="table table-sm table-borderless">
+                        <tr><td class="text-muted" width="120">Employee Name:</td><td class="fw-bold">{{ record.employee_name }}</td></tr>
+                        <tr><td class="text-muted">Designation:</td><td class="fw-bold">{{ record.role_name or 'N/A' }}</td></tr>
+                        <tr><td class="text-muted">Email ID:</td><td>{{ record.employee_email }}</td></tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-sm table-borderless">
+                        <tr><td class="text-muted" width="120">Status:</td>
+                            <td>
+                                {% if record.status == 'Paid' %}
+                                <span class="badge bg-success">Paid on {{ record.processed_date.strftime('%d-%b-%Y') if record.processed_date else '' }}</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr><td class="text-muted">Phone:</td><td>{{ record.employee_phone or 'N/A' }}</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Salary Details -->
+            <div class="row">
+                <!-- Earnings -->
+                <div class="col-md-6">
+                    <div class="section-title border-success">Earnings</div>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Basic Salary</td>
+                                <td class="text-end">{{ "{:,.2f}".format(record.base_salary) }}</td>
+                            </tr>
+                            <tr>
+                                <td>Bonus / Allowances</td>
+                                <td class="text-end">{{ "{:,.2f}".format(record.bonus) }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light fw-bold">
+                                <td>Total Earnings</td>
+                                <td class="text-end text-success">₹{{ "{:,.2f}".format(record.base_salary + record.bonus) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <!-- Deductions -->
+                <div class="col-md-6">
+                    <div class="section-title border-danger">Deductions</div>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Taxes & Deductions</td>
+                                <td class="text-end">{{ "{:,.2f}".format(record.deductions) }}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-light fw-bold">
+                                <td>Total Deductions</td>
+                                <td class="text-end text-danger">₹{{ "{:,.2f}".format(record.deductions) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Net Pay -->
+            <div class="net-pay-box mt-2">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-start">
+                        <h5 class="mb-0 text-muted">Net Payable Amount</h5>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h2 class="mb-0 text-success fw-bold">₹{{ "{:,.2f}".format(record.net_salary) }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-top text-center text-muted small">
+                <p>This is a computer-generated document. No signature is required.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

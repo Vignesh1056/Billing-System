@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Leave Management</h4>
+        <p class="text-muted mb-0">Record leave requests and track approval decisions.</p>
+    </div>
+</div>
+
+{% if current_user.has_permission('Human Resources', 'can_add') %}
+<div class="dashboard-card p-3 mb-4">
+    <h6 class="fw-bold mb-3">Record Leave Request</h6>
+    {% if employees %}
+    <form action="{{ url_for('employees.add_leave') }}" method="POST" class="row g-3 align-items-end">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-3">
+            <label class="form-label">Employee</label>
+            <select class="form-select" name="employee_id" required>
+                <option value="">Select employee</option>
+                {% for employee in employees %}
+                <option value="{{ employee.id }}">{{ employee.full_name }} ({{ employee.employee_id or 'No ID' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Leave type</label>
+            <select class="form-select" name="leave_type" required>
+                <option value="">Select type</option>
+                <option value="Annual">Annual</option>
+                <option value="Sick">Sick</option>
+                <option value="Personal">Personal</option>
+                <option value="Unpaid">Unpaid</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">From</label>
+            <input class="form-control" type="date" name="from_date" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">To</label>
+            <input class="form-control" type="date" name="to_date" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Reason</label>
+            <input class="form-control" type="text" name="reason" maxlength="1000" required>
+        </div>
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Record Request</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="text-muted mb-0">Add an active employee before recording leave.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="dashboard-card p-0">
+    <div class="p-3 border-bottom"><h6 class="fw-bold mb-0">Leave Register</h6></div>
+    <div class="p-3 table-responsive">
+        <table class="table table-hover align-middle datatable">
+            <thead class="table-light">
+                <tr>
+                    <th>Employee</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.employee_name }} <span class="text-muted small">({{ record.employee_code or 'No ID' }})</span></td>
+                    <td>{{ record.leave_type }}</td>
+                    <td>{{ record.from_date.strftime('%Y-%m-%d') if record.from_date else '' }} – {{ record.to_date.strftime('%Y-%m-%d') if record.to_date else '' }}</td>
+                    <td>{{ record.reason or '' }}</td>
+                    <td>
+                        {% if record.status == 'Approved' %}
+                        <span class="badge bg-success">Approved</span>
+                        {% elif record.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if record.status == 'Pending' and current_user.has_permission('Human Resources', 'can_edit') %}
+                        <form class="d-inline" action="{{ url_for('employees.update_leave_status', id=record.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="Approved">
+                            <button class="btn btn-sm btn-outline-success" type="submit" title="Approve"><i class="fas fa-check"></i></button>
+                        </form>
+                        <form class="d-inline" action="{{ url_for('employees.update_leave_status', id=record.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="Rejected">
+                            <button class="btn btn-sm btn-outline-warning" type="submit" title="Reject"><i class="fas fa-times"></i></button>
+                        </form>
+                        {% endif %}
+                        {% if current_user.has_permission('Human Resources', 'can_delete') %}
+                        <form class="d-inline" action="{{ url_for('employees.delete_leave', id=record.id) }}" method="POST" onsubmit="return confirm('Delete this leave request?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

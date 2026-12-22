@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Sales History</h4>
+    <div>
+        <button class="btn btn-outline-success shadow-sm me-2" onclick="exportReport('excel')">
+            <i class="fas fa-file-excel me-2"></i> Export Excel
+        </button>
+        <button class="btn btn-outline-danger shadow-sm" onclick="exportReport('pdf')">
+            <i class="fas fa-file-pdf me-2"></i> Export PDF
+        </button>
+    </div>
+</div>
+
+<div class="dashboard-card p-4 animate__animated animate__fadeIn">
+    <form method="GET" action="{{ url_for('reports.index') }}" class="mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label text-muted text-xs text-uppercase fw-semibold">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" placeholder="Invoice, Customer, Phone..." value="{{ search_term }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted text-xs text-uppercase fw-semibold">From Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted text-xs text-uppercase fw-semibold">To Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
+                    <i class="fas fa-filter me-2"></i>Filter
+                </button>
+            </div>
+        </div>
+    </form>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle w-100 text-sm">
+            <thead>
+                <tr>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Invoice No</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Date & Time</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Customer</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Employee</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Subtotal</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">GST</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Discount</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0">Grand Total</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Payment</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Status</th>
+                    <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sales %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ s.invoice_number or 'N/A' }}</td>
+                    <td class="text-muted">
+                        {% if s.sale_date %}
+                            <div>{{ s.sale_date.strftime("%d-%m-%Y") }}</div>
+                            <div class="text-xs">{{ s.sale_date.strftime("%I:%M %p") }}</div>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-bold">{{ s.customer_name or 'Walk-in' }}</div>
+                    </td>
+                    <td class="text-muted">{{ s.cashier_name or 'System' }}</td>
+                    <td>₹{{ "{:,.2f}".format(s.subtotal|float) }}</td>
+                    <td>₹{{ "{:,.2f}".format(s.tax_amount|float) }}</td>
+                    <td class="text-danger">-₹{{ "{:,.2f}".format(s.discount_amount|float) }}</td>
+                    <td class="fw-bold fs-6">₹{{ "{:,.2f}".format(s.grand_total|float) }}</td>
+                    
+                    <td class="text-center">
+                        {% if s.payment_method %}
+                            {% set pm = s.payment_method|lower %}
+                            {% if 'cash' in pm %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill"><i class="fas fa-money-bill me-1"></i> Cash</span>
+                            {% elif 'upi' in pm %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"><i class="fas fa-qrcode me-1"></i> UPI</span>
+                            {% else %}
+                                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill"><i class="fas fa-credit-card me-1"></i> {{ s.payment_method }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">Unknown</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="text-center">
+                        {% if s.status == 'Voided' %}
+                            <span class="badge bg-secondary text-white rounded-pill px-2 py-1">VOIDED</span>
+                        {% elif s.payment_status == 'PAID' or s.payment_status == 'Captured' %}
+                            <span class="badge bg-success text-white rounded-pill px-2 py-1"><i class="fas fa-check-circle me-1"></i> PAID</span>
+                        {% elif s.payment_status == 'PARTIALLY PAID' %}
+                            <span class="badge bg-warning text-dark rounded-pill px-2 py-1"><i class="fas fa-adjust me-1"></i> PARTIAL</span>
+                        {% else %}
+                            <span class="badge bg-danger text-white rounded-pill px-2 py-1"><i class="fas fa-times me-1"></i> {{ s.payment_status|default('UNPAID', true) }}</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="text-center">
+                        <a href="{{ url_for('reports.print_invoice', sale_id=s.id) }}" class="btn btn-sm btn-outline-secondary rounded-circle me-1" title="Print/View Invoice">
+                            <i class="fas fa-print"></i>
+                        </a>
+                        {% if current_user.has_permission('POS Billing', 'can_void') and s.status != 'Voided' %}
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-circle"
+                                data-bs-toggle="modal" data-bs-target="#voidInvoiceModal"
+                                data-action-url="{{ url_for('billing.void_sale', sale_id=s.id) }}"
+                                data-invoice-number="{{ s.invoice_number or s.id }}"
+                                title="Void invoice">
+                            <i class="fas fa-ban"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="11" class="text-center py-4 text-muted">
+                        <i class="fas fa-inbox fs-2 mb-3 text-secondary"></i><br>
+                        No sales found for the given criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+{% if current_user.has_permission('POS Billing', 'can_void') %}
+<div class="modal fade" id="voidInvoiceModal" tabindex="-1" aria-labelledby="voidInvoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="voidInvoiceForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="return_to" value="history">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="voidInvoiceModalLabel">Void invoice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Void invoice <strong id="voidInvoiceNumber"></strong>? This action reverses its stock and credit effects.</p>
+                    <label class="form-label" for="voidReason">Reason (required)</label>
+                    <textarea class="form-control" id="voidReason" name="reason" rows="3" maxlength="2000" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Void invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const voidInvoiceModal = document.getElementById('voidInvoiceModal');
+    if (voidInvoiceModal) {
+        voidInvoiceModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            document.getElementById('voidInvoiceForm').action = button.dataset.actionUrl;
+            document.getElementById('voidInvoiceNumber').textContent = button.dataset.invoiceNumber;
+            document.getElementById('voidReason').value = '';
+        });
+    }
+
+    function exportReport(type) {
+        let params = new URLSearchParams(window.location.search);
+        let url = `/reports/export/${type}?${params.toString()}`;
+        
+        window.location.href = url;
+    }
+</script>
+{% endblock %}

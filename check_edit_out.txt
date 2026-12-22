@@ -1,0 +1,8 @@
+=== Full editProductModal ===
+Traceback (most recent call last):
+  File "e:\billing_system (2)\billing_system (2)\billing_system\check_edit.py", line 7, in <module>
+    print(c[idx:idx+3000])
+  File "C:\Users\ADMIN\AppData\Local\Python\pythoncore-3.12-64\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 2677: character maps to <undefined>

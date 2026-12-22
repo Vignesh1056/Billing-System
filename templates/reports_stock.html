@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Reports Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Stock & Inventory Reports</h4>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.stock', export='excel', **request.args) }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel me-1"></i> Excel</a>
+        <a href="{{ url_for('reports.stock', export='pdf', **request.args) }}" class="btn btn-sm btn-danger"><i class="fas fa-file-pdf me-1"></i> PDF</a>
+        <a href="{{ url_for('reports.stock', export='csv', **request.args) }}" class="btn btn-sm btn-secondary"><i class="fas fa-file-csv me-1"></i> CSV</a>
+        <button class="btn btn-sm btn-info text-white" onclick="window.print()"><i class="fas fa-print me-1"></i> Print</button>
+    </div>
+</div>
+
+<!-- Filters Form -->
+<div class="dashboard-card p-3 mb-4 no-print">
+    <form method="GET" action="{{ url_for('reports.stock') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Category</label>
+            <select name="category_id" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if filters.get('category_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Stock Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="In Stock" {% if filters.get('status') == 'In Stock' %}selected{% endif %}>In Stock</option>
+                <option value="Low Stock" {% if filters.get('status') == 'Low Stock' %}selected{% endif %}>Low Stock (<= Min)</option>
+                <option value="Out of Stock" {% if filters.get('status') == 'Out of Stock' %}selected{% endif %}>Out of Stock</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Search Keyword</label>
+            <input type="text" name="search" class="form-control form-control-sm" value="{{ filters.get('search', '') }}" placeholder="Barcode, Name, HSN...">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-filter me-1"></i> Apply</button>
+            <a href="{{ url_for('reports.stock') }}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- KPI Cards (5 Metrics) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-primary text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Products</h6>
+            <h3 class="fw-bold mb-0">{{ metrics.total_products }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-success text-white" style="background: linear-gradient(135deg, #065f46 0%, #10b981 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Inventory Value</h6>
+            <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(metrics.total_stock_value) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-info">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Stock Qty</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_stock_qty }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-warning">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Low Stock Alerts</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.low_stock }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-danger">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Out of Stock</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.out_of_stock }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4 no-print">
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Stock Distribution by Category (Qty)</h6>
+            <canvas id="categoryQtyChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Inventory Value by Category</h6>
+            <canvas id="categoryValChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Top 5 Highest Stock Items</h6>
+            <canvas id="topItemsChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Low Stock Warnings (Bottom 10)</h6>
+            <canvas id="lowStockChart" height="250"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Register Table -->
+<div class="dashboard-card p-0 mb-4">
+    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Stock Register</h6>
+    </div>
+    <div class="p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="stockRegisterTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-xs">Barcode</th>
+                        <th class="text-xs">Product Name</th>
+                        <th class="text-xs">Category</th>
+                        <th class="text-xs text-center">Unit</th>
+                        <th class="text-xs text-center">Current Stock</th>
+                        <th class="text-xs text-center">Min Stock</th>
+                        <th class="text-xs text-end">Purchase Price</th>
+                        <th class="text-xs text-end">Selling Price</th>
+                        <th class="text-xs text-end fw-bold">Total Value</th>
+                        <th class="text-xs text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr>
+                        <td class="text-sm text-muted">{{ p.barcode or 'N/A' }}</td>
+                        <td class="text-sm fw-bold text-dark">{{ p.name }}</td>
+                        <td class="text-sm">{{ p.category_name or 'Uncategorized' }}</td>
+                        <td class="text-sm text-center">{{ p.unit or 'pcs' }}</td>
+                        <td class="text-sm text-center fw-bold">{{ p.stock_quantity }}</td>
+                        <td class="text-sm text-center">{{ p.min_stock }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.purchase_price) }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.selling_price) }}</td>
+                        <td class="text-sm text-end fw-bold text-primary">₹{{ "{:,.2f}".format(p.purchase_price * p.stock_quantity) }}</td>
+                        <td class="text-center">
+                            {% if p.stock_quantity <= 0 %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Out of Stock</span>
+                            {% elif p.stock_quantity <= p.min_stock %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">Low Stock</span>
+                            {% else %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Footer Summary -->
+    <div class="bg-light p-3 border-top rounded-bottom">
+        <div class="row text-center fw-bold text-dark text-sm">
+            <div class="col-md-4">Total Products: <span class="text-primary">{{ footer_totals.total_items }}</span></div>
+            <div class="col-md-4">Total Quantity: <span class="text-success">{{ footer_totals.total_qty }}</span></div>
+            <div class="col-md-4">Total Inventory Value: <span class="text-danger fs-6">₹{{ "{:,.2f}".format(footer_totals.total_value) }}</span></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#stockRegisterTable').DataTable({
+        pageLength: 25,
+        order: [[1, 'asc']], // Sort by name ascending
+        language: {
+            search: "",
+            searchPlaceholder: "Search in table..."
+        },
+        dom: '<"row"<"col-md-6"l><"col-md-6"f>>rt<"row"<"col-md-6"i><"col-md-6"p>>',
+    });
+});
+
+// Chart.js Implementations
+const categoryQtyData = {{ charts.category_qty | tojson }};
+const categoryValData = {{ charts.category_val | tojson }};
+const topItemsData = {{ charts.top_items | tojson }};
+const lowStockData = {{ charts.low_stock | tojson }};
+
+const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#6366f1'];
+
+// 1. Category Qty
+const ctx1 = document.getElementById('categoryQtyChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'pie',
+    data: {
+        labels: categoryQtyData.map(d => d.label),
+        datasets: [{
+            data: categoryQtyData.map(d => d.value),
+            backgroundColor: colors
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+
+// 2. Category Value
+const ctx2 = document.getElementById('categoryValChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: categoryValData.map(d => d.label),
+        datasets: [{
+            data: categoryValData.map(d => d.value),
+            backgroundColor: colors
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+
+// 3. Top Items Qty
+const ctx3 = document.getElementById('topItemsChart').getContext('2d');
+new Chart(ctx3, {
+    type: 'bar',
+    data: {
+        labels: topItemsData.map(d => d.label),
+        datasets: [{
+            label: 'Stock Quantity',
+            data: topItemsData.map(d => d.value),
+            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+
+// 4. Low Stock Items
+const ctx4 = document.getElementById('lowStockChart').getContext('2d');
+new Chart(ctx4, {
+    type: 'bar',
+    data: {
+        labels: lowStockData.map(d => d.label),
+        datasets: [{
+            label: 'Current Quantity',
+            data: lowStockData.map(d => d.value),
+            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+            borderColor: 'rgba(239, 68, 68, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+});
+</script>
+<style>
+@media print {
+    .no-print { display: none !important; }
+    .dashboard-card { border: none !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}

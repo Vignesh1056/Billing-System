@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Security Dashboard</h4>
+        <p class="text-muted text-sm mb-0">Monitor system access, active sessions, and audit logs.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 border-start border-primary border-4 text-center h-100 d-flex flex-column justify-content-center">
+            <div class="text-xs fw-bold text-uppercase text-muted mb-1">Total Users</div>
+            <div class="fs-3 fw-bold text-primary">{{ metrics.total_users }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 border-start border-danger border-4 text-center h-100 d-flex flex-column justify-content-center">
+            <div class="text-xs fw-bold text-uppercase text-muted mb-1">Locked Accounts</div>
+            <div class="fs-3 fw-bold text-danger">{{ metrics.locked_accounts }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 border-start border-warning border-4 text-center h-100 d-flex flex-column justify-content-center">
+            <div class="text-xs fw-bold text-uppercase text-muted mb-1">Failed Logins (Today)</div>
+            <div class="fs-3 fw-bold text-warning">{{ metrics.failed_logins_today }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 border-start border-success border-4 text-center h-100 d-flex flex-column justify-content-center">
+            <div class="text-xs fw-bold text-uppercase text-muted mb-1">Active Sessions</div>
+            <div class="fs-3 fw-bold text-success">{{ metrics.active_sessions }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Locked Users -->
+    <div class="col-lg-12">
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-user-lock me-2 text-danger"></i> Locked Accounts</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="text-xs text-uppercase text-muted">
+                            <th>User ID</th>
+                            <th>Username</th>
+                            <th>Failed Attempts</th>
+                            <th>Lock Expiry</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if locked_users %}
+                            {% for u in locked_users %}
+                            <tr>
+                                <td class="fw-bold text-primary">#{{ u.id }}</td>
+                                <td>{{ u.username }}</td>
+                                <td><span class="badge bg-danger">{{ u.failed_attempts }}</span></td>
+                                <td><span class="text-warning"><i class="far fa-clock me-1"></i>{{ u.lock_expiry }}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-success" onclick="unlockUser({{ u.id }})">Unlock</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No locked accounts.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Audit Logs -->
+<div class="dashboard-card p-4">
+    <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-list-alt me-2 text-info"></i> System Audit Logs (Last 50)</h5>
+    <div class="table-responsive">
+        <table id="auditTable" class="table table-hover align-middle mb-0 w-100">
+            <thead>
+                <tr class="text-xs text-uppercase text-muted">
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>IP Address</th>
+                    <th>OS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audits %}
+                <tr>
+                    <td class="text-muted text-sm"><i class="far fa-calendar-alt me-2"></i>{{ log.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td><span class="badge bg-dark">{{ log.username or 'System' }}</span></td>
+                    <td class="text-sm">{{ log.action }}</td>
+                    <td class="text-muted text-sm"><i class="fas fa-globe me-1"></i>{{ log.ip_address }}</td>
+                    <td class="text-muted text-sm">{{ log.os_info }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#auditTable').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 15
+        });
+    });
+
+    function unlockUser(userId) {
+        Swal.fire({
+            title: 'Unlock Account?',
+            text: "This will restore the user's login access immediately.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#10B981',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, unlock it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/dashboard/unlock_user/${userId}`,
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire(
+                                'Unlocked!',
+                                response.message,
+                                'success'
+                            ).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire('Error!', response.error || 'Failed to unlock user.', 'error');
+                        }
+                    },
+                    error: function(xhr) {
+                        Swal.fire('Error!', 'An error occurred on the server.', 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}

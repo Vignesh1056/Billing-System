@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Receipt{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="dashboard-card p-4 p-md-5" id="paymentReceipt">
+            <div class="text-center border-bottom pb-3 mb-4">
+                <h4 class="fw-bold mb-1">{{ company.company_name }}</h4>
+                <div class="text-muted">Payment Receipt</div>
+            </div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Receipt No.</span><strong>{{ payment.id }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Invoice</span><strong>{{ payment.invoice_number }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Customer</span><strong>{{ payment.customer_name }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Phone</span><strong>{{ payment.customer_phone or '—' }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Payment Date</span><strong>{{ payment.payment_date.strftime('%d-%m-%Y %I:%M %p') if payment.payment_date else '—' }}</strong></div>
+            <div class="d-flex justify-content-between mb-3"><span class="text-muted">Method</span><strong>{{ payment.payment_method }}</strong></div>
+            <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Amount Received</span>
+                <span class="fs-4 fw-bold text-success">{{ company.currency }}{{ "{:,.2f}".format(payment.total_paid|float) }}</span>
+            </div>
+            <div class="text-center text-muted small mt-4">Thank you.</div>
+        </div>
+        <div class="text-center mt-3 d-print-none">
+            <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-2"></i>Print Receipt</button>
+            <a href="{{ url_for('reports.credit_payment_history', sale_id=payment.sale_id) }}" class="btn btn-outline-secondary">Back to Payment History</a>
+        </div>
+    </div>
+</div>
+<style>
+    @media print {
+        body * { visibility: hidden; }
+        #paymentReceipt, #paymentReceipt * { visibility: visible; }
+        #paymentReceipt { position: absolute; inset: 0; width: 100%; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Settings{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Security Settings</h4>
+        </div>
+        
+        <div class="dashboard-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <div>
+                    <h5 class="fw-bold text-primary mb-1">Automatic Session Timeout</h5>
+                    <p class="text-muted text-sm mb-0">Configure when inactive users will be automatically logged out.</p>
+                </div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('settings.security') }}">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs text-uppercase fw-bold">Auto Logout Time</label>
+                        <select class="form-select border-0 bg-dark text-white shadow-sm" name="session_timeout">
+                            <option value="5" {% if settings.session_timeout == 5 %}selected{% endif %}>5 Minutes</option>
+                            <option value="10" {% if settings.session_timeout == 10 %}selected{% endif %}>10 Minutes</option>
+                            <option value="15" {% if settings.session_timeout == 15 %}selected{% endif %}>15 Minutes</option>
+                            <option value="20" {% if settings.session_timeout == 20 %}selected{% endif %}>20 Minutes</option>
+                            <option value="30" {% if settings.session_timeout == 30 %}selected{% endif %}>30 Minutes</option>
+                            <option value="45" {% if settings.session_timeout == 45 %}selected{% endif %}>45 Minutes</option>
+                            <option value="60" {% if settings.session_timeout == 60 %}selected{% endif %}>60 Minutes</option>
+                            <option value="0" {% if settings.session_timeout == 0 %}selected{% endif %}>Never Expire</option>
+                        </select>
+                        <small class="text-muted text-xs mt-1 d-block">Time of inactivity before session is destroyed.</small>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label text-muted text-xs text-uppercase fw-bold">Warning Countdown</label>
+                        <select class="form-select border-0 bg-dark text-white shadow-sm" name="warning_countdown">
+                            <option value="30" {% if settings.warning_countdown == 30 %}selected{% endif %}>30 Seconds</option>
+                            <option value="60" {% if settings.warning_countdown == 60 %}selected{% endif %}>60 Seconds</option>
+                            <option value="90" {% if settings.warning_countdown == 90 %}selected{% endif %}>90 Seconds</option>
+                            <option value="120" {% if settings.warning_countdown == 120 %}selected{% endif %}>120 Seconds</option>
+                        </select>
+                        <small class="text-muted text-xs mt-1 d-block">When to show the warning popup before logout.</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning border-0 bg-warning bg-opacity-10 text-warning d-flex align-items-center" role="alert">
+                    <i class="fas fa-info-circle fs-4 me-3"></i>
+                    <div>
+                        <strong>Note:</strong> These settings apply globally to all employees immediately upon saving.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                    {% if current_user.has_permission('Settings', 'can_edit') %}
+                    <button type="submit" class="btn btn-primary fw-bold px-4"><i class="fas fa-save me-2"></i> Save Settings</button>
+                    {% else %}
+                    <p class="text-muted text-sm mb-0"><i class="fas fa-lock me-1"></i> You don't have permission to edit settings.</p>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

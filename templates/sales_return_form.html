@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Initiate Sales Return{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Initiate Sales Return</h4>
+            <a href="{{ url_for('billing.returns') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> Back to History
+            </a>
+        </div>
+        
+        <div class="dashboard-card p-4 mb-4">
+            <div class="row align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label text-muted text-xs text-uppercase fw-bold">Scan or Enter Invoice Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="searchInvoice" placeholder="e.g. INV-20260712-XXXX">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button type="button" class="btn btn-primary w-100 fw-bold" onclick="fetchInvoiceDetails()">
+                        <i class="fas fa-file-invoice me-2"></i> Fetch Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="invoiceDetailsCard" class="dashboard-card p-0 d-none">
+            <form method="POST" action="{{ url_for('billing.initiate_return') }}" id="returnForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- Hidden fields for submission -->
+                <input type="hidden" name="invoice_number" id="formInvoiceNumber">
+                <input type="hidden" name="original_sale_id" id="formSaleId">
+                <input type="hidden" name="customer_id" id="formCustomerId">
+                
+                <div class="p-4 border-bottom bg-light bg-opacity-50">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="fw-bold mb-1" id="displayInvoiceNo">INV-XXXX</h5>
+                            <p class="text-muted text-sm mb-0"><i class="far fa-calendar-alt me-1"></i> <span id="displayDate"></span></p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-1 text-sm"><span class="text-muted">Customer:</span> <strong id="displayCustomer"></strong></p>
+                            <p class="mb-0 text-sm"><span class="text-muted">Original Total:</span> <strong class="text-success" id="displayTotal"></strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4">Product Name</th>
+                                <th>Purchased Qty</th>
+                                <th>Unit Price</th>
+                                <th width="150">Return Qty</th>
+                                <th>Refund Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold px-4">Total Refund Estimated:</td>
+                                <td class="fw-bold text-danger fs-5" id="totalRefundDisplay">{{ company.currency }}0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="p-4 border-top bg-light bg-opacity-50">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label class="form-label text-muted text-xs text-uppercase fw-bold">Reason for Return</label>
+                            <input type="text" class="form-control" name="reason" placeholder="e.g. Defective product, wrong item, customer changed mind..." required>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-danger w-100 fw-bold py-2" id="processReturnBtn" disabled>
+                                <i class="fas fa-undo-alt me-2"></i> Process Return
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentInvoiceItems = [];
+
+    function fetchInvoiceDetails() {
+        const invNo = $('#searchInvoice').val().trim();
+        if(!invNo) {
+            Swal.fire('Error', 'Please enter an invoice number', 'error');
+            return;
+        }
+
+        $.ajax({
+            url: "{{ url_for('billing.search_invoice') }}",
+            data: { invoice_number: invNo },
+            success: function(res) {
+                if(res.success) {
+                    populateInvoiceDetails(res.sale);
+                } else {
+                    Swal.fire('Not Found', res.message, 'warning');
+                    $('#invoiceDetailsCard').addClass('d-none');
+                }
+            },
+            error: function() {
+                Swal.fire('Error', 'Failed to fetch invoice details', 'error');
+            }
+        });
+    }
+
+    function populateInvoiceDetails(sale) {
+        currentInvoiceItems = sale.items;
+        
+        $('#formInvoiceNumber').val(sale.invoice_number);
+        $('#formSaleId').val(sale.id);
+        $('#formCustomerId').val(sale.customer_id);
+        
+        $('#displayInvoiceNo').text(sale.invoice_number);
+        $('#displayDate').text(sale.sale_date);
+        $('#displayCustomer').text(sale.customer_name || 'Walk-in Customer');
+        $('#displayTotal').text('{{ company.currency }}' + parseFloat(sale.grand_total).toFixed(2));
+
+        const tbody = $('#itemsTableBody');
+        tbody.empty();
+
+        sale.items.forEach((item, index) => {
+            const unitPrice = parseFloat(item.selling_price) + parseFloat(item.gst_amount / item.quantity);
+            const hasProduct = Number.isInteger(Number(item.product_id)) && Number(item.product_id) > 0;
+            const returnQuantityInput = hasProduct
+                ? `<input type="number" class="form-control form-control-sm return-qty-input"
+                          name="return_qty[]" min="0" max="${item.quantity}" value="0"
+                          data-index="${index}" data-price="${unitPrice}">`
+                : `<span class="text-muted small">Product no longer available</span>
+                   <input type="hidden" name="return_qty[]" value="0">`;
+            
+            const tr = `
+                <tr>
+                    <td class="px-4">
+                        <input type="hidden" name="product_id[]" value="${item.product_id}">
+                        <input type="hidden" name="refund_price[]" value="${unitPrice.toFixed(2)}">
+                        <p class="mb-0 fw-bold">${item.product_name}</p>
+                    </td>
+                    <td><span class="badge bg-secondary">${item.quantity}</span></td>
+                    <td>{{ company.currency }}${unitPrice.toFixed(2)}</td>
+                    <td>${returnQuantityInput}</td>
+                    <td class="fw-bold text-danger refund-line-total">{{ company.currency }}0.00</td>
+                </tr>
+            `;
+            tbody.append(tr);
+        });
+
+        $('#invoiceDetailsCard').removeClass('d-none');
+        calculateTotalRefund();
+        
+        $('.return-qty-input').on('input', function() {
+            // Validate max
+            let val = parseInt($(this).val()) || 0;
+            let max = parseInt($(this).attr('max'));
+            if(val > max) $(this).val(max);
+            if(val < 0) $(this).val(0);
+            
+            calculateTotalRefund();
+        });
+    }
+
+    function calculateTotalRefund() {
+        let total = 0;
+        let totalItems = 0;
+        
+        $('.return-qty-input').each(function() {
+            let qty = parseInt($(this).val()) || 0;
+            let price = parseFloat($(this).data('price')) || 0;
+            
+            let lineTotal = qty * price;
+            total += lineTotal;
+            totalItems += qty;
+            
+            $(this).closest('tr').find('.refund-line-total').text('{{ company.currency }}' + lineTotal.toFixed(2));
+        });
+
+        $('#totalRefundDisplay').text('{{ company.currency }}' + total.toFixed(2));
+        
+        if(totalItems > 0) {
+            $('#processReturnBtn').prop('disabled', false);
+        } else {
+            $('#processReturnBtn').prop('disabled', true);
+        }
+    }
+</script>
+{% endblock %}

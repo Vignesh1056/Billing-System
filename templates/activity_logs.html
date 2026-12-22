@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Activity Logs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">System Activity Logs</h4>
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.location.reload();">
+        <i class="fas fa-sync-alt me-1"></i> Refresh
+    </button>
+</div>
+
+<div class="dashboard-card p-0">
+    <div class="table-responsive p-4">
+        <table class="table table-hover align-middle datatable w-100">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>IP Address</th>
+                    <th>OS & Browser</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-muted">#{{ log.id }}</td>
+                    <td class="fw-bold text-primary">{{ log.username }}</td>
+                    <td>
+                        {{ log.action }}
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ log.ip_address }}</span></td>
+                    <td>
+                        <div class="text-sm">
+                            <i class="fas fa-desktop text-muted me-1"></i> {{ log.os_info }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="text-sm text-muted">
+                            {{ log.created_at.strftime('%Y-%m-%d %I:%M %p') }}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

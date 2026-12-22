@@ -1,0 +1,45 @@
+# ── Web app ────────────────────────────────────────────────────────────────────
+Flask>=3.0
+Flask-Login>=0.6
+Flask-WTF
+Flask-Limiter
+Flask-Bcrypt
+Flask-CORS
+Flask-Mail
+Flask-Migrate
+Flask-SQLAlchemy
+Flask-Session
+python-dotenv
+mysql-connector-python
+bcrypt
+Pillow>=10.0.0
+qrcode
+python-barcode
+reportlab
+openpyxl>=3.1
+xlrd>=2.0.1
+pandas
+matplotlib
+requests>=2.31
+Werkzeug
+razorpay
+filelock>=3.13
+twilio
+
+# ── PDF / image handling ───────────────────────────────────────────────────────
+# Must be <2 — paddleocr 2.7.3's dependency pdf2docx requires >=1.26.7
+pymupdf>=1.26.7,<2
+
+# ── OCR stack (EXACT pins — do NOT upgrade without testing) ───────────────────
+# PaddleOCR 3.x uses a different API and PaddlePaddle 3.x crashes on Windows
+# with a oneDNN "ConvertPirAttribute2RuntimeAttribute" error.
+# numpy 2.x breaks paddlepaddle 2.6 and imgaug ("numpy has no attribute 'long'").
+# scipy 1.12+ requires numpy 2.x, so pin to 1.11.4.
+# pdf2docx (pulled in by paddleocr) overwrites opencv and numpy — see README
+# for the mandatory force-reinstall step after pip install.
+paddlepaddle==2.6.2
+paddleocr==2.7.3
+numpy==1.26.4
+scipy==1.11.4
+opencv-python==4.6.0.66
+opencv-contrib-python==4.6.0.66

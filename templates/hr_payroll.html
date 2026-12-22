@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}HR - Payroll Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Payroll Management</h4>
+    <div class="d-flex gap-2">
+        {% if current_user.has_permission('Human Resources', 'can_add') and employees %}
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#generatePayrollModal">
+            <i class="fas fa-plus me-1"></i> Generate Payroll
+        </button>
+        {% elif current_user.has_permission('Human Resources', 'can_add') %}
+        <button class="btn btn-sm btn-primary" disabled title="Add or activate an employee before generating payroll">
+            <i class="fas fa-plus me-1"></i> Generate Payroll
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-primary text-white" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Processed (Selected)</h6>
+            <h3 class="fw-bold mb-0">{{ metrics.total_processed }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-success text-white" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Paid</h6>
+            <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(metrics.total_paid) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-danger text-white" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Pending</h6>
+            <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(metrics.total_pending) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-danger">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Pending Count</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.pending_count }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Form -->
+<div class="dashboard-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('employees.payroll') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Month</label>
+            <select name="month" class="form-select form-select-sm">
+                <option value="">All Months</option>
+                {% set months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                {% for m in months %}
+                <option value="{{ m }}" {% if filters.get('month') == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Year</label>
+            <select name="year" class="form-select form-select-sm">
+                <option value="">All Years</option>
+                {% for year in years %}
+                <option value="{{ year }}" {% if filters.get('year') == year|string %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="Paid" {% if filters.get('status') == 'Paid' %}selected{% endif %}>Paid</option>
+                <option value="Pending" {% if filters.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-filter me-1"></i> Apply</button>
+            <a href="{{ url_for('employees.payroll') }}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Payroll Register Table -->
+<div class="dashboard-card p-0 mb-4">
+    <div class="p-3 border-bottom">
+        <h6 class="fw-bold mb-0">Payroll Register</h6>
+    </div>
+    <div class="p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="payrollTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-xs">Month-Year</th>
+                        <th class="text-xs">Employee Name</th>
+                        <th class="text-xs">Role</th>
+                        <th class="text-xs text-end">Base Salary</th>
+                        <th class="text-xs text-end">Bonus</th>
+                        <th class="text-xs text-end">Deductions</th>
+                        <th class="text-xs text-end fw-bold">Net Salary</th>
+                        <th class="text-xs text-center">Status</th>
+                        <th class="text-xs text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payroll %}
+                    <tr>
+                        <td class="text-sm fw-bold">{{ p.month }} {{ p.year }}</td>
+                        <td class="text-sm">
+                            <div class="fw-bold text-dark">{{ p.employee_name }}</div>
+                            <div class="text-xs text-muted">{{ p.employee_email }}</div>
+                        </td>
+                        <td class="text-sm">{{ p.role_name or 'N/A' }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.base_salary) }}</td>
+                        <td class="text-sm text-end text-success">₹{{ "{:,.2f}".format(p.bonus) }}</td>
+                        <td class="text-sm text-end text-danger">₹{{ "{:,.2f}".format(p.deductions) }}</td>
+                        <td class="text-sm text-end fw-bold text-primary">₹{{ "{:,.2f}".format(p.net_salary) }}</td>
+                        <td class="text-center">
+                            {% if p.status == 'Paid' %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success">Paid</span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a href="{{ url_for('employees.view_payslip', id=p.id) }}" class="btn btn-sm btn-outline-info" title="View Payslip"><i class="fas fa-file-invoice"></i></a>
+                                {% if p.status == 'Pending' and current_user.has_permission('Human Resources', 'can_edit') %}
+                                <form action="{{ url_for('employees.update_payroll_status', id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Mark this salary as Paid?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="Paid">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Paid"><i class="fas fa-check"></i></button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block modals %}
+<!-- Generate Payroll Modal -->
+<div class="modal fade" id="generatePayrollModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header bg-light border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">Generate Payroll</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('employees.generate_payroll') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    {% if employees %}
+                    <div class="mb-3">
+                        <label class="form-label text-sm fw-bold">Select Employee <span class="text-danger">*</span></label>
+                        <select class="form-select" id="payrollEmployee" name="employee_id" required>
+                            <option value="">Choose...</option>
+                            {% for e in employees %}
+                            <option value="{{ e.id }}" data-salary="{{ e.salary or 0 }}">{{ e.full_name }} ({{ e.employee_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-sm fw-bold">Month <span class="text-danger">*</span></label>
+                            <select class="form-select" name="month" required>
+                                {% set months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+                                {% for m in months %}
+                                <option value="{{ m }}" {% if m == current_month %}selected{% endif %}>{{ m }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-sm fw-bold">Year <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="year" value="{{ current_year }}" min="1900" max="9999" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-sm fw-bold">Base Salary <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" step="0.01" min="0" class="form-control" name="base_salary" id="payrollBaseSalary" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-sm fw-bold">Bonus / Allowances</label>
+                            <div class="input-group">
+                                <span class="input-group-text text-success">₹</span>
+                                <input type="number" step="0.01" min="0" class="form-control" name="bonus" value="0.00">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-sm fw-bold">Deductions</label>
+                            <div class="input-group">
+                                <span class="input-group-text text-danger">₹</span>
+                                <input type="number" step="0.01" min="0" class="form-control" name="deductions" value="0.00">
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning mb-0">
+                        No active employees are available for payroll. Add or activate an employee in
+                        <a href="{{ url_for('employees.index') }}">Employee Details</a> first.
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer bg-light border-top-0 pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    {% if employees %}
+                    <button type="submit" class="btn btn-primary">Generate Payslip</button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#payrollTable').DataTable({
+        pageLength: 25,
+        language: {
+            search: "",
+            searchPlaceholder: "Search records...",
+            emptyTable: "No payroll records match these filters."
+        }
+    });
+
+    $('#payrollEmployee').on('change', function() {
+        const salary = $(this).find(':selected').data('salary');
+        $('#payrollBaseSalary').val(salary || '');
+    });
+});
+</script>
+{% endblock %}

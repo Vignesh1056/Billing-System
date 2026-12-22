@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase Reports Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Purchase Reports & Analytics</h4>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.purchases', export='excel', **request.args) }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel me-1"></i> Excel</a>
+        <a href="{{ url_for('reports.purchases', export='pdf', **request.args) }}" class="btn btn-sm btn-danger"><i class="fas fa-file-pdf me-1"></i> PDF</a>
+        <a href="{{ url_for('reports.purchases', export='csv', **request.args) }}" class="btn btn-sm btn-secondary"><i class="fas fa-file-csv me-1"></i> CSV</a>
+        <button class="btn btn-sm btn-info text-white" onclick="window.print()"><i class="fas fa-print me-1"></i> Print</button>
+    </div>
+</div>
+
+<!-- Filters Form -->
+<div class="dashboard-card p-3 mb-4 no-print">
+    <form method="GET" action="{{ url_for('reports.purchases') }}" class="row g-3 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Date From</label>
+            <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.get('date_from', '') }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Date To</label>
+            <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.get('date_to', '') }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Supplier</label>
+            <select name="supplier_id" class="form-select form-select-sm">
+                <option value="">All Suppliers</option>
+                {% for s in suppliers %}
+                <option value="{{ s.id }}" {% if filters.get('supplier_id')|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Employee</label>
+            <select name="employee_id" class="form-select form-select-sm">
+                <option value="">All Employees</option>
+                {% for u in users %}
+                <option value="{{ u.id }}" {% if filters.get('employee_id')|string == u.id|string %}selected{% endif %}>{{ u.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Payment Status</label>
+            <select name="payment_status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="Paid" {% if filters.get('payment_status') == 'Paid' %}selected{% endif %}>Paid</option>
+                <option value="Partial" {% if filters.get('payment_status') == 'Partial' %}selected{% endif %}>Partial</option>
+                <option value="Unpaid" {% if filters.get('payment_status') == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Payment Method</label>
+            <select name="payment_method" class="form-select form-select-sm">
+                <option value="">All Methods</option>
+                <option value="Cash" {% if filters.get('payment_method') == 'Cash' %}selected{% endif %}>Cash</option>
+                <option value="Bank Transfer" {% if filters.get('payment_method') == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                <option value="Cheque" {% if filters.get('payment_method') == 'Cheque' %}selected{% endif %}>Cheque</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Min Amount</label>
+            <input type="number" step="0.01" name="min_amount" class="form-control form-control-sm" value="{{ filters.get('min_amount', '') }}" placeholder="Min ₹">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Max Amount</label>
+            <input type="number" step="0.01" name="max_amount" class="form-control form-control-sm" value="{{ filters.get('max_amount', '') }}" placeholder="Max ₹">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs fw-bold text-muted text-uppercase mb-1">Search Keyword</label>
+            <input type="text" name="search" class="form-control form-control-sm" value="{{ filters.get('search', '') }}" placeholder="PO No, Supplier...">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-primary w-100"><i class="fas fa-filter me-1"></i> Apply</button>
+            <a href="{{ url_for('reports.purchases') }}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- KPI Cards (7 Metrics) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-primary text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total Purchase Amt</h6>
+            <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(metrics.total_amount) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-card p-3 h-100 bg-warning text-white" style="background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);">
+            <h6 class="text-white-50 text-uppercase fw-semibold mb-1 text-xs">Total GST Paid</h6>
+            <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(metrics.total_gst) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-success">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Bills</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_purchases }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-info">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Suppliers</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_suppliers }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-secondary">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Avg Purchase</h6>
+            <h3 class="fw-bold text-dark mb-0">₹{{ "{:,.0f}".format(metrics.avg_purchase_value) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2 mt-3">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-primary">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Today's Purchases</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.today_purchases }}</h3>
+        </div>
+    </div>
+    <div class="col-md-2 mt-3">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-primary">
+            <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">This Month</h6>
+            <h3 class="fw-bold text-dark mb-0">{{ metrics.month_purchases }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4 no-print">
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Monthly Purchases & GST Paid</h6>
+            <canvas id="monthlyTrendChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Top Suppliers (Amount)</h6>
+            <canvas id="supplierWiseChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Top Purchased Products (Qty)</h6>
+            <canvas id="topProductsChart" height="250"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card p-4 h-100">
+            <h6 class="fw-bold border-bottom pb-2 mb-3">Supplier Volume (Transactions)</h6>
+            <canvas id="topSuppliersChart" height="250"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Purchase Register -->
+<div class="dashboard-card p-0 mb-4">
+    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Purchase Register</h6>
+    </div>
+    <div class="p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="purchaseRegisterTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-xs">PO No</th>
+                        <th class="text-xs">Date</th>
+                        <th class="text-xs">Supplier Name</th>
+                        <th class="text-xs">Mobile</th>
+                        <th class="text-xs">GST</th>
+                        <th class="text-xs text-center">Items</th>
+                        <th class="text-xs text-end">Subtotal</th>
+                        <th class="text-xs text-end">GST Amt</th>
+                        <th class="text-xs text-end">Discount</th>
+                        <th class="text-xs text-end fw-bold">Total</th>
+                        <th class="text-xs">Method</th>
+                        <th class="text-xs text-center">Status</th>
+                        <th class="text-xs">Created By</th>
+                        <th class="text-xs text-center no-print">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in purchases %}
+                    <tr>
+                        <td class="text-sm fw-bold text-primary">{{ p.purchase_number }}</td>
+                        <td class="text-sm">{{ p.purchase_date.strftime('%d-%b-%y %I:%M %p') }}</td>
+                        <td class="text-sm">{{ p.supplier_name or 'Unknown' }}</td>
+                        <td class="text-sm">{{ p.supplier_phone or '-' }}</td>
+                        <td class="text-sm">{{ p.supplier_gst or '-' }}</td>
+                        <td class="text-sm text-center">{{ p.total_items or 0 }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.subtotal) }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.tax_amount) }}</td>
+                        <td class="text-sm text-end">₹{{ "{:,.2f}".format(p.discount_amount) }}</td>
+                        <td class="text-sm text-end fw-bold">₹{{ "{:,.2f}".format(p.grand_total) }}</td>
+                        <td class="text-sm">N/A</td> <!-- Requires Payment join -->
+                        <td class="text-center">
+                            {% if p.payment_status == 'Paid' %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success">Paid</span>
+                            {% elif p.payment_status == 'Partial' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">Partial</span>
+                            {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-sm">{{ p.created_by_name }}</td>
+                        <td class="text-center no-print">
+                            <a href="#" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Footer Summary -->
+    <div class="bg-light p-3 border-top rounded-bottom">
+        <div class="row text-center fw-bold text-dark text-sm">
+            <div class="col-md-2">Total Bills: <span class="text-primary">{{ footer_totals.total_bills }}</span></div>
+            <div class="col-md-2">Total Qty: <span class="text-success">{{ footer_totals.total_quantity }}</span></div>
+            <div class="col-md-3">Total GST: <span class="text-warning">₹{{ "{:,.2f}".format(footer_totals.total_gst) }}</span></div>
+            <div class="col-md-2">Total Discount: <span class="text-danger">₹{{ "{:,.2f}".format(footer_totals.total_discount) }}</span></div>
+            <div class="col-md-3">Grand Total: <span class="text-dark fs-6">₹{{ "{:,.2f}".format(footer_totals.grand_total) }}</span></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#purchaseRegisterTable').DataTable({
+        pageLength: 25,
+        order: [[1, 'desc']], // Sort by date descending
+        language: {
+            search: "",
+            searchPlaceholder: "Search in table..."
+        },
+        dom: '<"row"<"col-md-6"l><"col-md-6"f>>rt<"row"<"col-md-6"i><"col-md-6"p>>',
+    });
+});
+
+// Chart.js Implementations
+const monthlyData = {{ charts.monthly | tojson }};
+const gstData = {{ charts.gst_paid | tojson }};
+const supplierWiseData = {{ charts.supplier_wise | tojson }};
+const topProductsData = {{ charts.top_products | tojson }};
+const topSuppliersData = {{ charts.top_suppliers | tojson }};
+
+// 1. Monthly Trend + GST
+const ctx1 = document.getElementById('monthlyTrendChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'bar',
+    data: {
+        labels: monthlyData.map(d => d.label),
+        datasets: [
+            {
+                label: 'Purchase Amount',
+                data: monthlyData.map(d => d.value),
+                backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 1,
+                yAxisID: 'y'
+            },
+            {
+                label: 'GST Paid',
+                data: gstData.map(d => d.value),
+                type: 'line',
+                borderColor: '#f59e0b',
+                backgroundColor: '#f59e0b',
+                borderWidth: 2,
+                fill: false,
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { type: 'linear', display: true, position: 'left' },
+            y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+        }
+    }
+});
+
+// 2. Supplier Wise Amount
+const ctx2 = document.getElementById('supplierWiseChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+        labels: supplierWiseData.map(d => d.label),
+        datasets: [{
+            data: supplierWiseData.map(d => d.value),
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+
+// 3. Top Products Qty
+const ctx3 = document.getElementById('topProductsChart').getContext('2d');
+new Chart(ctx3, {
+    type: 'bar',
+    data: {
+        labels: topProductsData.map(d => d.label),
+        datasets: [{
+            label: 'Quantity Purchased',
+            data: topProductsData.map(d => d.value),
+            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+            borderColor: 'rgba(16, 185, 129, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+});
+
+// 4. Top Suppliers Volume
+const ctx4 = document.getElementById('topSuppliersChart').getContext('2d');
+new Chart(ctx4, {
+    type: 'polarArea',
+    data: {
+        labels: topSuppliersData.map(d => d.label),
+        datasets: [{
+            data: topSuppliersData.map(d => d.value),
+            backgroundColor: ['rgba(59, 130, 246, 0.6)', 'rgba(16, 185, 129, 0.6)', 'rgba(245, 158, 11, 0.6)', 'rgba(239, 68, 68, 0.6)', 'rgba(139, 92, 246, 0.6)']
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+</script>
+<style>
+@media print {
+    .no-print { display: none !important; }
+    .dashboard-card { border: none !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}

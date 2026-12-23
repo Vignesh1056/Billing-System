@@ -2,6 +2,124 @@
 
 {% block title %}Roles & Permissions{% endblock %}
 
+{% block extra_css %}
+<style>
+    .roles-layout {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .roles-sidebar {
+        position: sticky;
+        top: calc(var(--header-height) + 1rem);
+        max-height: calc(100vh - var(--header-height) - 2rem);
+        overflow-y: auto;
+    }
+
+    .role-nav-btn {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.75rem;
+        color: var(--text-main);
+        transition: background-color var(--transition-fast), border-color var(--transition-fast);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .role-nav-btn:hover {
+        background-color: var(--surface-hover);
+    }
+
+    .role-nav-btn.active {
+        background-color: var(--primary-soft);
+        border-color: rgba(var(--primary-rgb), 0.25);
+        color: var(--primary);
+    }
+
+    .roles-matrix-scroll {
+        max-height: calc(100vh - var(--header-height) - 245px);
+        min-height: 280px;
+        overflow: auto;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .roles-matrix-scroll table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: var(--surface-subtle);
+        box-shadow: inset 0 -1px 0 var(--border-color);
+    }
+
+    .roles-matrix-scroll table tbody td:first-child,
+    .roles-matrix-scroll table thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background-color: var(--card-bg);
+    }
+
+    .roles-matrix-scroll table thead th:first-child {
+        z-index: 3;
+        background-color: var(--surface-subtle);
+    }
+
+    .roles-save-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.875rem 1.25rem;
+        background-color: var(--card-bg);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .perm-col-toggle {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .perm-col-toggle:hover {
+        color: var(--primary) !important;
+    }
+
+    @media (max-width: 991px) {
+        .roles-layout {
+            grid-template-columns: 1fr;
+        }
+        .roles-sidebar {
+            position: static;
+            max-height: none;
+        }
+        .roles-list-inner {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 0.5rem;
+            padding-bottom: 0.25rem;
+        }
+        .role-nav-btn {
+            width: auto;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border-color: var(--border-color);
+        }
+        .roles-matrix-scroll {
+            max-height: 60vh;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 {% set modules = [
     'Dashboard', 'POS Billing', 'Products', 'Categories', 'Brands', 'Units',
@@ -17,78 +135,270 @@
     'Roles & Permissions', 'Settings', 'Reports', 'Inventory & Catalog',
     'Sales & CRM', 'Human Resources'
 ] %}
-<div class="mb-4">
-    <h4 class="fw-bold mb-1">Roles & Permissions</h4>
-    <p class="text-muted mb-0">Permissions are stored per role. Protected system roles cannot be renamed, deleted, or edited.</p>
+{% set perm_columns = [
+    ('can_view', 'view', 'View'),
+    ('can_add', 'create', 'Add'),
+    ('can_edit', 'edit', 'Edit'),
+    ('can_delete', 'delete', 'Delete'),
+    ('can_void', 'void', 'Void'),
+    ('can_approve', 'approve', 'Approve'),
+    ('can_view_all', 'view_all', 'View All'),
+    ('can_view_cost', 'view_cost', 'View Cost')
+] %}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Roles &amp; Permissions</h1>
+        <p class="page-subtitle">Select a role to view or update its module access. Protected system roles are read-only.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="width: 240px;">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="search" class="form-control" id="moduleFilterInput" placeholder="Filter modules..." aria-label="Filter modules">
+        </div>
+    </div>
 </div>
 
-<div class="row g-3">
-    {% for rd in roles_data %}
-    <div class="col-12">
-        <section class="dashboard-card p-3 p-lg-4">
-            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
-                <div>
-                    <h5 class="fw-bold text-primary mb-1">{{ rd.role.role_name }}</h5>
-                    <p class="text-muted small mb-0">{{ rd.role.description or 'Role permissions' }}</p>
+{% if roles_data %}
+<div class="roles-layout">
+    <!-- Left Role Switcher -->
+    <aside class="dashboard-card p-2 roles-sidebar" aria-label="Roles">
+        <div class="px-2 py-2 text-xs fw-semibold text-uppercase text-muted tracking-wider">
+            Roles ({{ roles_data|length }})
+        </div>
+        <div class="roles-list-inner d-lg-grid gap-1" role="tablist" aria-orientation="vertical">
+            {% for rd in roles_data %}
+            <button type="button"
+                    class="role-nav-btn {% if loop.first %}active{% endif %}"
+                    role="tab"
+                    id="role-tab-{{ rd.role.id }}"
+                    data-role-id="{{ rd.role.id }}"
+                    aria-controls="role-panel-{{ rd.role.id }}"
+                    aria-selected="{{ 'true' if loop.first else 'false' }}">
+                <div class="min-w-0">
+                    <div class="fw-semibold text-sm text-truncate">{{ rd.role.role_name }}</div>
+                    <div class="text-xs text-muted text-truncate">{{ rd.role.description or 'Custom role' }}</div>
                 </div>
                 {% if rd.role.is_protected %}
-                <span class="badge text-bg-secondary">Protected system role</span>
+                <span class="status-badge status-badge-neutral flex-shrink-0" title="Protected system role">
+                    <i class="fas fa-lock"></i>
+                </span>
+                {% endif %}
+            </button>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- Right Permission Matrix Panel -->
+    <div>
+        {% for rd in roles_data %}
+        <section class="dashboard-card role-panel {% if not loop.first %}d-none{% endif %}"
+                 id="role-panel-{{ rd.role.id }}"
+                 role="tabpanel"
+                 aria-labelledby="role-tab-{{ rd.role.id }}"
+                 data-role-id="{{ rd.role.id }}">
+            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap px-3 px-md-4 py-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h6 class="fw-bold mb-0">{{ rd.role.role_name }}</h6>
+                        {% if rd.role.is_protected %}
+                        <span class="status-badge status-badge-neutral">Protected system role</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted text-xs mb-0 mt-1">{{ rd.role.description or 'Configure module-level permissions for this role.' }}</p>
+                </div>
+                {% if not rd.role.is_protected %}
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-role-check-all" data-check="true">Check Visible</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-role-check-all" data-check="false">Clear Visible</button>
+                </div>
                 {% endif %}
             </div>
-            <form method="POST" action="{{ url_for('dashboard.update_roles') }}">
+
+            <form method="POST" action="{{ url_for('dashboard.update_roles') }}" class="role-form" data-role-id="{{ rd.role.id }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="role_id" value="{{ rd.role.id }}">
-                <div class="table-responsive">
+
+                <div class="roles-matrix-scroll">
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Module</th>
-                                <th class="text-center">View</th>
-                                <th class="text-center">Add</th>
-                                <th class="text-center">Edit</th>
-                                <th class="text-center">Delete</th>
-                                <th class="text-center">Void</th>
-                                <th class="text-center">Approve</th>
-                                <th class="text-center">View all</th>
-                                <th class="text-center">View cost</th>
+                                <th class="ps-3 ps-md-4" style="min-width: 200px;">Module</th>
+                                {% for key, suffix, label in perm_columns %}
+                                <th class="text-center {% if not rd.role.is_protected %}perm-col-toggle{% endif %}"
+                                    data-col="{{ suffix }}"
+                                    {% if not rd.role.is_protected %}title="Click to toggle all visible {{ label }} permissions"{% endif %}>
+                                    {{ label }}
+                                </th>
+                                {% endfor %}
+                                {% if not rd.role.is_protected %}
+                                <th class="text-center pe-3" width="60">Row</th>
+                                {% endif %}
                             </tr>
                         </thead>
                         <tbody>
                             {% for mod in modules %}
                             {% set p = rd.permissions.get(mod, {}) %}
-                            <tr>
-                                <td class="fw-semibold">{{ mod }}</td>
-                                {% for key, suffix in [
-                                    ('can_view', 'view'), ('can_add', 'create'),
-                                    ('can_edit', 'edit'), ('can_delete', 'delete'),
-                                    ('can_void', 'void'), ('can_approve', 'approve'),
-                                    ('can_view_all', 'view_all'), ('can_view_cost', 'view_cost')
-                                ] %}
+                            <tr class="module-row" data-module="{{ mod|lower }}">
+                                <td class="ps-3 ps-md-4 fw-medium text-sm">{{ mod }}</td>
+                                {% for key, suffix, label in perm_columns %}
                                 <td class="text-center">
-                                    <input class="form-check-input" type="checkbox"
+                                    <input class="form-check-input perm-checkbox"
+                                           type="checkbox"
+                                           data-col="{{ suffix }}"
                                            name="{{ mod }}_{{ suffix }}"
                                            aria-label="{{ mod }} {{ suffix }}"
                                            {% if p.get(key) %}checked{% endif %}
                                            {% if rd.role.is_protected %}disabled{% endif %}>
                                 </td>
                                 {% endfor %}
+                                {% if not rd.role.is_protected %}
+                                <td class="text-center pe-3">
+                                    <button type="button" class="btn btn-sm btn-link text-muted p-0 btn-row-toggle" title="Toggle all permissions for {{ mod }}" aria-label="Toggle row for {{ mod }}">
+                                        <i class="fas fa-check-double text-xs"></i>
+                                    </button>
+                                </td>
+                                {% endif %}
                             </tr>
                             {% endfor %}
+                            <tr class="no-modules-row d-none">
+                                <td colspan="{{ 10 if not rd.role.is_protected else 9 }}" class="text-center text-muted py-4">
+                                    No modules match your filter.
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
-                {% if not rd.role.is_protected %}
-                <div class="d-flex justify-content-end mt-3">
-                    <button type="submit" class="btn btn-primary fw-bold px-4">
-                        <i class="fas fa-save me-2"></i>Save permissions
+
+                <div class="roles-save-bar">
+                    <span class="text-xs text-muted">
+                        {% if rd.role.is_protected %}
+                            <i class="fas fa-lock me-1"></i> System role permissions cannot be modified.
+                        {% else %}
+                            <span class="unsaved-indicator d-none text-warning fw-semibold me-2"><i class="fas fa-circle fs-7 me-1"></i>Unsaved changes</span>
+                            Showing <span class="visible-module-count fw-semibold tabular-nums">{{ modules|length }}</span> of {{ modules|length }} modules
+                        {% endif %}
+                    </span>
+                    {% if not rd.role.is_protected %}
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="fas fa-save me-1"></i> Save Permissions
                     </button>
+                    {% endif %}
                 </div>
-                {% else %}
-                <p class="text-muted small mt-3 mb-0">Admin permissions are protected.</p>
-                {% endif %}
             </form>
         </section>
+        {% endfor %}
     </div>
-    {% endfor %}
 </div>
+{% else %}
+<div class="dashboard-card p-5 text-center text-muted">
+    No roles found.
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const STORAGE_KEY = 'active_role_id';
+    const roleBtns = document.querySelectorAll('.role-nav-btn');
+    const rolePanels = document.querySelectorAll('.role-panel');
+    const filterInput = document.getElementById('moduleFilterInput');
+
+    function activateRole(roleId) {
+        let matched = false;
+        roleBtns.forEach(btn => {
+            const isActive = btn.dataset.roleId === String(roleId);
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            if (isActive) matched = true;
+        });
+        if (!matched && roleBtns.length) {
+            roleId = roleBtns[0].dataset.roleId;
+            roleBtns[0].classList.add('active');
+            roleBtns[0].setAttribute('aria-selected', 'true');
+        }
+        rolePanels.forEach(panel => {
+            panel.classList.toggle('d-none', panel.dataset.roleId !== String(roleId));
+        });
+        try { localStorage.setItem(STORAGE_KEY, String(roleId)); } catch (e) {}
+        if (history.replaceState) {
+            history.replaceState(null, '', '#role-' + roleId);
+        }
+    }
+
+    roleBtns.forEach(btn => {
+        btn.addEventListener('click', () => activateRole(btn.dataset.roleId));
+    });
+
+    // Restore selected role from URL hash or localStorage
+    const hashMatch = window.location.hash.match(/^#role-(\d+)$/);
+    const initialRoleId = hashMatch ? hashMatch[1] : (function() {
+        try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+    })();
+    if (initialRoleId) {
+        activateRole(initialRoleId);
+    }
+
+    // Live module filter across all role panels
+    function applyFilter() {
+        const term = (filterInput.value || '').trim().toLowerCase();
+        rolePanels.forEach(panel => {
+            let visibleCount = 0;
+            panel.querySelectorAll('.module-row').forEach(row => {
+                const show = !term || row.dataset.module.includes(term);
+                row.classList.toggle('d-none', !show);
+                if (show) visibleCount++;
+            });
+            const emptyRow = panel.querySelector('.no-modules-row');
+            if (emptyRow) emptyRow.classList.toggle('d-none', visibleCount > 0);
+            const counter = panel.querySelector('.visible-module-count');
+            if (counter) counter.textContent = String(visibleCount);
+        });
+    }
+    if (filterInput) {
+        filterInput.addEventListener('input', applyFilter);
+    }
+
+    // Quick row toggle, column toggle, check/clear visible, and unsaved indicator
+    rolePanels.forEach(panel => {
+        const indicator = panel.querySelector('.unsaved-indicator');
+        const markDirty = () => { if (indicator) indicator.classList.remove('d-none'); };
+
+        panel.querySelectorAll('.perm-checkbox').forEach(cb => {
+            cb.addEventListener('change', markDirty);
+        });
+
+        panel.querySelectorAll('.btn-row-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const boxes = Array.from(btn.closest('tr').querySelectorAll('.perm-checkbox:not(:disabled)'));
+                const allChecked = boxes.every(b => b.checked);
+                boxes.forEach(b => { b.checked = !allChecked; });
+                markDirty();
+            });
+        });
+
+        panel.querySelectorAll('.perm-col-toggle').forEach(th => {
+            th.addEventListener('click', () => {
+                const col = th.dataset.col;
+                const boxes = Array.from(panel.querySelectorAll(`.module-row:not(.d-none) .perm-checkbox[data-col="${col}"]:not(:disabled)`));
+                if (!boxes.length) return;
+                const allChecked = boxes.every(b => b.checked);
+                boxes.forEach(b => { b.checked = !allChecked; });
+                markDirty();
+            });
+        });
+
+        panel.querySelectorAll('.btn-role-check-all').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.check === 'true';
+                panel.querySelectorAll('.module-row:not(.d-none) .perm-checkbox:not(:disabled)').forEach(cb => {
+                    cb.checked = target;
+                });
+                markDirty();
+            });
+        });
+    });
+});
+</script>
 {% endblock %}

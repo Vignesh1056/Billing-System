@@ -47,9 +47,9 @@
                     </td>
                     <td>
                         {% if log.logout_reason == 'Auto Logout' %}
-                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i> Auto Logout</span>
+                        <span class="status-badge status-badge-warning"><i class="fas fa-clock me-1"></i> Auto Logout</span>
                         {% elif log.logout_reason == 'Manual Logout' %}
-                        <span class="badge bg-info text-dark"><i class="fas fa-user-check me-1"></i> Manual Logout</span>
+                        <span class="status-badge status-badge-neutral"><i class="fas fa-user-check me-1"></i> Manual Logout</span>
                         {% elif log.logout_reason %}
                         <span class="badge bg-secondary">{{ log.logout_reason }}</span>
                         {% else %}

@@ -92,6 +92,8 @@ ROUTE_PERMISSIONS = {
     "delivery.add_delivery": ("Delivery & Logistics", "can_add"),
     "delivery.delivery_action": ("Delivery & Logistics", "can_edit"),
     "reports.index": ("Sales History", "can_view"),
+    "reports.dashboard": ("Dashboard Reports", "can_view"),
+    "reports.delivery": ("Delivery & Logistics", "can_view"),
     "reports.credit_sales": ("Credit Sales", "can_view"),
     "reports.collect_credit_payment": ("Credit Sales", "can_add"),
     "reports.credit_payment_history": ("Credit Sales", "can_view"),
@@ -108,7 +110,6 @@ ROUTE_PERMISSIONS = {
     "reports.supplier": ("Supplier Reports", "can_view"),
     "reports.employee": ("Employee Reports", "can_view"),
     "reports.pnl": ("Profit & Loss", "can_view"),
-    "purchases.approve_purchase": ("Purchases", "can_approve"),
     "settings.index": ("Company Profile", "can_view"),
     "settings.backup": ("Backup & Restore", "can_edit"),
     "settings.restore": ("Backup & Restore", "can_edit"),
@@ -143,7 +144,6 @@ GENERIC_MODULE_PERMISSIONS = {
     "products_units": "Units",
     "products_adjustment": "Stock Adjustment",
     "purchases_returns": "Purchase Returns",
-    "products_adjustment": "Stock Adjustment",
     "customers_ledger": "Customers",
     "billing_quotations": "Quotations",
     "dashboard_backup": "Backup & Restore",
@@ -170,6 +170,11 @@ def route_permission(endpoint, method=None, view_args=None):
         return "Company Profile", "can_edit"
     if endpoint == "settings.security" and method == "POST":
         return "Security", "can_edit"
+    if endpoint in ("reports.api_report", "reports.api_export"):
+        from models.report_model import SECTION_META
+        section = (view_args or {}).get("section")
+        meta = SECTION_META.get(section)
+        return (meta["module"], "can_view") if meta else None
     if endpoint in ROUTE_PERMISSIONS:
         return ROUTE_PERMISSIONS[endpoint]
     if endpoint in ("generic.add_generic", "generic.delete_generic", "generic.update_generic_settings"):
@@ -197,7 +202,7 @@ def enforce_route_permission():
     if endpoint in (
         "auth.logout", "auth.logout_auto", "auth.keep_alive",
         "profile.index", "profile.update_info", "profile.update_password",
-        "profile.upload_picture",
+        "profile.upload_picture", "reports.hub",
     ):
         if not current_user.is_authenticated:
             return redirect(url_for("auth.login", next=request.url))

@@ -3,131 +3,125 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-bold mb-0">Overview</h4>
+<div class="page-header">
     <div>
-        <a href="{{ url_for('billing.index') }}" class="btn btn-primary shadow-sm"><i class="fas fa-plus me-2"></i> Create Bill</a>
-        <a href="{{ url_for('reports.export_pdf') }}" class="btn btn-outline-secondary shadow-sm ms-2"><i class="fas fa-download me-2"></i> Export Report</a>
+        <h1 class="page-title">Overview</h1>
+        <p class="page-subtitle">Sales performance, inventory health, and recent billing activity.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('reports.export_pdf') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-download me-1"></i> Export Report
+        </a>
+        <a href="{{ url_for('billing.index') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> New Bill
+        </a>
     </div>
 </div>
 
-<!-- KPI Cards Grid -->
-<div class="row g-4 mb-4">
-    <!-- Today's Sales -->
-    <div class="col-xl-3 col-lg-4 col-md-6">
-        <div class="dashboard-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
+<!-- Primary Financial KPIs -->
+<div class="row g-3 mb-3">
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <p class="text-muted text-xs text-uppercase fw-semibold mb-1">Today's Sales</p>
-                    <h3 class="fw-bold mb-0">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.today_sales) }}</h3>
-                    <p class="text-muted text-xs mt-2 mb-0"><i class="fas fa-calendar-day me-1"></i> Current day total</p>
+                    <div class="kpi-label">Today's Sales</div>
+                    <div class="kpi-value">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.today_sales) }}</div>
                 </div>
-                <div class="card-icon-wrapper gradient-primary shadow-sm">
-                    <i class="fas fa-coins"></i>
-                </div>
+                <span class="card-icon-wrapper icon-chip-primary"><i class="fas fa-receipt"></i></span>
             </div>
+            <div class="kpi-meta">Current day total</div>
         </div>
     </div>
 
-    <!-- Monthly Sales -->
-    <div class="col-xl-3 col-lg-4 col-md-6">
-        <div class="dashboard-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <p class="text-muted text-xs text-uppercase fw-semibold mb-1">Monthly Sales</p>
-                    <h3 class="fw-bold mb-0">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.monthly_sales) }}</h3>
-                    <p class="text-muted text-xs mt-2 mb-0"><i class="fas fa-calendar-alt me-1"></i> Current month total</p>
+                    <div class="kpi-label">Monthly Sales</div>
+                    <div class="kpi-value">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.monthly_sales) }}</div>
                 </div>
-                <div class="card-icon-wrapper gradient-success shadow-sm">
-                    <i class="fas fa-chart-bar"></i>
-                </div>
+                <span class="card-icon-wrapper icon-chip-success"><i class="fas fa-chart-line"></i></span>
             </div>
+            <div class="kpi-meta">Current month total</div>
         </div>
     </div>
 
-    <!-- Total Customers -->
-    <div class="col-xl-3 col-lg-4 col-md-6">
-        <div class="dashboard-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <p class="text-muted text-xs text-uppercase fw-semibold mb-1">Total Customers</p>
-                    <h3 class="fw-bold mb-0">{{ metrics.total_customers }}</h3>
-                    <p class="text-muted text-xs mt-2 mb-0"><i class="fas fa-users me-1"></i> Registered customers</p>
+                    <div class="kpi-label">Yearly Sales</div>
+                    <div class="kpi-value">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.yearly_sales) }}</div>
                 </div>
-                <div class="card-icon-wrapper gradient-warning shadow-sm">
-                    <i class="fas fa-users"></i>
-                </div>
+                <span class="card-icon-wrapper icon-chip-neutral"><i class="fas fa-calendar"></i></span>
             </div>
+            <div class="kpi-meta">Year-to-date revenue</div>
         </div>
     </div>
 
-    <!-- Low Stock -->
-    <div class="col-xl-3 col-lg-4 col-md-6">
-        <div class="dashboard-card p-3 h-100">
-            <div class="d-flex justify-content-between align-items-start">
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <p class="text-muted text-xs text-uppercase fw-semibold mb-1">Low Stock Items</p>
-                    <h3 class="fw-bold mb-0">{{ metrics.low_stock_items }}</h3>
-                    {% if metrics.low_stock_items > 0 %}
-                    <p class="text-danger text-xs mt-2 mb-0"><i class="fas fa-exclamation-triangle me-1"></i> Requires attention</p>
-                    {% else %}
-                    <p class="text-success text-xs mt-2 mb-0"><i class="fas fa-check-circle me-1"></i> All stocked up</p>
-                    {% endif %}
+                    <div class="kpi-label">Estimated Net Profit</div>
+                    <div class="kpi-value text-success">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.total_profit) }}</div>
                 </div>
-                <div class="card-icon-wrapper gradient-danger shadow-sm">
-                    <i class="fas fa-box-open"></i>
-                </div>
+                <span class="card-icon-wrapper icon-chip-success"><i class="fas fa-wallet"></i></span>
             </div>
-        </div>
-    </div>
-
-    <!-- Total Invoices -->
-    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
-        <div class="dashboard-card p-3 text-center h-100 border-start border-4 border-primary">
-            <h5 class="fw-bold mb-1">{{ metrics.total_invoices }}</h5>
-            <p class="text-muted text-xs text-uppercase fw-semibold mb-0">Total Invoices</p>
-        </div>
-    </div>
-    <!-- Total Products -->
-    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
-        <div class="dashboard-card p-3 text-center h-100 border-start border-4 border-success">
-            <h5 class="fw-bold mb-1">{{ metrics.total_products }}</h5>
-            <p class="text-muted text-xs text-uppercase fw-semibold mb-0">Products</p>
-        </div>
-    </div>
-    <!-- Yearly Sales -->
-    <div class="col-xl-4 col-lg-6 col-md-4">
-        <div class="dashboard-card p-3 h-100 text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
-            <p class="text-white-50 text-xs text-uppercase fw-semibold mb-1">Yearly Sales</p>
-            <h2 class="fw-bold mb-0">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.yearly_sales) }}</h2>
-        </div>
-    </div>
-    <!-- Total Profit -->
-    <div class="col-xl-4 col-lg-6 col-md-12">
-        <div class="dashboard-card p-3 h-100 text-white" style="background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);">
-            <p class="text-white-50 text-xs text-uppercase fw-semibold mb-1">Estimated Net Profit</p>
-            <h2 class="fw-bold mb-0">{{ company.currency_symbol }}{{ "{:,.2f}".format(metrics.total_profit) }}</h2>
+            <div class="kpi-meta">Based on recorded costs</div>
         </div>
     </div>
 </div>
 
-<!-- Charts Section -->
-<div class="row g-4 mb-4">
-    <!-- Main Revenue Chart -->
+<!-- Operational Counters -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-6">
+        <div class="dashboard-card px-3 py-2 d-flex align-items-center justify-content-between">
+            <span class="text-xs fw-semibold text-uppercase text-muted">Invoices</span>
+            <span class="fs-5 fw-bold tabular-nums">{{ metrics.total_invoices }}</span>
+        </div>
+    </div>
+    <div class="col-xl-3 col-6">
+        <div class="dashboard-card px-3 py-2 d-flex align-items-center justify-content-between">
+            <span class="text-xs fw-semibold text-uppercase text-muted">Products</span>
+            <span class="fs-5 fw-bold tabular-nums">{{ metrics.total_products }}</span>
+        </div>
+    </div>
+    <div class="col-xl-3 col-6">
+        <div class="dashboard-card px-3 py-2 d-flex align-items-center justify-content-between">
+            <span class="text-xs fw-semibold text-uppercase text-muted">Customers</span>
+            <span class="fs-5 fw-bold tabular-nums">{{ metrics.total_customers }}</span>
+        </div>
+    </div>
+    <div class="col-xl-3 col-6">
+        <div class="dashboard-card px-3 py-2 d-flex align-items-center justify-content-between">
+            <span class="text-xs fw-semibold text-uppercase text-muted">Low Stock</span>
+            <span class="fs-5 fw-bold tabular-nums {% if metrics.low_stock_items > 0 %}text-danger{% else %}text-success{% endif %}">{{ metrics.low_stock_items }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
     <div class="col-lg-8">
-        <div class="dashboard-card p-4 h-100">
-            <h6 class="fw-bold mb-4">Revenue Analytics (Last 6 Months)</h6>
-            <div style="height: 300px;">
+        <div class="dashboard-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-semibold mb-0">Revenue (Last 6 Months)</h6>
+                <span class="text-xs text-muted">Monthly totals</span>
+            </div>
+            <div style="height: 280px;">
                 <canvas id="revenueChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Payment Methods Chart -->
     <div class="col-lg-4">
-        <div class="dashboard-card p-4 h-100">
-            <h6 class="fw-bold mb-4">Payment Methods</h6>
-            <div style="height: 250px; display: flex; justify-content: center;">
+        <div class="dashboard-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-semibold mb-0">Payment Methods</h6>
+                <span class="text-xs text-muted">Share</span>
+            </div>
+            <div style="height: 260px; display: flex; justify-content: center;">
                 <canvas id="paymentChart"></canvas>
             </div>
         </div>
@@ -135,51 +129,44 @@
 </div>
 
 <!-- Recent Transactions & Quick Actions -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-lg-8">
-        <div class="dashboard-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h6 class="fw-bold mb-0">Recent Transactions</h6>
-                <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-primary text-xs">View All</a>
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--border-color) !important;">
+                <h6 class="fw-semibold mb-0">Recent Transactions</h6>
+                <a href="{{ url_for('reports.index') }}" class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 text-sm">
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0">Invoice</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0">Customer</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0">Date</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Amount</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">Status</th>
+                            <th class="ps-3 ps-md-4">Invoice</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-center pe-3 pe-md-4">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for t in recent %}
                         <tr>
-                            <td class="fw-semibold text-primary">{{ t.inv }}</td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="avatar-sm bg-light text-muted rounded-circle d-flex align-items-center justify-content-center me-2" style="width:30px; height:30px;">
-                                        <i class="fas fa-user text-xs"></i>
-                                    </div>
-                                    {{ t.customer }}
-                                </div>
-                            </td>
-                            <td class="text-muted text-xs">{{ t.date }}</td>
-                            <td class="fw-bold text-end">{{ company.currency_symbol }}{{ "{:,.2f}".format(t.amount) }}</td>
-                            <td class="text-center">
+                            <td class="ps-3 ps-md-4 fw-semibold text-primary tabular-nums">{{ t.inv }}</td>
+                            <td>{{ t.customer }}</td>
+                            <td class="text-muted text-xs tabular-nums">{{ t.date }}</td>
+                            <td class="fw-semibold text-end tabular-nums">{{ company.currency_symbol }}{{ "{:,.2f}".format(t.amount) }}</td>
+                            <td class="text-center pe-3 pe-md-4">
                                 {% if t.status in ('Paid', 'PAID') %}
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Paid</span>
+                                    <span class="status-badge status-badge-success">Paid</span>
                                 {% elif t.status in ('Partially Paid', 'PARTIALLY PAID') %}
-                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1">Partial</span>
+                                    <span class="status-badge status-badge-warning">Partial</span>
                                 {% else %}
-                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1">Unpaid</span>
+                                    <span class="status-badge status-badge-danger">Unpaid</span>
                                 {% endif %}
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No transactions yet</td>
+                            <td colspan="5" class="text-center text-muted py-5">No transactions recorded yet.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -189,35 +176,35 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="dashboard-card p-4">
-            <h6 class="fw-bold mb-4">Quick Actions</h6>
-            <div class="d-grid gap-3">
-                <a href="{{ url_for('billing.index') }}" class="btn btn-light text-start p-3 shadow-sm border-0 d-flex align-items-center">
-                    <div class="card-icon-wrapper gradient-primary me-3 text-white" style="width:40px; height:40px; font-size:1.1rem;"><i class="fas fa-cash-register"></i></div>
+        <div class="dashboard-card p-3 p-md-4 h-100">
+            <h6 class="fw-semibold mb-3">Quick Actions</h6>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('billing.index') }}" class="quick-action-link">
+                    <span class="card-icon-wrapper icon-chip-primary"><i class="fas fa-cash-register"></i></span>
                     <div>
-                        <div class="fw-bold text-dark">Point of Sale</div>
-                        <div class="text-xs text-muted">Create a new bill instantly</div>
+                        <div class="fw-semibold text-sm">Point of Sale</div>
+                        <div class="text-xs text-muted">Create a new invoice</div>
                     </div>
                 </a>
-                <a href="{{ url_for('products.index') }}" class="btn btn-light text-start p-3 shadow-sm border-0 d-flex align-items-center">
-                    <div class="card-icon-wrapper gradient-success me-3 text-white" style="width:40px; height:40px; font-size:1.1rem;"><i class="fas fa-box"></i></div>
+                <a href="{{ url_for('products.index') }}" class="quick-action-link">
+                    <span class="card-icon-wrapper icon-chip-success"><i class="fas fa-box"></i></span>
                     <div>
-                        <div class="fw-bold text-dark">Add Product</div>
-                        <div class="text-xs text-muted">Update inventory catalog</div>
+                        <div class="fw-semibold text-sm">Products Catalog</div>
+                        <div class="text-xs text-muted">Add or update inventory</div>
                     </div>
                 </a>
-                <a href="{{ url_for('customers.index') }}" class="btn btn-light text-start p-3 shadow-sm border-0 d-flex align-items-center">
-                    <div class="card-icon-wrapper gradient-warning me-3 text-white" style="width:40px; height:40px; font-size:1.1rem;"><i class="fas fa-user-plus"></i></div>
+                <a href="{{ url_for('customers.index') }}" class="quick-action-link">
+                    <span class="card-icon-wrapper icon-chip-warning"><i class="fas fa-user-plus"></i></span>
                     <div>
-                        <div class="fw-bold text-dark">New Customer</div>
-                        <div class="text-xs text-muted">Register a new client</div>
+                        <div class="fw-semibold text-sm">Customers</div>
+                        <div class="text-xs text-muted">Manage client records</div>
                     </div>
                 </a>
-                <a href="{{ url_for('settings.index') }}" class="btn btn-light text-start p-3 shadow-sm border-0 d-flex align-items-center">
-                    <div class="card-icon-wrapper gradient-danger me-3 text-white" style="width:40px; height:40px; font-size:1.1rem;"><i class="fas fa-database"></i></div>
+                <a href="{{ url_for('settings.index') }}" class="quick-action-link">
+                    <span class="card-icon-wrapper icon-chip-neutral"><i class="fas fa-database"></i></span>
                     <div>
-                        <div class="fw-bold text-dark">Database Backup</div>
-                        <div class="text-xs text-muted">Secure your data now</div>
+                        <div class="fw-semibold text-sm">Backup &amp; Settings</div>
+                        <div class="text-xs text-muted">Configure and protect data</div>
                     </div>
                 </a>
             </div>
@@ -227,30 +214,30 @@
 
 <!-- Top Selling Products -->
 {% if top_products %}
-<div class="row g-4">
+<div class="row g-3">
     <div class="col-12">
-        <div class="dashboard-card p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h6 class="fw-bold mb-0">Top Selling Products</h6>
-                <a href="{{ url_for('products.index') }}" class="btn btn-sm btn-outline-primary text-xs">View All</a>
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--border-color) !important;">
+                <h6 class="fw-semibold mb-0">Top Selling Products</h6>
+                <a href="{{ url_for('products.index') }}" class="btn btn-sm btn-outline-secondary">View All</a>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 text-sm">
+                <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0">#</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0">Product</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Qty Sold</th>
-                            <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Revenue</th>
+                            <th class="ps-3 ps-md-4" width="60">#</th>
+                            <th>Product</th>
+                            <th class="text-end">Qty Sold</th>
+                            <th class="text-end pe-3 pe-md-4">Revenue</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for p in top_products %}
                         <tr>
-                            <td class="text-muted">{{ loop.index }}</td>
-                            <td class="fw-semibold">{{ p.name }}</td>
-                            <td class="text-end">{{ p.qty_sold }}</td>
-                            <td class="fw-bold text-end text-success">{{ company.currency_symbol }}{{ "{:,.2f}".format(p.total_revenue) }}</td>
+                            <td class="ps-3 ps-md-4 text-muted tabular-nums">{{ loop.index }}</td>
+                            <td class="fw-medium">{{ p.name }}</td>
+                            <td class="text-end tabular-nums">{{ p.qty_sold }}</td>
+                            <td class="fw-semibold text-end pe-3 pe-md-4 tabular-nums">{{ company.currency_symbol }}{{ "{:,.2f}".format(p.total_revenue) }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -273,8 +260,12 @@
         const getChartColors = () => {
             const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             return {
-                text: isDark ? '#f8fafc' : '#334155',
-                grid: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
+                text: isDark ? '#94a3b8' : '#64748b',
+                grid: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)',
+                line: isDark ? '#3b82f6' : '#1d4ed8',
+                fill: isDark ? 'rgba(59, 130, 246, 0.10)' : 'rgba(29, 78, 216, 0.06)',
+                border: isDark ? '#111827' : '#ffffff',
+                empty: isDark ? '#1f2937' : '#e2e8f0'
             };
         };
 
@@ -282,6 +273,7 @@
         let revChart = null;
 
         function renderRevenueChart() {
+            if (!ctxRev) return;
             if (revChart) revChart.destroy();
             const colors = getChartColors();
             revChart = new Chart(ctxRev, {
@@ -291,13 +283,16 @@
                     datasets: [{
                         label: 'Revenue',
                         data: chartData.length ? chartData : [0],
-                        borderColor: '#2563EB',
-                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                        borderWidth: 3,
-                        pointBackgroundColor: '#2563EB',
-                        pointBorderColor: '#fff',
+                        borderColor: colors.line,
+                        backgroundColor: colors.fill,
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: colors.line,
+                        pointBorderColor: colors.border,
+                        pointBorderWidth: 1.5,
                         fill: true,
-                        tension: 0.4
+                        tension: 0.3
                     }]
                 },
                 options: {
@@ -305,8 +300,16 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: colors.text, font: { family: 'Inter' } } },
-                        y: { grid: { color: colors.grid }, ticks: { color: colors.text, font: { family: 'Inter' } }, border: { display: false } }
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: { color: colors.text, font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            grid: { color: colors.grid },
+                            border: { display: false },
+                            ticks: { color: colors.text, font: { family: 'Inter', size: 11 } }
+                        }
                     }
                 }
             });
@@ -316,6 +319,7 @@
         let payChart = null;
 
         function renderPaymentChart() {
+            if (!ctxPay) return;
             if (payChart) payChart.destroy();
             const colors = getChartColors();
             const hasData = payData.some(v => v > 0);
@@ -325,19 +329,26 @@
                     labels: hasData ? payLabels : ['No Sales Yet'],
                     datasets: [{
                         data: hasData ? payData : [1],
-                        backgroundColor: hasData ? ['#F59E0B', '#10B981', '#3B82F6', '#8B5CF6'] : ['#e2e8f0'],
-                        borderWidth: 0,
-                        hoverOffset: 4
+                        backgroundColor: hasData ? ['#1d4ed8', '#15803d', '#b45309', '#475569'] : [colors.empty],
+                        borderColor: colors.border,
+                        borderWidth: 2,
+                        hoverOffset: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: '75%',
+                    cutout: '72%',
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { color: colors.text, font: { family: 'Inter', size: 12 }, padding: 20, usePointStyle: true }
+                            labels: {
+                                color: colors.text,
+                                font: { family: 'Inter', size: 11 },
+                                padding: 16,
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
                         }
                     }
                 }

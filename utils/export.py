@@ -554,3 +554,185 @@ class ExportEngine:
         doc.build(elements)
         output.seek(0)
         return output
+
+    # ------------------------------------------------------------------
+    # Unified Dynamic Report Exporters (match report UI totals 1:1)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _format_export_cell(value, col_type=None, for_pdf=False):
+        if value is None:
+            return ""
+        if col_type == "currency":
+            num = float(value or 0)
+            return f"Rs. {num:,.2f}" if for_pdf else round(num, 2)
+        if col_type == "percent":
+            return f"{float(value or 0):.2f}%"
+        if col_type == "int":
+            return int(value or 0)
+        if col_type == "number":
+            return round(float(value or 0), 2)
+        return str(value)
+
+    @classmethod
+    def generate_report_csv(cls, title, subtab, generated_at=""):
+        output = io.StringIO()
+        writer = csv.writer(output)
+        columns = subtab.get("columns", [])
+        rows = subtab.get("rows", [])
+        footer = subtab.get("footer", {})
+
+        writer.writerow([title])
+        if generated_at:
+            writer.writerow([f"Generated: {generated_at}"])
+        writer.writerow([])
+        writer.writerow([c["label"] for c in columns])
+        for row in rows:
+            writer.writerow([cls._format_export_cell(row.get(c["key"]), c.get("type")) for c in columns])
+        if footer:
+            writer.writerow([
+                ("TOTAL" if idx == 0 else cls._format_export_cell(footer.get(c["key"]), c.get("type")))
+                if (idx == 0 or c["key"] in footer) else ""
+                for idx, c in enumerate(columns)
+            ])
+
+        data = io.BytesIO(output.getvalue().encode("utf-8-sig"))
+        data.seek(0)
+        return data
+
+    @classmethod
+    def generate_report_excel(cls, title, subtab, generated_at=""):
+        wb = Workbook()
+        ws = wb.active
+        ws.title = (subtab.get("label") or "Report")[:31]
+        columns = subtab.get("columns", [])
+        rows = subtab.get("rows", [])
+        footer = subtab.get("footer", {})
+
+        ws.append([title])
+        ws.cell(row=1, column=1).font = Font(bold=True, size=13)
+        if generated_at:
+            ws.append([f"Generated: {generated_at}"])
+        ws.append([])
+
+        header_row_idx = ws.max_row + 1
+        ws.append([c["label"] for c in columns])
+        header_fill = PatternFill(start_color="0F172A", end_color="0F172A", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF")
+        thin_border = Border(
+            left=Side(style="thin", color="CBD5E1"),
+            right=Side(style="thin", color="CBD5E1"),
+            top=Side(style="thin", color="CBD5E1"),
+            bottom=Side(style="thin", color="CBD5E1"),
+        )
+        for cell in ws[header_row_idx]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = thin_border
+
+        for row in rows:
+            ws.append([cls._format_export_cell(row.get(c["key"]), c.get("type")) for c in columns])
+            r_idx = ws.max_row
+            for col_idx, c in enumerate(columns, start=1):
+                cell = ws.cell(row=r_idx, column=col_idx)
+                cell.border = thin_border
+                if c.get("align") == "end":
+                    cell.alignment = Alignment(horizontal="right")
+                if c.get("type") == "currency":
+                    cell.number_format = '#,##0.00'
+
+        if footer:
+            ws.append([
+                ("TOTAL" if idx == 0 else cls._format_export_cell(footer.get(c["key"]), c.get("type")))
+                if (idx == 0 or c["key"] in footer) else ""
+                for idx, c in enumerate(columns)
+            ])
+            f_idx = ws.max_row
+            total_fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
+            for col_idx, c in enumerate(columns, start=1):
+                cell = ws.cell(row=f_idx, column=col_idx)
+                cell.font = Font(bold=True)
+                cell.fill = total_fill
+                cell.border = thin_border
+                if c.get("align") == "end":
+                    cell.alignment = Alignment(horizontal="right")
+                if c.get("type") == "currency" and c["key"] in footer:
+                    cell.number_format = '#,##0.00'
+
+        for col in ws.columns:
+            max_len = 10
+            letter = col[0].column_letter
+            for cell in col:
+                if cell.value is not None:
+                    max_len = max(max_len, min(len(str(cell.value)), 42))
+            ws.column_dimensions[letter].width = max_len + 3
+
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        return buffer
+
+    @classmethod
+    def generate_report_pdf(cls, title, subtab, company=None, generated_at=""):
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buffer,
+            pagesize=landscape(A4),
+            rightMargin=24,
+            leftMargin=24,
+            topMargin=24,
+            bottomMargin=24,
+        )
+        styles = getSampleStyleSheet()
+        elements = []
+
+        company_name = (company or {}).get("company_name") or "Billing System"
+        elements.append(Paragraph(f"<b>{company_name}</b>", styles["Heading2"]))
+        elements.append(Paragraph(f"<b>{title}</b>", styles["Heading3"]))
+        if generated_at:
+            elements.append(Paragraph(f"Generated: {generated_at}", styles["Normal"]))
+        elements.append(Spacer(1, 10))
+
+        columns = subtab.get("columns", [])
+        rows = subtab.get("rows", [])
+        footer = subtab.get("footer", {})
+
+        data = [[c["label"] for c in columns]]
+        for row in rows[:500]:
+            data.append([
+                str(cls._format_export_cell(row.get(c["key"]), c.get("type"), for_pdf=True))[:40]
+                for c in columns
+            ])
+        if footer:
+            data.append([
+                ("TOTAL" if idx == 0 else str(cls._format_export_cell(footer.get(c["key"]), c.get("type"), for_pdf=True)))
+                if (idx == 0 or c["key"] in footer) else ""
+                for idx, c in enumerate(columns)
+            ])
+        if len(data) == 1:
+            data.append(["No records found."] + [""] * max(0, len(columns) - 1))
+
+        table = Table(data, repeatRows=1)
+        style_cmds = [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0F172A")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+            ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD5E1")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+        ]
+        for idx, c in enumerate(columns):
+            if c.get("align") == "end":
+                style_cmds.append(("ALIGN", (idx, 1), (idx, -1), "RIGHT"))
+        if footer:
+            style_cmds.append(("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E2E8F0")))
+            style_cmds.append(("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"))
+
+        table.setStyle(TableStyle(style_cmds))
+        elements.append(table)
+        doc.build(elements)
+        buffer.seek(0)
+        return buffer

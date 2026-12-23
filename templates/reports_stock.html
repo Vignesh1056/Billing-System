@@ -62,19 +62,19 @@
     <div class="col-md-2">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-info">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Stock Qty</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_stock_qty }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.total_stock_qty }}</h3>
         </div>
     </div>
     <div class="col-md-2">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-warning">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Low Stock Alerts</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.low_stock }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.low_stock }}</h3>
         </div>
     </div>
     <div class="col-md-2">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-danger">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Out of Stock</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.out_of_stock }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.out_of_stock }}</h3>
         </div>
     </div>
 </div>
@@ -133,7 +133,7 @@
                     {% for p in products %}
                     <tr>
                         <td class="text-sm text-muted">{{ p.barcode or 'N/A' }}</td>
-                        <td class="text-sm fw-bold text-dark">{{ p.name }}</td>
+                        <td class="text-sm fw-semibold">{{ p.name }}</td>
                         <td class="text-sm">{{ p.category_name or 'Uncategorized' }}</td>
                         <td class="text-sm text-center">{{ p.unit or 'pcs' }}</td>
                         <td class="text-sm text-center fw-bold">{{ p.stock_quantity }}</td>
@@ -158,8 +158,8 @@
     </div>
     
     <!-- Footer Summary -->
-    <div class="bg-light p-3 border-top rounded-bottom">
-        <div class="row text-center fw-bold text-dark text-sm">
+    <div class="surface-subtle p-3 rounded-bottom">
+            <div class="row text-center fw-semibold text-sm tabular-nums">
             <div class="col-md-4">Total Products: <span class="text-primary">{{ footer_totals.total_items }}</span></div>
             <div class="col-md-4">Total Quantity: <span class="text-success">{{ footer_totals.total_qty }}</span></div>
             <div class="col-md-4">Total Inventory Value: <span class="text-danger fs-6">₹{{ "{:,.2f}".format(footer_totals.total_value) }}</span></div>

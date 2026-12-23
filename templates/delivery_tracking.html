@@ -40,7 +40,7 @@
         <a class="list-group-item list-group-item-action d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 {% if selected_delivery and selected_delivery.id == delivery.id %}active{% endif %}"
            href="{{ url_for('delivery.tracking', q=search_term, delivery_id=delivery.id) }}">
             <span><strong>{{ delivery.delivery_number }}</strong>{% if current_user.has_permission('Delivery & Logistics', 'can_add') %} · {{ delivery.invoice_number or 'No invoice' }} · {{ delivery.customer_name }}{% endif %}</span>
-            <span class="badge {% if delivery.status == 'Pending' %}bg-warning text-dark{% elif delivery.status == 'Out for Delivery' %}text-dark{% elif delivery.status == 'Delivered' %}bg-success{% else %}bg-danger{% endif %}" {% if delivery.status == 'Out for Delivery' %}style="background:#f97316"{% endif %}>{{ delivery.status }}</span>
+            <span class="status-badge {% if delivery.status == 'Pending' %}status-badge-warning{% elif delivery.status == 'Out for Delivery' %}status-badge-neutral{% elif delivery.status == 'Delivered' %}status-badge-success{% else %}status-badge-danger{% endif %}">{{ delivery.status }}</span>
         </a>
         {% endfor %}
     </div>
@@ -65,11 +65,11 @@
 <div class="dashboard-card p-0 mb-4">
     <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
         <h5 class="fw-bold mb-0">{{ selected_delivery.delivery_number }}</h5>
-        {% if selected_delivery.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
-        {% elif selected_delivery.status == 'Out for Delivery' %}<span class="badge text-dark" style="background:#f97316">Out for Delivery</span>
-        {% elif selected_delivery.status == 'Delivered' %}<span class="badge bg-success">Delivered</span>
-        {% elif selected_delivery.status == 'Cancelled' %}<span class="badge bg-danger">Cancelled</span>
-        {% else %}<span class="badge bg-danger">Failed</span>{% endif %}
+        {% if selected_delivery.status == 'Pending' %}<span class="status-badge status-badge-warning">Pending</span>
+        {% elif selected_delivery.status == 'Out for Delivery' %}<span class="status-badge status-badge-neutral">Out for Delivery</span>
+        {% elif selected_delivery.status == 'Delivered' %}<span class="status-badge status-badge-success">Delivered</span>
+        {% elif selected_delivery.status == 'Cancelled' %}<span class="status-badge status-badge-danger">Cancelled</span>
+        {% else %}<span class="status-badge status-badge-danger">Failed</span>{% endif %}
     </div>
     <div class="p-3">
         <div class="row g-3">

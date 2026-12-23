@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ active_meta.label }} Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-section-nav {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.375rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: thin;
+    }
+
+    .report-section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 0.85rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background-color: var(--card-bg);
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.825rem;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .report-section-pill:hover {
+        background-color: var(--surface-hover);
+        color: var(--text-main);
+    }
+
+    .report-section-pill.active {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    .report-subtabs {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.25rem;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0 1rem;
+        scrollbar-width: thin;
+    }
+
+    .report-subtab-btn {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 0.7rem 0.85rem;
+        font-size: 0.825rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .report-subtab-btn:hover {
+        color: var(--text-main);
+    }
+
+    .report-subtab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+        font-weight: 600;
+    }
+
+    .report-chart-box {
+        height: 250px;
+        position: relative;
+    }
+
+    .sortable-th {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable-th:hover {
+        color: var(--primary) !important;
+    }
+
+    .report-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .report-kpi-accent-primary { border-left: 3px solid var(--primary); }
+    .report-kpi-accent-success { border-left: 3px solid var(--success); }
+    .report-kpi-accent-warning { border-left: 3px solid var(--warning); }
+    .report-kpi-accent-danger  { border-left: 3px solid var(--danger); }
+    .report-kpi-accent-neutral { border-left: 3px solid var(--border-strong); }
+
+    .report-loading-overlay {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        border-radius: var(--radius-md);
+    }
+
+    [data-bs-theme="dark"] .report-loading-overlay {
+        background-color: rgba(17, 24, 39, 0.7);
+    }
+
+    .report-tfoot td {
+        background-color: var(--surface-subtle);
+        font-weight: 700;
+        border-top: 1px solid var(--border-strong);
+        color: var(--text-main);
+    }
+
+    .preset-btn.active {
+        background-color: var(--primary-soft);
+        border-color: rgba(var(--primary-rgb), 0.35);
+        color: var(--primary);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-3">
+    <div>
+        <h1 class="page-title">{{ active_meta.label }} Reports</h1>
+        <p class="page-subtitle">Real-time data, charts, and exports matched to your active filters.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-xs text-muted tabular-nums d-none d-md-inline" id="reportGeneratedAt"></span>
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="exportDropdownBtn">
+                <i class="fas fa-download me-1"></i> Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item export-trigger" href="#" data-format="csv"><i class="fas fa-file-csv me-2 text-muted"></i>CSV (.csv)</a></li>
+                <li><a class="dropdown-item export-trigger" href="#" data-format="xlsx"><i class="fas fa-file-excel me-2 text-success"></i>Excel (.xlsx)</a></li>
+                <li><a class="dropdown-item export-trigger" href="#" data-format="pdf"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF (.pdf)</a></li>
+            </ul>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="reportRefreshBtn" title="Refresh report">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Authorized Section Switcher -->
+<nav class="reports-section-nav mb-3" aria-label="Report sections">
+    {% for sec in authorized_sections %}
+    <a href="{{ sec.url }}" class="report-section-pill {% if sec.key == active_section %}active{% endif %}">
+        <i class="{{ sec.icon }}"></i>
+        <span>{{ sec.label }}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+<!-- Filters Toolbar -->
+<div class="dashboard-card p-3 mb-3">
+    <form id="reportFilterForm" class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+            <label class="form-label text-xs" for="filterStartDate">From Date</label>
+            <input type="date" class="form-control form-control-sm" id="filterStartDate" value="{{ initial_filters.start_date }}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label text-xs" for="filterEndDate">To Date</label>
+            <input type="date" class="form-control form-control-sm" id="filterEndDate" value="{{ initial_filters.end_date }}">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label text-xs" for="filterSearch">Search</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="search" class="form-control" id="filterSearch" placeholder="Search current report..." value="{{ initial_filters.search }}">
+            </div>
+        </div>
+        <div class="col-12 col-md-5 d-flex flex-wrap gap-1 align-items-center justify-content-md-end">
+            <div class="btn-group btn-group-sm me-1" role="group" aria-label="Date presets">
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="today">Today</button>
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="7d">7D</button>
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="30d">30D</button>
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="month">Month</button>
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="year">Year</button>
+                <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="all">All</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="resetFiltersBtn">Reset</button>
+        </div>
+    </form>
+</div>
+
+<!-- Error Banner -->
+<div class="alert alert-danger d-none align-items-center justify-content-between gap-2 py-2 px-3 mb-3" id="reportErrorBanner" role="alert">
+    <div class="small mb-0"><i class="fas fa-exclamation-triangle me-2"></i><span id="reportErrorMessage">Failed to load report data.</span></div>
+    <button type="button" class="btn btn-sm btn-outline-danger" id="reportRetryBtn">Retry</button>
+</div>
+
+<!-- Report Content Shell -->
+<div class="position-relative" id="reportContentArea">
+    <div class="report-loading-overlay d-none" id="reportLoadingOverlay" aria-live="polite">
+        <div class="text-center">
+            <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+            <div class="text-xs text-muted fw-medium">Loading report data...</div>
+        </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="report-kpi-grid mb-3" id="reportKpiGrid"></div>
+
+    <!-- Charts Grid -->
+    <div class="row g-3 mb-3" id="reportChartsGrid"></div>
+
+    <!-- Subtabs + Interactive Table Card -->
+    <div class="dashboard-card">
+        <div class="report-subtabs" id="reportSubtabs" role="tablist" aria-label="Report views"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-bottom" style="border-color: var(--border-color) !important;">
+            <div class="text-xs text-muted" id="reportTableMeta">Showing 0 records</div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="text-xs text-muted mb-0" for="reportPageSize">Rows</label>
+                <select id="reportPageSize" class="form-select form-select-sm" style="width: 78px;">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="reportTable">
+                <thead id="reportTableHead"></thead>
+                <tbody id="reportTableBody">
+                    <tr>
+                        <td class="text-center text-muted py-5">Loading...</td>
+                    </tr>
+                </tbody>
+                <tfoot id="reportTableFoot" class="report-tfoot"></tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-top" style="border-color: var(--border-color) !important;">
+            <div class="text-xs text-muted tabular-nums" id="reportPaginationInfo">Page 1 of 1</div>
+            <nav aria-label="Report pagination">
+                <ul class="pagination pagination-sm mb-0" id="reportPagination"></ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.REPORT_HUB_CONFIG = {
+        section: {{ active_section|tojson }},
+        initialSubtab: {{ initial_subtab|tojson }},
+        apiUrl: {{ url_for('reports.api_report', section=active_section)|tojson }},
+        exportUrl: {{ url_for('reports.api_export', section=active_section)|tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/reports_hub.js') }}"></script>
+{% endblock %}

@@ -165,18 +165,21 @@ def create_app():
                 ]
             },
             {
-                "name": "Reports", "icon": "fas fa-file-invoice", "module": "Reports", "submenus": [
-                    {"name": "Dashboard Reports", "route": "reports.index", "module": "Dashboard Reports"},
-                    {"name": "Sales Reports", "route": "reports.sales", "module": "Sales Reports"},
-                    {"name": "Purchase Reports", "route": "reports.purchases", "module": "Purchase Reports"},
-                    {"name": "Inventory Reports", "route": "reports.stock", "module": "Inventory Reports"},
-                    {"name": "Stock Reports", "route": "reports.stock", "module": "Stock Reports"},
-                    {"name": "GST Reports", "route": "reports.gst", "module": "GST Reports"},
-                    {"name": "Profit & Loss", "route": "reports.pnl", "module": "Profit & Loss"},
-                    {"name": "Customer Reports", "route": "reports.customer", "module": "Customer Reports"},
-                    {"name": "Supplier Reports", "route": "reports.supplier", "module": "Supplier Reports"},
-                    {"name": "Employee Reports", "route": "reports.employee", "module": "Employee Reports"}
-                ]
+                "name": "Reports",
+                "icon": "fas fa-file-invoice",
+                "route": "reports.hub",
+                "module": "Reports",
+                "active_endpoints": [
+                    "reports.hub", "reports.dashboard", "reports.sales", "reports.purchases",
+                    "reports.stock", "reports.gst", "reports.pnl", "reports.customer",
+                    "reports.supplier", "reports.employee", "reports.delivery"
+                ],
+                "access_modules": [
+                    "Dashboard Reports", "Sales Reports", "Purchase Reports", "Stock Reports",
+                    "GST Reports", "Profit & Loss", "Customer Reports", "Supplier Reports",
+                    "Employee Reports", "Delivery & Logistics"
+                ],
+                "submenus": []
             },
             {
                 "name": "Invoice Scanner", "icon": "fas fa-file-invoice", "route": "invoice_scanner.index", "module": "Invoice Scanner", "submenus": []
@@ -249,4 +252,4 @@ def open_browser():
 if __name__ == '__main__':
     app = create_app()
     threading.Timer(1.5, open_browser).start()
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    app.run(host='127.0.0.1', port=5000, debug=os.environ.get('FLASK_DEBUG') == '1')

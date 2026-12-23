@@ -44,7 +44,7 @@ class Database:
                 temp_config.pop("pool_size")
                 conn = mysql.connector.connect(**temp_config)
                 cursor = conn.cursor()
-                cursor.execute(f"CREATE DATABASE IF NOT EXISTS {settings.DB_NAME}")
+                cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{settings.DB_NAME.replace('`', '``')}`")
                 cursor.close()
                 conn.close()
                 # Retry initializing pool
@@ -184,14 +184,21 @@ class Database:
                 last_ids.append(cursor.lastrowid)
                 
             conn.commit()
-            cursor.close()
-            conn.close()
             return last_ids
         except mysql.connector.Error as err:
             logger.error(f"SQL Transaction Error: {err}. Rolling back...")
             if conn:
-                conn.rollback()
-                conn.close()
+                try:
+                    conn.rollback()
+                except mysql.connector.Error:
+                    pass
+            raise err
+        finally:
             if cursor:
                 cursor.close()
-            raise err
+            if conn:
+                try:
+                    conn.autocommit = True
+                except mysql.connector.Error:
+                    pass
+                conn.close()

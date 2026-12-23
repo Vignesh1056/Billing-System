@@ -37,7 +37,7 @@
                             {{ r.return_date.strftime('%Y-%m-%d %I:%M %p') }}
                         </div>
                     </td>
-                    <td><span class="badge bg-light text-dark border">{{ r.invoice_number }}</span></td>
+                    <td><span class="status-badge status-badge-neutral tabular-nums">{{ r.invoice_number }}</span></td>
                     <td>{{ r.customer_name if r.customer_name else 'Walk-in Customer' }}</td>
                     <td class="fw-bold text-success">{{ company.currency }}{{ "{:,.2f}".format(r.total_refund) }}</td>
                     <td>
@@ -51,7 +51,7 @@
                         </span>
                     </td>
                     <td>
-                        <span class="badge {{ 'bg-warning text-dark' if r.approval_status == 'Pending' else 'bg-success' }}">
+                        <span class="status-badge {{ 'status-badge-warning' if r.approval_status == 'Pending' else 'status-badge-success' }}">
                             {{ r.approval_status or 'Approved' }}
                         </span>
                     </td>

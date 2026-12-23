@@ -1,78 +1,122 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% if company and company.favicon_path %}
     <link rel="icon" href="{{ url_for('uploaded_file', filename=company.favicon_path) }}">
     {% endif %}
-    <title>Login - {{ company.company_name if company else 'Billing Software' }}</title>
+    <title>Sign In - {{ company.company_name if company else 'Billing System' }}</title>
+
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-bs-theme', saved);
+            } catch (e) {}
+        })();
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-            --glass-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-        }
-        
+        :root,
         [data-bs-theme="light"] {
-            --glass-bg: rgba(255, 255, 255, 0.8);
-            --glass-border: rgba(0, 0, 0, 0.1);
-            --text-main: #1e293b;
+            --bg-page: #f4f6f9;
+            --bg-panel: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
             --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-soft: rgba(29, 78, 216, 0.08);
         }
 
         [data-bs-theme="dark"] {
-            --glass-bg: rgba(15, 23, 42, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --text-main: #f8fafc;
+            --bg-page: #0b1120;
+            --bg-panel: #111827;
+            --bg-subtle: #162032;
+            --text-main: #f1f5f9;
             --text-muted: #94a3b8;
+            --border-color: #1f2937;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            background: var(--primary-gradient);
-            background-size: cover;
-            background-position: center;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            overflow-x: hidden;
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
         }
 
-        .split-layout {
-            width: 100%;
+        .auth-layout {
+            display: grid;
+            grid-template-columns: minmax(340px, 44%) 1fr;
             min-height: 100vh;
-            display: flex;
-            flex-wrap: wrap;
         }
 
-        .brand-section {
-            flex: 1;
-            min-width: 300px;
+        .auth-brand {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 3rem;
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid #1e293b;
+        }
+
+        .auth-brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .auth-logo-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background-color: rgba(59, 130, 246, 0.18);
+            color: #60a5fa;
+            display: inline-flex;
+            align-items: center;
             justify-content: center;
-            padding: 4rem;
-            color: white;
-            position: relative;
-            z-index: 2;
+            font-size: 1.1rem;
         }
 
-        .brand-section::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: url('https://www.transparenttextures.com/patterns/cubes.png');
-            opacity: 0.1;
-            z-index: -1;
+        .auth-feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 2rem 0 0;
+            display: grid;
+            gap: 0.875rem;
         }
 
-        .login-section {
-            flex: 1;
-            min-width: 350px;
+        .auth-feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+
+        .auth-feature-list i {
+            color: #60a5fa;
+            width: 18px;
+            text-align: center;
+        }
+
+        .auth-main {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -80,323 +124,287 @@
             position: relative;
         }
 
-        .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            padding: 3rem;
-            width: 100%;
-            max-width: 480px;
-            position: relative;
-        }
-
         .theme-toggle {
             position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            background: transparent;
-            border: 1px solid var(--glass-border);
-            color: var(--text-main);
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            display: flex;
+            top: 1.25rem;
+            right: 1.25rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-panel);
+            color: var(--text-muted);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: color 150ms ease, background-color 150ms ease;
         }
 
         .theme-toggle:hover {
-            background: var(--glass-border);
+            color: var(--text-main);
+            background-color: var(--bg-subtle);
         }
 
-        .secure-badge {
-            display: inline-flex;
-            align-items: center;
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-            margin-right: 0.5rem;
-            margin-bottom: 0.5rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: transform 0.3s ease;
-        }
-        
-        .secure-badge:hover {
-            transform: translateY(-2px);
+        .auth-card {
+            width: 100%;
+            max-width: 410px;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 2.25rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
         }
 
         .role-selector {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            padding: 0.25rem;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
         }
 
         .role-option {
-            flex: 1;
-            padding: 0.75rem;
+            padding: 0.5rem 0.75rem;
             text-align: center;
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            font-weight: 500;
             color: var(--text-muted);
-            font-weight: 600;
+            transition: background-color 150ms ease, color 150ms ease;
+            border: none;
+            background: transparent;
         }
 
         .role-option.active {
-            background: #3b82f6;
-            color: white;
-            border-color: #3b82f6;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            background-color: var(--bg-panel);
+            color: var(--text-main);
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
         }
 
         .form-control {
-            background: transparent !important;
-            border: 1px solid var(--glass-border);
-            color: var(--text-main) !important;
-            padding: 0.8rem 1rem;
-            border-radius: 12px;
-        }
-
-        .input-group-text {
-            background: transparent !important;
-            border: 1px solid var(--glass-border);
-            border-right: none;
-            color: var(--text-muted);
-            border-radius: 12px 0 0 12px;
-        }
-
-        .form-control {
-            border-left: none;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            padding: 0.55rem 0.75rem;
         }
 
         .form-control:focus {
-            box-shadow: none;
-            border-color: #3b82f6;
+            background-color: var(--bg-panel);
+            color: var(--text-main);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
         }
-        
-        .input-group:focus-within .input-group-text,
-        .input-group:focus-within .form-control {
-            border-color: #3b82f6;
-            border-top-color: #3b82f6;
-            border-bottom-color: #3b82f6;
-        }
-        
-        .input-group:focus-within .input-group-text {
-            border-left-color: #3b82f6;
-            color: #3b82f6;
+
+        .input-group-text {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
         }
 
         .btn-login {
-            background: #3b82f6;
-            border: none;
-            border-radius: 12px;
-            padding: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 0.6rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
         }
 
-        .btn-login:hover {
-            background: #2563eb;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.5);
+        .btn-login:hover,
+        .btn-login:focus {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: #ffffff;
         }
 
-        .version-tag {
-            background: rgba(255,255,255,0.2);
-            padding: 0.3rem 0.8rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-top: 1rem;
-            display: inline-block;
-        }
-
-        @media (max-width: 991px) {
-            .brand-section {
-                padding: 3rem 2rem;
-                text-align: center;
-                min-height: 40vh;
+        @media (max-width: 900px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
             }
-            .secure-badge {
-                justify-content: center;
+            .auth-brand {
+                padding: 1.75rem 1.5rem;
+                border-right: none;
+                border-bottom: 1px solid #1e293b;
+            }
+            .auth-feature-list,
+            .auth-brand-footer {
+                display: none;
+            }
+            .auth-main {
+                padding: 1.5rem;
             }
         }
     </style>
 </head>
 <body>
-
-    <div class="split-layout">
-        
-        <!-- Left Branding Section -->
-        <div class="brand-section animate__animated animate__fadeInLeft">
-            <div class="mb-4">
-                {% if company.logo_path %}
-                <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Logo" style="height: 80px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));">
+    <div class="auth-layout">
+        <!-- Left Brand Panel -->
+        <aside class="auth-brand">
+            <div class="auth-brand-logo">
+                {% if company and company.logo_path %}
+                <img src="{{ url_for('uploaded_file', filename=company.logo_path) }}" alt="Logo" style="height: 38px; border-radius: 6px;">
                 {% else %}
-                <i class="fas fa-cubes" style="font-size: 4rem; text-shadow: 0 4px 10px rgba(0,0,0,0.3);"></i>
+                <span class="auth-logo-mark"><i class="fas fa-receipt"></i></span>
                 {% endif %}
-            </div>
-            
-            <h1 class="fw-bold display-5 mb-3" style="text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-                {{ company.company_name if company else 'BILLING SOFTWARE' }}
-            </h1>
-            <p class="fs-5 text-white-50 mb-4" style="max-width: 500px;">
-                {{ company.tagline if company and company.tagline else 'Professional Billing & Inventory Management System. Streamline your commercial operations with enterprise-grade tools.' }}
-            </p>
-            
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <span class="secure-badge"><i class="fas fa-shield-alt text-success me-2"></i> SSL Protected</span>
-                <span class="secure-badge"><i class="fas fa-users-cog text-warning me-2"></i> Role Based Access</span>
-                <span class="secure-badge"><i class="fas fa-lock text-info me-2"></i> Session Protected</span>
-                <span class="secure-badge"><i class="fas fa-mobile-alt text-light me-2"></i> Two Factor Ready</span>
+                <div>
+                    <div class="fw-semibold fs-6 text-white">{{ company.company_name if company else 'Billing System' }}</div>
+                    <div class="small" style="color: #94a3b8;">Billing &amp; Inventory Portal</div>
+                </div>
             </div>
 
             <div>
-                <span class="version-tag">VERSION 2.1 PROFESSIONAL EDITION</span>
+                <h1 class="h3 fw-bold text-white mb-2" style="letter-spacing: -0.02em;">
+                    Simple, reliable operations for your business.
+                </h1>
+                <p class="mb-0" style="color: #94a3b8; font-size: 0.925rem; max-width: 400px;">
+                    {{ company.tagline if company and company.tagline else 'Manage POS billing, inventory, GST reports, credit sales, and staff access from one workspace.' }}
+                </p>
+
+                <ul class="auth-feature-list">
+                    <li><i class="fas fa-shield-alt"></i> Role-based access control &amp; audit logging</li>
+                    <li><i class="fas fa-clock"></i> Automatic inactivity session protection</li>
+                    <li><i class="fas fa-file-invoice"></i> GST-ready invoicing &amp; credit tracking</li>
+                </ul>
             </div>
-        </div>
 
-        <!-- Right Login Section -->
-        <div class="login-section animate__animated animate__fadeInRight">
-            <div class="glass-card">
-                
-                <button class="theme-toggle" id="themeToggle" title="Toggle Light/Dark Mode">
-                    <i class="fas fa-moon"></i>
-                </button>
+            <div class="auth-brand-footer small" style="color: #64748b;">
+                &copy; 2026 {{ company.company_name if company else 'Billing System' }}
+            </div>
+        </aside>
 
-                <div class="text-center mb-4">
-                    <h3 class="fw-bold" style="color: var(--text-main);">Welcome Back</h3>
-                    <p style="color: var(--text-muted);">Please sign in to your account</p>
+        <!-- Right Sign In Panel -->
+        <main class="auth-main">
+            <button type="button" class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+
+            <div class="auth-card">
+                <div class="mb-4">
+                    <h2 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Sign in</h2>
+                    <p class="small mb-0" style="color: var(--text-muted);">Enter your credentials to continue.</p>
                 </div>
 
                 {% with messages = get_flashed_messages(with_categories=true) %}
                   {% if messages %}
                     {% for category, message in messages %}
-                      <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 12px; font-size: 0.9rem;">
+                      <div class="alert alert-{{ category }} alert-dismissible fade show py-2 px-3 small" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
                       </div>
                     {% endfor %}
                   {% endif %}
                 {% endwith %}
 
-                <div class="role-selector">
-                    <div class="role-option {% if login_type == 'Administrator' %}active{% endif %}" onclick="selectRole('Administrator', this)">
-                        <i class="fas fa-user-shield mb-2 fs-5"></i><br>Administrator
-                    </div>
-                    <div class="role-option {% if login_type == 'Employee' %}active{% endif %}" onclick="selectRole('Employee', this)">
-                        <i class="fas fa-user-tie mb-2 fs-5"></i><br>Employee
-                    </div>
+                <div class="role-selector" role="tablist" aria-label="Account type">
+                    <button type="button" class="role-option {% if login_type == 'Administrator' %}active{% endif %}" onclick="selectRole('Administrator', this)">
+                        <i class="fas fa-user-shield me-1"></i> Administrator
+                    </button>
+                    <button type="button" class="role-option {% if login_type == 'Employee' %}active{% endif %}" onclick="selectRole('Employee', this)">
+                        <i class="fas fa-user-tie me-1"></i> Employee
+                    </button>
                 </div>
-                <p class="small text-center mb-3" style="color: var(--text-muted);">
-                    Employee accounts must sign in using the Employee option.
-                </p>
 
                 <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="login_type" id="loginType" value="{{ login_type }}">
-                    
-                    <div class="mb-4">
-                        <label class="form-label small fw-bold text-uppercase tracking-wider" style="color: var(--text-muted);">Username</label>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="usernameField">Username</label>
                         <div class="input-group">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input type="text" class="form-control" name="username" id="usernameField" required autofocus placeholder="Enter your username">
+                            <span class="input-group-text"><i class="far fa-user"></i></span>
+                            <input type="text" class="form-control" name="username" id="usernameField" required autofocus placeholder="Enter username">
                         </div>
                     </div>
-                    
-                    <div class="mb-4">
-                        <label class="form-label small fw-bold text-uppercase tracking-wider" style="color: var(--text-muted);">Password</label>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="loginPassword">Password</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                            <input type="password" class="form-control" name="password" id="loginPassword" required placeholder="Enter your password">
-                            <span class="input-group-text bg-transparent" style="cursor: pointer; border-left: none;" onclick="togglePassword()">
-                                <i class="fas fa-eye text-muted" id="togglePasswordIcon"></i>
-                            </span>
+                            <input type="password" class="form-control" name="password" id="loginPassword" required placeholder="Enter password">
+                            <button type="button" class="input-group-text" style="cursor: pointer;" onclick="togglePassword()" aria-label="Show or hide password">
+                                <i class="far fa-eye" id="togglePasswordIcon"></i>
+                            </button>
                         </div>
                     </div>
-                    
-                    <div class="d-flex justify-content-between align-items-center mb-5">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
                         <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="remember" name="remember" style="background-color: transparent; border-color: var(--glass-border);">
-                            <label class="form-check-label small" for="remember" style="color: var(--text-muted);">Remember Me</label>
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label small" for="remember" style="color: var(--text-muted);">Remember me</label>
                         </div>
-                        <a href="{{ url_for('auth.forgot_password') }}" class="text-primary text-decoration-none small fw-bold">Forgot Password?</a>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none small fw-medium">Forgot password?</a>
                     </div>
-                    
-                    <button type="submit" class="btn btn-primary btn-login w-100 text-white" id="loginBtn">
-                        <span id="btnText">SIGN IN <i class="fas fa-arrow-right ms-2"></i></span>
+
+                    <button type="submit" class="btn btn-login w-100" id="loginBtn">
+                        <span id="btnText">Sign In</span>
                         <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                     </button>
                 </form>
-                
-            </div>
-        </div>
 
+                <p class="small text-center mt-3 mb-0" style="color: var(--text-muted);">
+                    Employee accounts must sign in with the Employee tab.
+                </p>
+            </div>
+        </main>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Theme Toggle
         const themeToggleBtn = document.getElementById('themeToggle');
         const htmlElement = document.documentElement;
-        
+        const themeIcon = themeToggleBtn.querySelector('i');
+
+        function syncThemeIcon(theme) {
+            themeIcon.classList.toggle('fa-sun', theme === 'dark');
+            themeIcon.classList.toggle('fa-moon', theme !== 'dark');
+        }
+
+        syncThemeIcon(htmlElement.getAttribute('data-bs-theme') || 'light');
+
         themeToggleBtn.addEventListener('click', () => {
-            const currentTheme = htmlElement.getAttribute('data-bs-theme');
+            const currentTheme = htmlElement.getAttribute('data-bs-theme') || 'light';
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             htmlElement.setAttribute('data-bs-theme', newTheme);
-            
-            // Update icon
-            const icon = themeToggleBtn.querySelector('i');
-            if (newTheme === 'light') {
-                icon.classList.replace('fa-moon', 'fa-sun');
-            } else {
-                icon.classList.replace('fa-sun', 'fa-moon');
-            }
+            try { localStorage.setItem('theme', newTheme); } catch (e) {}
+            syncThemeIcon(newTheme);
         });
 
-        // Show/Hide Password
         function togglePassword() {
             const pwdInput = document.getElementById('loginPassword');
             const icon = document.getElementById('togglePasswordIcon');
-            if (pwdInput.type === 'password') {
-                pwdInput.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                pwdInput.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
+            const isHidden = pwdInput.type === 'password';
+            pwdInput.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isHidden);
+            icon.classList.toggle('fa-eye-slash', isHidden);
         }
 
-        // Role Selection (UI Only)
         function selectRole(role, element) {
             document.querySelectorAll('.role-option').forEach(el => el.classList.remove('active'));
             element.classList.add('active');
-            
             document.getElementById('loginType').value = role;
-            
+
             const userField = document.getElementById('usernameField');
-            if(role === 'Administrator') {
-                userField.placeholder = "Enter admin username";
-            } else {
-                userField.placeholder = "Enter employee username";
-            }
+            userField.placeholder = role === 'Administrator' ? 'Enter admin username' : 'Enter employee username';
             userField.focus();
         }
 
-        // Loading Spinner on Submit
         document.getElementById('loginForm').addEventListener('submit', function() {
             document.getElementById('btnText').classList.add('d-none');
             document.getElementById('btnSpinner').classList.remove('d-none');

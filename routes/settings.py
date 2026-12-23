@@ -149,13 +149,13 @@ def index():
                     }
                 })
             else:
-                return jsonify({"success": False, "error": msg_or_error}), 500
+                return jsonify({"success": False, "error": "Failed to update company settings."}), 500
 
         except Exception as e:
             current_app.logger.exception(e)
             return jsonify({
                 "success": False,
-                "error": str(e)
+                "error": "An unexpected error occurred while saving settings."
             }), 500
             
     company = CompanyModel.get_settings()
@@ -183,13 +183,13 @@ def backup():
         # Build mysqldump command
         mysqldump_cmd = os.getenv('MYSQLDUMP_PATH', 'mysqldump')
         
-        cmd = [mysqldump_cmd, '-h', db_host, '-P', db_port, '-u', db_user]
+        cmd = [mysqldump_cmd, '-h', db_host, '-P', db_port, '-u', db_user, db_name]
+        proc_env = os.environ.copy()
         if db_password:
-            cmd.append(f'-p{db_password}')
-        cmd.append(db_name)
+            proc_env['MYSQL_PWD'] = db_password
         
         with open(filepath, 'w') as f:
-            process = subprocess.run(cmd, stdout=f, stderr=subprocess.PIPE, text=True)
+            process = subprocess.run(cmd, stdout=f, stderr=subprocess.PIPE, text=True, env=proc_env)
             
         if process.returncode != 0:
             logger.error(f"mysqldump failed: {process.stderr}")
@@ -245,13 +245,13 @@ def restore():
         db_port = str(cfg.DB_PORT)
         
         mysql_cmd = os.getenv('MYSQL_PATH', 'mysql')
-        cmd = [mysql_cmd, '-h', db_host, '-P', db_port, '-u', db_user]
+        cmd = [mysql_cmd, '-h', db_host, '-P', db_port, '-u', db_user, db_name]
+        proc_env = os.environ.copy()
         if db_password:
-            cmd.append(f'-p{db_password}')
-        cmd.append(db_name)
+            proc_env['MYSQL_PWD'] = db_password
         
         with open(filepath, 'r') as f:
-            process = subprocess.run(cmd, stdin=f, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            process = subprocess.run(cmd, stdin=f, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=proc_env)
             
         # Clean up temp file
         if os.path.exists(filepath):

@@ -117,7 +117,7 @@
                         {% if invoice.credit_status == 'UNPAID' %}
                             <span class="badge bg-danger-subtle text-danger">UNPAID</span>
                         {% else %}
-                            <span class="badge bg-warning-subtle text-dark">PARTIAL</span>
+                            <span class="status-badge status-badge-warning">PARTIAL</span>
                         {% endif %}
                         {% if invoice.due_date and invoice.due_date < today %}
                             <span class="badge bg-danger ms-1">OVERDUE</span>

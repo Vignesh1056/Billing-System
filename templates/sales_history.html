@@ -15,13 +15,13 @@
     </div>
 </div>
 
-<div class="dashboard-card p-4 animate__animated animate__fadeIn">
+<div class="dashboard-card p-3 p-md-4">
     <form method="GET" action="{{ url_for('reports.index') }}" class="mb-4">
         <div class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label text-muted text-xs text-uppercase fw-semibold">Search</label>
                 <div class="input-group">
-                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <span class="input-group-text border-end-0"><i class="fas fa-search text-muted"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Invoice, Customer, Phone..." value="{{ search_term }}">
                 </div>
             </div>
@@ -100,7 +100,7 @@
                         {% elif s.payment_status == 'PAID' or s.payment_status == 'Captured' %}
                             <span class="badge bg-success text-white rounded-pill px-2 py-1"><i class="fas fa-check-circle me-1"></i> PAID</span>
                         {% elif s.payment_status == 'PARTIALLY PAID' %}
-                            <span class="badge bg-warning text-dark rounded-pill px-2 py-1"><i class="fas fa-adjust me-1"></i> PARTIAL</span>
+                            <span class="status-badge status-badge-warning"><i class="fas fa-adjust me-1"></i> Partial</span>
                         {% else %}
                             <span class="badge bg-danger text-white rounded-pill px-2 py-1"><i class="fas fa-times me-1"></i> {{ s.payment_status|default('UNPAID', true) }}</span>
                         {% endif %}

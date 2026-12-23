@@ -65,11 +65,11 @@
                     <td class="text-nowrap">{{ company.currency_symbol or '₹' }}{{ '%.2f'|format(delivery.amount or 0) }}</td>
                     {% endif %}
                     <td>
-                        {% if delivery.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
-                        {% elif delivery.status == 'Out for Delivery' %}<span class="badge bg-warning text-dark" style="background-color:#f97316 !important;">Out for Delivery</span>
-                        {% elif delivery.status == 'Delivered' %}<span class="badge bg-success">Delivered</span>
-                        {% elif delivery.status == 'Cancelled' %}<span class="badge bg-danger">Cancelled</span>
-                        {% else %}<span class="badge bg-danger">Failed</span>{% endif %}
+                        {% if delivery.status == 'Pending' %}<span class="status-badge status-badge-warning">Pending</span>
+                        {% elif delivery.status == 'Out for Delivery' %}<span class="status-badge status-badge-neutral">Out for Delivery</span>
+                        {% elif delivery.status == 'Delivered' %}<span class="status-badge status-badge-success">Delivered</span>
+                        {% elif delivery.status == 'Cancelled' %}<span class="status-badge status-badge-danger">Cancelled</span>
+                        {% else %}<span class="status-badge status-badge-danger">Failed</span>{% endif %}
                     </td>
                     <td class="text-nowrap">
                         {% if current_user.has_permission('Delivery & Logistics', 'can_edit') %}

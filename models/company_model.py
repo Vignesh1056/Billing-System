@@ -4,6 +4,18 @@ from utils.logger import LogManager
 logger = LogManager.get_logger("company_model")
 
 class CompanyModel:
+    ALLOWED_COLUMNS = frozenset({
+        'company_name', 'tagline', 'owner_name', 'timezone', 'store_name',
+        'gst_number', 'pan_number', 'address', 'city', 'state', 'country',
+        'pincode', 'phone', 'mobile', 'email', 'website', 'whatsapp_number',
+        'invoice_prefix', 'invoice_footer', 'currency_symbol', 'currency_name',
+        'bank_details', 'upi_id', 'social_links', 'invoice_layout',
+        'invoice_font', 'invoice_primary_color', 'invoice_paper_size',
+        'gst_enabled', 'discount_enabled', 'dark_mode_default',
+        'payment_methods_enabled', 'theme_colors', 'logo_path',
+        'favicon_path', 'qr_code_path', 'employee_prefix',
+    })
+
     @staticmethod
     def get_settings():
         """Fetches the global company settings."""
@@ -30,18 +42,21 @@ class CompanyModel:
             try:
                 if isinstance(res['theme_colors'], str):
                     res['theme_colors'] = json.loads(res['theme_colors'])
-            except:
+            except (TypeError, ValueError):
                 pass
         return res
 
     @staticmethod
     def update_settings(data):
         """Updates the company settings (assumes ID 1 exists)."""
-        # Build the update query dynamically based on dict keys
-        keys = list(data.keys())
-        values = list(data.values())
+        filtered = {k: v for k, v in data.items() if k in CompanyModel.ALLOWED_COLUMNS}
+        if not filtered:
+            return False, "No valid settings fields provided."
+
+        keys = list(filtered.keys())
+        values = list(filtered.values())
         
-        set_clause = ", ".join([f"{k} = %s" for k in keys])
+        set_clause = ", ".join([f"`{k}` = %s" for k in keys])
         query = f"UPDATE company_settings SET {set_clause} WHERE id = 1"
         
         try:

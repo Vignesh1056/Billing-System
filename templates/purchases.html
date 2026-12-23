@@ -30,7 +30,7 @@
 </div>
 {% endif %}
 {% if current_user.has_permission('Purchases', 'can_add') %}
-<div class="row g-4 h-100 animate__animated animate__fadeIn">
+<div class="row g-3 h-100">
     <!-- Left Column: Product Search & Cart -->
     <div class="col-lg-8 d-flex flex-column">
         <div class="dashboard-card p-3 mb-3">
@@ -138,7 +138,7 @@
                 </div>
                 {% endif %}
                 
-                <hr class="border-secondary">
+                <hr style="border-color: var(--border-color);">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="fw-bold text-uppercase fs-5">Grand Total</span>
                     <span class="fw-bold text-primary fs-3" id="summaryGrandTotal">₹0.00</span>
@@ -369,7 +369,7 @@
 
                 tr.innerHTML = `
                     <td class="ps-4">
-                        <div class="fw-bold text-dark">${item.name}</div>
+                        <div class="fw-semibold">${item.name}</div>
                         <div class="text-xs text-muted">Stock: ${item.stock} | HSN: ${item.hsn || 'N/A'}</div>
                     </td>
                     <td class="text-center fw-semibold">₹${parseFloat(item.price).toFixed(2)}</td>

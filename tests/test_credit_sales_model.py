@@ -7,9 +7,10 @@ from models.sale_model import SaleModel
 
 
 class FakeCursor:
-    def __init__(self, paid=Decimal('50.00'), duplicate=False):
+    def __init__(self, paid=Decimal('50.00'), duplicate=False, status='Completed'):
         self.paid = paid
         self.duplicate = duplicate
+        self.status = status
         self.calls = []
         self.one = None
         self.all = []
@@ -24,7 +25,8 @@ class FakeCursor:
                 'invoice_number': 'INV-TEST',
                 'customer_id': 7,
                 'grand_total': Decimal('100.00'),
-                'is_credit_sale': 1
+                'is_credit_sale': 1,
+                'status': self.status
             }
         elif normalized_query.startswith('SELECT id FROM payments WHERE idempotency_key'):
             self.one = {'id': 99} if self.duplicate else None
@@ -44,8 +46,8 @@ class FakeCursor:
 
 
 class FakeConnection:
-    def __init__(self, paid=Decimal('50.00'), duplicate=False):
-        self.fake_cursor = FakeCursor(paid=paid, duplicate=duplicate)
+    def __init__(self, paid=Decimal('50.00'), duplicate=False, status='Completed'):
+        self.fake_cursor = FakeCursor(paid=paid, duplicate=duplicate, status=status)
         self.committed = False
         self.rolled_back = False
         self.autocommit = True
@@ -64,11 +66,19 @@ class FakeConnection:
 
 
 class CreditSalesModelTests(unittest.TestCase):
-    def collect(self, amount, paid=Decimal('50.00'), duplicate=False, method='Cash'):
-        connection = FakeConnection(paid=paid, duplicate=duplicate)
+    def collect(self, amount, paid=Decimal('50.00'), duplicate=False, method='Cash', status='Completed'):
+        connection = FakeConnection(paid=paid, duplicate=duplicate, status=status)
         with patch('models.credit_sales_model.Database.get_connection', return_value=connection):
             result = CreditSalesModel.collect_payment(42, Decimal(amount), method, 'a' * 32)
         return result, connection
+
+    def test_voided_invoice_payment_is_rejected(self):
+        result, connection = self.collect('10.00', status='Voided')
+
+        self.assertFalse(result[0])
+        self.assertIn('not a verified', result[1])
+        self.assertTrue(connection.rolled_back)
+        self.assertFalse(any('INSERT INTO payments' in query for query, _ in connection.fake_cursor.calls))
 
     def test_partial_payment_records_payment_and_remaining_status(self):
         result, connection = self.collect('25.00')

@@ -539,7 +539,7 @@ function appendTableRow(inv, rowNum) {
 
     let statusBadge;
     if (inv._duplicate) {
-        statusBadge = '<span class="badge bg-warning text-dark">Duplicate</span>';
+        statusBadge = '<span class="status-badge status-badge-warning">Duplicate</span>';
     } else if (inv.needs_review) {
         statusBadge = '<span class="badge bg-danger">Review</span>';
     } else {

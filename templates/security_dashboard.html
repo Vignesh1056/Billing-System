@@ -41,7 +41,7 @@
     <!-- Locked Users -->
     <div class="col-lg-12">
         <div class="dashboard-card p-4">
-            <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-user-lock me-2 text-danger"></i> Locked Accounts</h5>
+            <h5 class="fw-bold mb-4 border-bottom pb-3"><i class="fas fa-user-lock me-2 text-danger"></i> Locked Accounts</h5>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
@@ -80,7 +80,7 @@
 
 <!-- System Audit Logs -->
 <div class="dashboard-card p-4">
-    <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fas fa-list-alt me-2 text-info"></i> System Audit Logs (Last 50)</h5>
+    <h5 class="fw-bold mb-4 border-bottom pb-3"><i class="fas fa-list-alt me-2 text-info"></i> System Audit Logs (Last 50)</h5>
     <div class="table-responsive">
         <table id="auditTable" class="table table-hover align-middle mb-0 w-100">
             <thead>
@@ -96,7 +96,7 @@
                 {% for log in audits %}
                 <tr>
                     <td class="text-muted text-sm"><i class="far fa-calendar-alt me-2"></i>{{ log.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
-                    <td><span class="badge bg-dark">{{ log.username or 'System' }}</span></td>
+                    <td><span class="status-badge status-badge-neutral">{{ log.username or 'System' }}</span></td>
                     <td class="text-sm">{{ log.action }}</td>
                     <td class="text-muted text-sm"><i class="fas fa-globe me-1"></i>{{ log.ip_address }}</td>
                     <td class="text-muted text-sm">{{ log.os_info }}</td>

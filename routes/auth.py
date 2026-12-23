@@ -1,4 +1,5 @@
 from utils.decorators import permission_required
+from urllib.parse import urlparse
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import UserMixin, login_user, logout_user, login_required, current_user
 from app import limiter
@@ -147,8 +148,12 @@ def login():
                 if history_id:
                     session['history_id'] = history_id
                 
-                next_page = request.args.get('next')
-                return redirect(next_page if next_page else _landing_page())
+
+                next_page = request.args.get('next', '')
+                parsed_next = urlparse(next_page)
+                if next_page and not parsed_next.scheme and not parsed_next.netloc and next_page.startswith('/') and not next_page.startswith('//'):
+                    return redirect(next_page)
+                return redirect(_landing_page())
                 
             elif auth_result['status'] == 'locked':
                 flash(auth_result['message'], 'danger')

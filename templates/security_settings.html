@@ -21,7 +21,7 @@
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="form-label text-muted text-xs text-uppercase fw-bold">Auto Logout Time</label>
-                        <select class="form-select border-0 bg-dark text-white shadow-sm" name="session_timeout">
+                        <select class="form-select" name="session_timeout">
                             <option value="5" {% if settings.session_timeout == 5 %}selected{% endif %}>5 Minutes</option>
                             <option value="10" {% if settings.session_timeout == 10 %}selected{% endif %}>10 Minutes</option>
                             <option value="15" {% if settings.session_timeout == 15 %}selected{% endif %}>15 Minutes</option>
@@ -36,7 +36,7 @@
                     
                     <div class="col-md-6">
                         <label class="form-label text-muted text-xs text-uppercase fw-bold">Warning Countdown</label>
-                        <select class="form-select border-0 bg-dark text-white shadow-sm" name="warning_countdown">
+                        <select class="form-select" name="warning_countdown">
                             <option value="30" {% if settings.warning_countdown == 30 %}selected{% endif %}>30 Seconds</option>
                             <option value="60" {% if settings.warning_countdown == 60 %}selected{% endif %}>60 Seconds</option>
                             <option value="90" {% if settings.warning_countdown == 90 %}selected{% endif %}>90 Seconds</option>

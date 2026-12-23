@@ -96,31 +96,31 @@
     <div class="col-md-2">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-success">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Bills</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_purchases }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.total_purchases }}</h3>
         </div>
     </div>
     <div class="col-md-2">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-info">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Total Suppliers</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.total_suppliers }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.total_suppliers }}</h3>
         </div>
     </div>
     <div class="col-md-2">
-        <div class="dashboard-card p-3 h-100 border-start border-4 border-secondary">
+        <div class="dashboard-card p-3 h-100 border-start border-4 border-primary">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Avg Purchase</h6>
-            <h3 class="fw-bold text-dark mb-0">₹{{ "{:,.0f}".format(metrics.avg_purchase_value) }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">₹{{ "{:,.0f}".format(metrics.avg_purchase_value) }}</h3>
         </div>
     </div>
     <div class="col-md-2 mt-3">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-primary">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">Today's Purchases</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.today_purchases }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.today_purchases }}</h3>
         </div>
     </div>
     <div class="col-md-2 mt-3">
         <div class="dashboard-card p-3 h-100 border-start border-4 border-primary">
             <h6 class="text-muted text-uppercase fw-semibold mb-1 text-xs">This Month</h6>
-            <h3 class="fw-bold text-dark mb-0">{{ metrics.month_purchases }}</h3>
+            <h3 class="fw-bold mb-0 tabular-nums">{{ metrics.month_purchases }}</h3>
         </div>
     </div>
 </div>
@@ -214,13 +214,13 @@
     </div>
     
     <!-- Footer Summary -->
-    <div class="bg-light p-3 border-top rounded-bottom">
-        <div class="row text-center fw-bold text-dark text-sm">
+    <div class="surface-subtle p-3 rounded-bottom">
+            <div class="row text-center fw-semibold text-sm tabular-nums">
             <div class="col-md-2">Total Bills: <span class="text-primary">{{ footer_totals.total_bills }}</span></div>
             <div class="col-md-2">Total Qty: <span class="text-success">{{ footer_totals.total_quantity }}</span></div>
             <div class="col-md-3">Total GST: <span class="text-warning">₹{{ "{:,.2f}".format(footer_totals.total_gst) }}</span></div>
             <div class="col-md-2">Total Discount: <span class="text-danger">₹{{ "{:,.2f}".format(footer_totals.total_discount) }}</span></div>
-            <div class="col-md-3">Grand Total: <span class="text-dark fs-6">₹{{ "{:,.2f}".format(footer_totals.grand_total) }}</span></div>
+            <div class="col-md-3">Grand Total: <span class="fs-6 tabular-nums">₹{{ "{:,.2f}".format(footer_totals.grand_total) }}</span></div>
         </div>
     </div>
 </div>

@@ -68,7 +68,8 @@ class FakeConnection:
 class CreditSalesModelTests(unittest.TestCase):
     def collect(self, amount, paid=Decimal('50.00'), duplicate=False, method='Cash', status='Completed'):
         connection = FakeConnection(paid=paid, duplicate=duplicate, status=status)
-        with patch('models.credit_sales_model.Database.get_connection', return_value=connection):
+        with patch('models.credit_sales_model.Database.get_connection', return_value=connection), \
+                patch('utils.tenant.table_has_column', return_value=False):
             result = CreditSalesModel.collect_payment(42, Decimal(amount), method, 'a' * 32)
         return result, connection
 
@@ -93,7 +94,7 @@ class CreditSalesModelTests(unittest.TestCase):
         ))
         self.assertTrue(any(
             'INSERT INTO payments' in query
-            and params == (42, 'Cash', Decimal('25.00'), Decimal('25.00'), 'a' * 32)
+            and params == (42, 'Cash', Decimal('25.00'), Decimal('25.00'), 'Completed', 'a' * 32)
             for query, params in statements
         ))
         self.assertTrue(any('INSERT INTO customer_ledgers' in query for query, _ in statements))
@@ -140,7 +141,8 @@ class CreditSalesModelTests(unittest.TestCase):
         ))
 
     def test_overdue_filter_and_verified_credit_constraints(self):
-        with patch('models.credit_sales_model.Database.fetch_all', return_value=[]) as fetch_all:
+        with patch('models.credit_sales_model.Database.fetch_all', return_value=[]) as fetch_all, \
+                patch('utils.tenant.table_has_column', return_value=False):
             CreditSalesModel.get_credit_sales(overdue=True, payment_status='UNPAID')
 
         query = fetch_all.call_args.args[0]
@@ -157,7 +159,8 @@ class CreditSalesModelTests(unittest.TestCase):
             'pending_invoices': 1,
             'overdue_invoices': 0
         }
-        with patch('models.credit_sales_model.Database.fetch_one', return_value=expected) as fetch_one:
+        with patch('models.credit_sales_model.Database.fetch_one', return_value=expected) as fetch_one, \
+                patch('utils.tenant.table_has_column', return_value=False):
             summary = CreditSalesModel.get_summary()
 
         self.assertEqual(summary, expected)
@@ -165,7 +168,8 @@ class CreditSalesModelTests(unittest.TestCase):
         self.assertIn('SUM(CASE WHEN s.credit_due_date < CURDATE()', fetch_one.call_args.args[0])
 
     def test_sales_history_query_remains_all_sales_and_searches_customer_phone(self):
-        with patch('models.sale_model.Database.fetch_all', return_value=[]) as fetch_all:
+        with patch('models.sale_model.Database.fetch_all', return_value=[]) as fetch_all, \
+                patch('utils.tenant.table_has_column', return_value=False):
             SaleModel.get_all_sales(search_term='phone-term')
 
         query = fetch_all.call_args.args[0]

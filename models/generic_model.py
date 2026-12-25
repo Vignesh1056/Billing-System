@@ -4,6 +4,7 @@ import json
 
 logger = LogManager.get_logger("generic_model")
 
+
 class GenericModel:
     @staticmethod
     def create_table_if_not_exists():
@@ -24,20 +25,28 @@ class GenericModel:
         query = "SELECT * FROM erp_generic_data WHERE module_name = %s ORDER BY created_at DESC"
         records = Database.fetch_all(query, (module_name,))
         for r in records:
-            r['data'] = json.loads(r['data_json']) if r['data_json'] else {}
+            try:
+                r['data'] = json.loads(r['data_json']) if r['data_json'] else {}
+            except (TypeError, ValueError):
+                r['data'] = {}
         return records
-        
+
     @staticmethod
     def get_record(id):
+        GenericModel.create_table_if_not_exists()
         query = "SELECT * FROM erp_generic_data WHERE id = %s"
         record = Database.fetch_one(query, (id,))
         if record:
-            record['data'] = json.loads(record['data_json']) if record['data_json'] else {}
+            try:
+                record['data'] = json.loads(record['data_json']) if record['data_json'] else {}
+            except (TypeError, ValueError):
+                record['data'] = {}
         return record
 
     @staticmethod
     def add_record(module_name, data_dict):
         try:
+            GenericModel.create_table_if_not_exists()
             query = "INSERT INTO erp_generic_data (module_name, data_json) VALUES (%s, %s)"
             Database.execute_query(query, (module_name, json.dumps(data_dict)))
             return True
@@ -48,6 +57,7 @@ class GenericModel:
     @staticmethod
     def update_record(id, data_dict):
         try:
+            GenericModel.create_table_if_not_exists()
             query = "UPDATE erp_generic_data SET data_json = %s WHERE id = %s"
             return Database.execute_query(query, (json.dumps(data_dict), id)) >= 0
         except Exception as e:
@@ -57,6 +67,7 @@ class GenericModel:
     @staticmethod
     def delete_record(id):
         try:
+            GenericModel.create_table_if_not_exists()
             query = "DELETE FROM erp_generic_data WHERE id = %s"
             return Database.execute_query(query, (id,)) > 0
         except Exception as e:

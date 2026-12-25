@@ -59,6 +59,7 @@ def index():
             'website': request.form.get('website'),
             'whatsapp_number': request.form.get('whatsapp_number'),
             'invoice_prefix': request.form.get('invoice_prefix'),
+            'employee_prefix': request.form.get('employee_prefix', 'EMP'),
             'invoice_footer': request.form.get('invoice_footer'),
             'currency_symbol': request.form.get('currency_symbol'),
             'currency_name': request.form.get('currency_name'),

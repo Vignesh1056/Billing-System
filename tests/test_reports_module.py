@@ -211,7 +211,8 @@ class ReportsModuleTests(unittest.TestCase):
     def test_stock_and_cost_redaction(self):
         with patch("models.report_model.CompanyModel.get_settings", return_value={"currency_symbol": "₹"}), \
              patch.object(ReportModel, "_fetch_products_rows", return_value=list(SAMPLE_PRODUCTS)), \
-             patch.object(ReportModel, "_fetch_stock_movements", return_value=[]):
+             patch.object(ReportModel, "_fetch_stock_movements", return_value=[]), \
+             patch("models.report_model.Database.fetch_one", return_value={"qty": 0}):
             report = ReportModel.get_section_report("stock", can_view_cost=False)
 
         self.assertEqual(

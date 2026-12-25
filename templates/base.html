@@ -484,8 +484,10 @@
             $.post("{{ url_for('notifications.clear_all') }}", fetchNotifications);
         };
 
+        {% if not current_user.is_super_admin %}
         fetchNotifications();
         setInterval(fetchNotifications, 10000);
+        {% endif %}
         {% endif %}
     </script>
 

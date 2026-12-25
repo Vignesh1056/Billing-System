@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Admin Management</h1>
+        <p class="page-subtitle">Create, monitor, suspend, unlock, or reset passwords for Admin accounts.</p>
+    </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAdminModal">
+        <i class="fas fa-user-plus me-1"></i> New Admin
+    </button>
+</div>
+
+<div class="dashboard-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Username</th>
+                    <th>Name</th>
+                    {% if companies %}<th>Company</th>{% endif %}
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Failed Attempts</th>
+                    <th>Last Login</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in admins %}
+                {% set is_locked = a.lock_expiry and a.lock_expiry > now %}
+                <tr>
+                    <td class="ps-3 fw-semibold">{{ a.username }}</td>
+                    <td>{{ a.name or '—' }}</td>
+                    {% if companies %}<td class="text-sm">{{ a.company_name or ('Company #' ~ a.company_id if a.company_id else '—') }}</td>{% endif %}
+                    <td class="text-xs text-muted">
+                        <div>{{ a.email or '—' }}</div>
+                        <div>{{ a.phone or '' }}</div>
+                    </td>
+                    <td>
+                        {% if is_locked %}
+                            <span class="status-badge status-badge-danger">Locked</span>
+                        {% elif a.status == 'Active' %}
+                            <span class="status-badge status-badge-success">Active</span>
+                        {% else %}
+                            <span class="status-badge status-badge-warning">{{ a.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="tabular-nums">{{ a.failed_attempts or 0 }}</td>
+                    <td class="text-xs text-muted tabular-nums">{{ a.last_login.strftime('%Y-%m-%d %H:%M') if a.last_login else 'Never' }}</td>
+                    <td class="text-end pe-3 text-nowrap">
+                        {% if is_locked %}
+                        <form method="POST" action="{{ url_for('superadmin.unlock_admin', admin_id=a.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Unlock account">
+                                <i class="fas fa-unlock"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#editAdminModal{{ a.id }}" title="Edit Admin">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-bs-toggle="modal" data-bs-target="#resetPwdModal{{ a.id }}" title="Reset Password">
+                            <i class="fas fa-key"></i>
+                        </button>
+                        {% if a.status == 'Active' %}
+                        <form method="POST" action="{{ url_for('superadmin.toggle_admin_status', admin_id=a.id) }}" class="d-inline" onsubmit="return confirm('Deactivate Admin account {{ a.username }}? Audit logs will be preserved.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="Suspended">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Deactivate / Remove Admin">
+                                <i class="fas fa-user-slash"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('superadmin.toggle_admin_status', admin_id=a.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="status" value="Active">
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Reactivate Admin">
+                                <i class="fas fa-user-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{{ 8 if companies else 7 }}" class="text-center text-muted py-5">No Admin accounts found. Create one to get started.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Create Admin Modal -->
+<div class="modal fade" id="createAdminModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Admin Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('superadmin.create_admin') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Username *</label>
+                        <input type="text" class="form-control" name="username" required minlength="3" placeholder="e.g. store_admin">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="name" placeholder="Admin full name">
+                    </div>
+                    {% if companies %}
+                    <div class="mb-3">
+                        <label class="form-label">Company *</label>
+                        <select class="form-select" name="company_id" required>
+                            {% for c in companies %}
+                            <option value="{{ c.id }}">{{ c.company_name }} ({{ c.company_code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" placeholder="admin@company.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" placeholder="Mobile number">
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Initial Password * (min 8 chars)</label>
+                        <input type="password" class="form-control" name="password" required minlength="8" autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% for a in admins %}
+<!-- Edit Admin Modal -->
+<div class="modal fade" id="editAdminModal{{ a.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Admin — {{ a.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('superadmin.update_admin', admin_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="name" value="{{ a.name or '' }}">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ a.email or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" value="{{ a.phone or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label">Account Status</label>
+                        <select class="form-select" name="status">
+                            <option value="Active" {% if a.status == 'Active' %}selected{% endif %}>Active</option>
+                            <option value="Suspended" {% if a.status == 'Suspended' %}selected{% endif %}>Suspended</option>
+                            <option value="Inactive" {% if a.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPwdModal{{ a.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reset Password — {{ a.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('superadmin.reset_admin_password', admin_id=a.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <label class="form-label">New Password * (min 8 chars)</label>
+                    <input type="password" class="form-control" name="new_password" required minlength="8" autocomplete="new-password">
+                    <p class="text-xs text-muted mt-2 mb-0">Resetting also clears any active login lock on this account.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

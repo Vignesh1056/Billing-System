@@ -179,9 +179,13 @@
                     <div class="fw-semibold text-sm text-truncate">{{ rd.role.role_name }}</div>
                     <div class="text-xs text-muted text-truncate">{{ rd.role.description or 'Custom role' }}</div>
                 </div>
-                {% if rd.role.is_protected %}
+                {% if rd.is_locked %}
                 <span class="status-badge status-badge-neutral flex-shrink-0" title="Protected system role">
                     <i class="fas fa-lock"></i>
+                </span>
+                {% elif rd.role.is_protected %}
+                <span class="status-badge status-badge-warning flex-shrink-0" title="Editable by Super Admin">
+                    <i class="fas fa-shield-alt"></i>
                 </span>
                 {% endif %}
             </button>
@@ -201,13 +205,15 @@
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <h6 class="fw-bold mb-0">{{ rd.role.role_name }}</h6>
-                        {% if rd.role.is_protected %}
+                        {% if rd.is_locked %}
                         <span class="status-badge status-badge-neutral">Protected system role</span>
+                        {% elif rd.role.is_protected %}
+                        <span class="status-badge status-badge-warning">Admin role (Super Admin editable)</span>
                         {% endif %}
                     </div>
                     <p class="text-muted text-xs mb-0 mt-1">{{ rd.role.description or 'Configure module-level permissions for this role.' }}</p>
                 </div>
-                {% if not rd.role.is_protected %}
+                {% if not rd.is_locked %}
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-role-check-all" data-check="true">Check Visible</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-role-check-all" data-check="false">Clear Visible</button>
@@ -225,13 +231,13 @@
                             <tr>
                                 <th class="ps-3 ps-md-4" style="min-width: 200px;">Module</th>
                                 {% for key, suffix, label in perm_columns %}
-                                <th class="text-center {% if not rd.role.is_protected %}perm-col-toggle{% endif %}"
+                                <th class="text-center {% if not rd.is_locked %}perm-col-toggle{% endif %}"
                                     data-col="{{ suffix }}"
-                                    {% if not rd.role.is_protected %}title="Click to toggle all visible {{ label }} permissions"{% endif %}>
+                                    {% if not rd.is_locked %}title="Click to toggle all visible {{ label }} permissions"{% endif %}>
                                     {{ label }}
                                 </th>
                                 {% endfor %}
-                                {% if not rd.role.is_protected %}
+                                {% if not rd.is_locked %}
                                 <th class="text-center pe-3" width="60">Row</th>
                                 {% endif %}
                             </tr>
@@ -249,10 +255,10 @@
                                            name="{{ mod }}_{{ suffix }}"
                                            aria-label="{{ mod }} {{ suffix }}"
                                            {% if p.get(key) %}checked{% endif %}
-                                           {% if rd.role.is_protected %}disabled{% endif %}>
+                                           {% if rd.is_locked %}disabled{% endif %}>
                                 </td>
                                 {% endfor %}
-                                {% if not rd.role.is_protected %}
+                                {% if not rd.is_locked %}
                                 <td class="text-center pe-3">
                                     <button type="button" class="btn btn-sm btn-link text-muted p-0 btn-row-toggle" title="Toggle all permissions for {{ mod }}" aria-label="Toggle row for {{ mod }}">
                                         <i class="fas fa-check-double text-xs"></i>
@@ -262,7 +268,7 @@
                             </tr>
                             {% endfor %}
                             <tr class="no-modules-row d-none">
-                                <td colspan="{{ 10 if not rd.role.is_protected else 9 }}" class="text-center text-muted py-4">
+                                <td colspan="{{ 10 if not rd.is_locked else 9 }}" class="text-center text-muted py-4">
                                     No modules match your filter.
                                 </td>
                             </tr>
@@ -272,14 +278,14 @@
 
                 <div class="roles-save-bar">
                     <span class="text-xs text-muted">
-                        {% if rd.role.is_protected %}
-                            <i class="fas fa-lock me-1"></i> System role permissions cannot be modified.
+                        {% if rd.is_locked %}
+                            <i class="fas fa-lock me-1"></i> This role is protected and cannot be modified.
                         {% else %}
                             <span class="unsaved-indicator d-none text-warning fw-semibold me-2"><i class="fas fa-circle fs-7 me-1"></i>Unsaved changes</span>
                             Showing <span class="visible-module-count fw-semibold tabular-nums">{{ modules|length }}</span> of {{ modules|length }} modules
                         {% endif %}
                     </span>
-                    {% if not rd.role.is_protected %}
+                    {% if not rd.is_locked %}
                     <button type="submit" class="btn btn-primary btn-sm px-3">
                         <i class="fas fa-save me-1"></i> Save Permissions
                     </button>

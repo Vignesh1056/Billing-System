@@ -1,6 +1,7 @@
 from database import Database
 from utils.logger import LogManager
 from decimal import Decimal, InvalidOperation
+from utils.tenant import scoped_where_sql, stamp_insert_tenant
 
 logger = LogManager.get_logger("payroll_model")
 
@@ -11,9 +12,38 @@ class PayrollModel:
     )
     VALID_STATUSES = ('Pending', 'Paid')
 
+    _table_ensured = False
+
+    @classmethod
+    def _ensure_table(cls):
+        if cls._table_ensured:
+            return
+        try:
+            Database.execute_query("""
+                CREATE TABLE IF NOT EXISTS `payroll` (
+                    `id` int(11) NOT NULL AUTO_INCREMENT,
+                    `employee_id` int(11) NOT NULL,
+                    `month` varchar(20) NOT NULL,
+                    `year` int(11) NOT NULL,
+                    `basic_salary` decimal(10,2) DEFAULT 0.00,
+                    `allowances` decimal(10,2) DEFAULT 0.00,
+                    `deductions` decimal(10,2) DEFAULT 0.00,
+                    `net_salary` decimal(10,2) DEFAULT 0.00,
+                    `payment_date` date DEFAULT NULL,
+                    `status` varchar(20) DEFAULT 'Pending',
+                    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+                    PRIMARY KEY (`id`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            """)
+            cls._table_ensured = True
+        except Exception as err:
+            logger.warning(f"Could not ensure payroll table: {err}")
+
     @staticmethod
     def get_all_payroll(filters=None):
-        query = """
+        PayrollModel._ensure_table()
+        tc, tp = scoped_where_sql("payroll", alias="p", include_branch=True)
+        query = f"""
             SELECT p.*,
                    p.basic_salary AS base_salary,
                    p.allowances AS bonus,
@@ -25,9 +55,9 @@ class PayrollModel:
             FROM payroll p
             JOIN employees e ON p.employee_id = e.id
             LEFT JOIN roles r ON r.id = CAST(e.role AS UNSIGNED)
-            WHERE 1=1
+            WHERE 1=1{tc}
         """
-        params = []
+        params = list(tp)
         if filters:
             if filters.get('month'):
                 query += " AND p.month = %s"
@@ -48,6 +78,7 @@ class PayrollModel:
     @staticmethod
     def create_payroll_record(employee_id, month, year, base_salary, bonus=0, deductions=0, status='Pending'):
         try:
+            PayrollModel._ensure_table()
             employee_id = int(employee_id)
             year = int(year)
             if month not in PayrollModel.VALID_MONTHS:
@@ -85,15 +116,23 @@ class PayrollModel:
             if Database.fetch_one(check_query, (employee_id, month, year)):
                 return False, "Payroll already generated for this employee for the selected month and year."
                 
-            query = """
-                INSERT INTO payroll (employee_id, month, year, basic_salary, allowances, deductions, net_salary, status)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-            """
-            Database.execute_query(query, (employee_id, month, year, base_salary, bonus, deductions, net_salary, status))
+            p_cols, p_vals = stamp_insert_tenant(
+                "payroll",
+                ["employee_id", "month", "year", "basic_salary", "allowances", "deductions", "net_salary", "status"],
+                [employee_id, month, year, base_salary, bonus, deductions, net_salary, status],
+                include_branch=True,
+            )
+            Database.execute_query(
+                f"INSERT INTO payroll ({', '.join(f'`{c}`' for c in p_cols)}) VALUES ({', '.join(['%s'] * len(p_cols))})",
+                tuple(p_vals),
+            )
             return True, "Payroll generated successfully."
         except Exception as e:
             logger.error(f"Error creating payroll: {e}")
-            return False, "Internal error while creating payroll."
+            msg = str(e)
+            if 'Duplicate entry' in msg:
+                return False, "Payroll already exists for this employee for the selected month and year."
+            return False, f"Internal error while creating payroll: {msg}"
 
     @staticmethod
     def update_payroll_status(payroll_id, status):

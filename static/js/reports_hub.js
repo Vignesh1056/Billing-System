@@ -19,6 +19,7 @@
         startDate: document.getElementById('filterStartDate'),
         endDate: document.getElementById('filterEndDate'),
         search: document.getElementById('filterSearch'),
+        branch: document.getElementById('filterBranch'),
         form: document.getElementById('reportFilterForm'),
         resetBtn: document.getElementById('resetFiltersBtn'),
         refreshBtn: document.getElementById('reportRefreshBtn'),
@@ -99,6 +100,7 @@
         if (el.startDate.value) params.set('start_date', el.startDate.value);
         if (el.endDate.value) params.set('end_date', el.endDate.value);
         if (el.search.value.trim()) params.set('search', el.search.value.trim());
+        if (el.branch && el.branch.value) params.set('branch_id', el.branch.value);
         if (includeSubtab && state.activeSubtab) params.set('subtab', state.activeSubtab);
         return params;
     }
@@ -235,10 +237,13 @@
                     };
                 }
                 const color = ds.color || '#1d4ed8';
+                const vals = (ds.data || []).map(v => Number(v) || 0);
                 return {
                     label: ds.label || '',
-                    data: (ds.data || []).map(v => Number(v) || 0),
-                    backgroundColor: spec.type === 'line' ? color + '1A' : color,
+                    data: vals,
+                    backgroundColor: spec.type === 'line'
+                        ? color + '1A'
+                        : (Array.isArray(ds.colors) && ds.colors.length ? ds.colors : color),
                     borderColor: color,
                     borderWidth: spec.type === 'line' ? 2 : 0,
                     borderRadius: spec.type === 'bar' ? 4 : 0,
@@ -279,11 +284,14 @@
             } else {
                 options.scales = {
                     x: {
+                        beginAtZero: Boolean(spec.horizontal),
                         grid: { display: Boolean(spec.horizontal), color: theme.grid },
                         border: { display: false },
                         ticks: { color: theme.text, font: { family: 'Inter', size: 11 } }
                     },
                     y: {
+                        beginAtZero: !spec.horizontal,
+                        suggestedMax: 1,
                         grid: { display: !spec.horizontal, color: theme.grid },
                         border: { display: false },
                         ticks: { color: theme.text, font: { family: 'Inter', size: 11 } }
@@ -517,9 +525,14 @@
         el.startDate.value = '';
         el.endDate.value = '';
         el.search.value = '';
+        if (el.branch && !el.branch.disabled) el.branch.value = '';
         document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
         fetchReport();
     });
+
+    if (el.branch) {
+        el.branch.addEventListener('change', fetchReport);
+    }
 
     el.refreshBtn.addEventListener('click', fetchReport);
     el.retryBtn.addEventListener('click', fetchReport);

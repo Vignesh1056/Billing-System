@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Branches & Locations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Branches &amp; Locations</h1>
+        <p class="page-subtitle">
+            Manage store locations under <strong>{{ company_info.company_name if company_info else company.company_name }}</strong>.
+        </p>
+    </div>
+    {% if migrated and current_user.has_permission('Company Profile', 'can_edit') %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBranchModal">
+        <i class="fas fa-plus me-1"></i> Add Branch
+    </button>
+    {% endif %}
+</div>
+
+{% if not migrated %}
+<div class="alert alert-warning small">
+    Multi-branch tables aren't migrated yet. Run <code>.venv\Scripts\python.exe run_migrations_multitenant.py</code> to enable company branches &amp; locations.
+</div>
+{% endif %}
+
+<div class="dashboard-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Code</th>
+                    <th>Branch Name</th>
+                    <th>Location</th>
+                    <th>Phone</th>
+                    <th>GSTIN</th>
+                    <th>Status</th>
+                    {% if current_user.has_permission('Company Profile', 'can_edit') %}
+                    <th class="text-end pe-3">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in branches %}
+                <tr>
+                    <td class="ps-3"><code>{{ b.branch_code }}</code></td>
+                    <td class="fw-semibold">
+                        {{ b.branch_name }}
+                        {% if b.is_head_office %}
+                        <span class="status-badge status-badge-neutral ms-1">Head Office</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-sm text-muted">
+                        {{ [b.city, b.state]|select|join(', ') or '—' }}
+                    </td>
+                    <td class="text-sm tabular-nums">{{ b.phone or '—' }}</td>
+                    <td class="text-xs text-muted">{{ b.gst_number or '—' }}</td>
+                    <td>
+                        <span class="status-badge {{ 'status-badge-success' if b.status == 'Active' else 'status-badge-warning' }}">
+                            {{ b.status }}
+                        </span>
+                    </td>
+                    {% if current_user.has_permission('Company Profile', 'can_edit') %}
+                    <td class="text-end pe-3">
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#editBranchModal{{ b.id }}" title="Edit branch">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">No branches found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+{% if migrated and current_user.has_permission('Company Profile', 'can_edit') %}
+<div class="modal fade" id="addBranchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Branch / Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('branches.add') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Branch Name *</label>
+                            <input type="text" class="form-control" name="branch_name" required placeholder="e.g. Chennai Main Branch">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Code</label>
+                            <input type="text" class="form-control" name="branch_code" placeholder="CHN-01">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" name="city">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">State</label>
+                            <input type="text" class="form-control" name="state">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="2"></textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">GST Number</label>
+                            <input type="text" class="form-control" name="gst_number">
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_head_office" id="addHeadOffice">
+                        <label class="form-check-label small" for="addHeadOffice">Set as Head Office</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Branch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% for b in branches %}
+<div class="modal fade" id="editBranchModal{{ b.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Branch — {{ b.branch_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('branches.edit', branch_id=b.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Branch Name *</label>
+                        <input type="text" class="form-control" name="branch_name" value="{{ b.branch_name }}" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" name="city" value="{{ b.city or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">State</label>
+                            <input type="text" class="form-control" name="state" value="{{ b.state or '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="2">{{ b.address or '' }}</textarea>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" value="{{ b.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">GST Number</label>
+                            <input type="text" class="form-control" name="gst_number" value="{{ b.gst_number or '' }}">
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Active" {% if b.status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Inactive" {% if b.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 pt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_head_office" id="hq{{ b.id }}" {% if b.is_head_office %}checked{% endif %}>
+                                <label class="form-check-label small" for="hq{{ b.id }}">Head Office</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

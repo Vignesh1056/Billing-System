@@ -12,6 +12,17 @@ ROUTE_PERMISSIONS = {
     "auth.logout_auto": None,
     "auth.keep_alive": None,
     "auth.unlock_user": ("Security", "can_edit"),
+    "superadmin.dashboard": ("Super Admin", "can_view"),
+    "superadmin.admins": ("Admin Management", "can_view"),
+    "superadmin.create_admin": ("Admin Management", "can_add"),
+    "superadmin.update_admin": ("Admin Management", "can_edit"),
+    "superadmin.toggle_admin_status": ("Admin Management", "can_edit"),
+    "superadmin.unlock_admin": ("Admin Management", "can_edit"),
+    "superadmin.reset_admin_password": ("Admin Management", "can_edit"),
+    "superadmin.companies": ("Admin Management", "can_view"),
+    "superadmin.create_company": ("Admin Management", "can_add"),
+    "superadmin.update_company": ("Admin Management", "can_edit"),
+    "superadmin.audit": ("System Oversight", "can_view"),
     "profile.index": None,
     "profile.update_info": None,
     "profile.update_password": None,
@@ -111,6 +122,9 @@ ROUTE_PERMISSIONS = {
     "reports.employee": ("Employee Reports", "can_view"),
     "reports.pnl": ("Profit & Loss", "can_view"),
     "settings.index": ("Company Profile", "can_view"),
+    "branches.index": ("Company Profile", "can_view"),
+    "branches.add": ("Company Profile", "can_edit"),
+    "branches.edit": ("Company Profile", "can_edit"),
     "settings.backup": ("Backup & Restore", "can_edit"),
     "settings.restore": ("Backup & Restore", "can_edit"),
     "settings.invoice": ("Invoice Settings", "can_view"),
@@ -177,13 +191,14 @@ def route_permission(endpoint, method=None, view_args=None):
         return (meta["module"], "can_view") if meta else None
     if endpoint in ROUTE_PERMISSIONS:
         return ROUTE_PERMISSIONS[endpoint]
-    if endpoint in ("generic.add_generic", "generic.delete_generic", "generic.update_generic_settings"):
+    if endpoint in ("generic.add_generic", "generic.edit_generic", "generic.delete_generic", "generic.update_generic_settings"):
         module_id = (view_args or {}).get("module_id")
         module = GENERIC_MODULE_PERMISSIONS.get(module_id)
         if module is None:
             return None
         action = {
             "generic.add_generic": "can_add",
+            "generic.edit_generic": "can_edit",
             "generic.delete_generic": "can_delete",
             "generic.update_generic_settings": "can_edit",
         }[endpoint]
@@ -195,9 +210,38 @@ def route_permission(endpoint, method=None, view_args=None):
 
 def enforce_route_permission():
     endpoint = request.endpoint
-    if endpoint == "static":
+    if endpoint == "static" or request.path == "/favicon.ico":
         return None
+    if endpoint in ("dev.login", "dev.logout", "dev.console"):
+        return None
+    if current_user.is_authenticated and getattr(current_user, "is_developer", False):
+        # Strictly isolate developer diagnostics sessions to /dev/* routes.
+        if endpoint == "auth.logout":
+            return redirect(url_for("dev.logout"))
+        if request.method == "GET" and not request.path.startswith("/reports/api/"):
+            return redirect(url_for("dev.console"))
+        abort(403)
     if endpoint in ("auth.login", "auth.forgot_password", "auth.reset_password"):
+        return None
+    if current_user.is_authenticated and getattr(current_user, "is_super_admin", False):
+        allowed_sa_endpoints = {
+            "index", "uploaded_file", "auth.logout", "auth.logout_auto", "auth.keep_alive",
+            "profile.index", "profile.update_info", "profile.update_password",
+            "profile.upload_picture", "dashboard.roles", "dashboard.update_roles",
+        }
+        if endpoint == "index":
+            return redirect(url_for("superadmin.admins"))
+        if endpoint and (endpoint.startswith("superadmin.") or endpoint in allowed_sa_endpoints):
+            return None
+        if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.path.startswith("/reports/api/") or request.path.startswith("/notifications/"):
+            from flask import jsonify
+            return jsonify({"success": False, "message": "Super Admin only accesses Admin Management, Audit Oversight, and Admin Permissions."}), 403
+        abort(403)
+    if endpoint and endpoint.startswith("superadmin."):
+        if not current_user.is_authenticated:
+            return redirect(url_for("auth.login", next=request.url))
+        if not getattr(current_user, "is_super_admin", False):
+            abort(403)
         return None
     if endpoint in (
         "auth.logout", "auth.logout_auto", "auth.keep_alive",
@@ -222,5 +266,8 @@ def enforce_route_permission():
             endpoint,
             module,
         )
+        if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest" or endpoint in ("purchases.save_purchase", "billing.save_bill", "products.delete"):
+            from flask import jsonify
+            return jsonify({"success": False, "message": f"Permission denied ({module}: {action})."}), 403
         abort(403)
     return None

@@ -1,10 +1,12 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, current_app
+from flask import Blueprint, render_template, flash, redirect, url_for, current_app, jsonify
 from flask_login import login_required, current_user
 from models.sale_model import SaleModel
 from models.product_model import ProductModel
 from database import Database
 from utils.decorators import permission_required
+from utils.logger import LogManager
 
+logger = LogManager.get_logger("dashboard_route")
 dashboard_bp = Blueprint('dashboard', __name__)
 
 @dashboard_bp.route('/')
@@ -67,6 +69,8 @@ def index():
     )
 
 @dashboard_bp.route('/security')
+@login_required
+@permission_required('Security', 'can_view')
 def security():
     # Get Security Metrics
     metrics = {
@@ -82,18 +86,24 @@ def security():
     return render_template('security_dashboard.html', metrics=metrics, locked_users=locked_users, audits=recent_audits)
 
 @dashboard_bp.route('/unlock_user/<int:user_id>', methods=['POST'])
+@login_required
+@permission_required('Security', 'can_edit')
 def unlock_user(user_id):
     try:
         from models.log_model import AuditLogModel
-        from flask_login import current_user
+        from models.user_model import UserModel
+        
+        target_user = UserModel.get_user_by_id(user_id)
+        if not target_user:
+            return jsonify({"success": False, "error": "User not found."}), 404
+        if UserModel.is_super_admin_role(target_user.get("role_id")) and not getattr(current_user, "is_super_admin", False):
+            return jsonify({"success": False, "error": "Insufficient privileges to unlock this account."}), 403
         
         # Unlock the user by clearing lock_expiry and failed attempts
         query = "UPDATE users SET lock_expiry = NULL, failed_attempts = 0 WHERE id = %s"
         Database.execute_query(query, (user_id,))
         
-        # Fetch username for the audit log
-        user = Database.fetch_one("SELECT username FROM users WHERE id = %s", (user_id,))
-        username = user['username'] if user else f"User {user_id}"
+        username = target_user['username']
         
         # Log this administrative action
         AuditLogModel.log_action(current_user.id, current_user.username, f"Unlocked account for {username}")
@@ -101,20 +111,31 @@ def unlock_user(user_id):
         return jsonify({"success": True, "message": f"User {username} unlocked successfully."})
     except Exception as e:
         logger.error(f"Error unlocking user: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "error": "Failed to unlock user."}), 500
 
 @dashboard_bp.route('/roles')
 @login_required
-@permission_required('Security', 'can_view')
+@permission_required('Roles & Permissions', 'can_view')
 def roles():
     from models.user_model import UserModel
     all_roles = UserModel.get_roles()
+    actor_is_sa = bool(getattr(current_user, 'is_super_admin', False))
+    if actor_is_sa:
+        # Super Admin manages only the Admin role's permissions.
+        all_roles = [
+            r for r in all_roles
+            if UserModel.ADMIN_LEVEL <= UserModel.get_role_level(r['id']) < UserModel.SUPER_ADMIN_LEVEL
+        ]
     
     roles_data = []
     for r in all_roles:
+        level = UserModel.get_role_level(r['id'])
+        is_locked = (level >= UserModel.SUPER_ADMIN_LEVEL) or (bool(r.get('is_protected')) and not actor_is_sa)
         perms = UserModel.get_permissions_by_role(r['id'])
         roles_data.append({
             'role': r,
+            'role_level': level,
+            'is_locked': is_locked,
             'permissions': {p['module']: p for p in perms}
         })
         
@@ -182,10 +203,15 @@ def update_roles():
             }
             
     try:
-        UserModel.update_role_permissions(role_id, permissions_dict)
+        actor_is_sa = bool(getattr(current_user, 'is_super_admin', False))
+        UserModel.update_role_permissions(role_id, permissions_dict, actor_is_super_admin=actor_is_sa)
+    except ValueError as e:
+        current_app.logger.warning("Role permission update rejected: %s", e)
+        flash(str(e), "danger")
+        return redirect(url_for('dashboard.roles'))
     except Exception as e:
         current_app.logger.error("Role permission update failed: %s", e)
-        flash("Permissions could not be updated. Protected roles cannot be changed.", "danger")
+        flash("Permissions could not be updated.", "danger")
         return redirect(url_for('dashboard.roles'))
     
     from models.log_model import AuditLogModel

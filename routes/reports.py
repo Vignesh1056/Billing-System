@@ -16,6 +16,8 @@ from utils.logger import LogManager
 from utils.export import ExportEngine
 from utils.costs import for_user
 from utils.decorators import permission_required
+from utils.tenant import current_company_id, current_branch_id, resolve_branch_filter
+from models.tenant_model import TenantModel
 
 logger = LogManager.get_logger("reports_route")
 reports_bp = Blueprint('reports', __name__)
@@ -74,10 +76,14 @@ def _parse_report_filters():
     start_date = _validate_iso_date(request.args.get("start_date") or request.args.get("date_from") or "")
     end_date = _validate_iso_date(request.args.get("end_date") or request.args.get("date_to") or "")
     search = (request.args.get("search") or "").strip()
+    raw_branch = (request.args.get("branch_id") or "").strip()
+    effective_branch = resolve_branch_filter(raw_branch if raw_branch.isdigit() else None)
     return {
         "start_date": start_date,
         "end_date": end_date,
         "search": search,
+        "company_id": current_company_id(),
+        "branch_id": effective_branch,
     }
 
 
@@ -116,6 +122,12 @@ def _render_report_hub(section):
     if export_type in ("csv", "xlsx", "excel", "pdf"):
         return _export_section(section, filters, export_type, request.args.get("subtab"))
 
+    cid = current_company_id()
+    assigned_bid = current_branch_id()
+    branches = TenantModel.get_branches(cid, active_only=True)
+    if assigned_bid is not None:
+        branches = [b for b in branches if b["id"] == assigned_bid]
+
     return render_template(
         "reports_hub.html",
         active_section=section,
@@ -123,6 +135,8 @@ def _render_report_hub(section):
         authorized_sections=_authorized_sections(),
         initial_filters=filters,
         initial_subtab=(request.args.get("subtab") or "").strip(),
+        branches=branches,
+        branch_locked=assigned_bid is not None,
     )
 
 

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Companies{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Companies</h1>
+        <p class="page-subtitle">Onboard and manage isolated tenant companies, their Head Office branch, and initial Admin accounts.</p>
+    </div>
+    {% if migrated %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCompanyModal">
+        <i class="fas fa-building me-1"></i> New Company
+    </button>
+    {% endif %}
+</div>
+
+{% if not migrated %}
+<div class="alert alert-warning small">
+    Multi-company tables aren't migrated yet. Run <code>.venv\Scripts\python.exe run_migrations_multitenant.py</code> to enable company onboarding and multi-branch management.
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Companies</div>
+            <div class="kpi-value tabular-nums">{{ stats.total_companies }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Active Companies</div>
+            <div class="kpi-value tabular-nums">{{ stats.active_companies }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Branches</div>
+            <div class="kpi-value tabular-nums">{{ stats.total_branches }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Active Admins</div>
+            <div class="kpi-value tabular-nums">{{ stats.total_admins }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="dashboard-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Code</th>
+                    <th>Company Name</th>
+                    <th>Head Office</th>
+                    <th>Contact / GST</th>
+                    <th class="text-end">Branches</th>
+                    <th class="text-end">Admins</th>
+                    <th>Status</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in companies %}
+                <tr>
+                    <td class="ps-3"><code>{{ c.company_code }}</code></td>
+                    <td class="fw-semibold">{{ c.company_name }}</td>
+                    <td class="text-sm text-muted">{{ c.hq_branch_name or '—' }}</td>
+                    <td class="text-xs text-muted">
+                        <div>{{ c.email or c.phone or '—' }}</div>
+                        {% if c.gst_number %}<div>GST: {{ c.gst_number }}</div>{% endif %}
+                    </td>
+                    <td class="text-end tabular-nums">{{ c.branch_count or 0 }}</td>
+                    <td class="text-end tabular-nums">{{ c.admin_count or 0 }}</td>
+                    <td>
+                        <span class="status-badge {{ 'status-badge-success' if c.status == 'Active' else 'status-badge-warning' }}">
+                            {{ c.status }}
+                        </span>
+                    </td>
+                    <td class="text-end pe-3 text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#editCompanyModal{{ c.id }}" title="Edit company">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">No companies found. Create one to get started.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+{% if migrated %}
+<!-- Create / Onboard Company Modal -->
+<div class="modal fade" id="createCompanyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Onboard New Company</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('superadmin.create_company') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="surface-subtle rounded p-3 mb-3">
+                        <div class="fw-semibold small text-uppercase text-muted mb-2">1. Company Details</div>
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <label class="form-label">Company Name *</label>
+                                <input type="text" class="form-control" name="company_name" required placeholder="e.g. Apex Retail Pvt Ltd">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Company Code</label>
+                                <input type="text" class="form-control" name="company_code" placeholder="Auto-generated">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">GST Number</label>
+                                <input type="text" class="form-control" name="gst_number" placeholder="Optional">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Phone</label>
+                                <input type="text" class="form-control" name="phone">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="surface-subtle rounded p-3 mb-3">
+                        <div class="fw-semibold small text-uppercase text-muted mb-2">2. Head Office Branch</div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Branch Name</label>
+                                <input type="text" class="form-control" name="hq_branch_name" value="Head Office" placeholder="Main Store / HQ">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">City</label>
+                                <input type="text" class="form-control" name="city">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="state">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Address</label>
+                                <textarea class="form-control" name="address" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="surface-subtle rounded p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="fw-semibold small text-uppercase text-muted">3. Initial Admin Account (Optional)</div>
+                            <span class="text-xs text-muted">All-branch access within this company</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Admin Username</label>
+                                <input type="text" class="form-control" name="admin_username" minlength="3" placeholder="e.g. apex_admin">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" name="admin_name" placeholder="Admin full name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Admin Email</label>
+                                <input type="email" class="form-control" name="admin_email" placeholder="Defaults to company email">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Admin Phone</label>
+                                <input type="text" class="form-control" name="admin_phone" placeholder="Defaults to company phone">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Initial Password (min 8 chars)</label>
+                                <input type="password" class="form-control" name="admin_password" minlength="8" autocomplete="new-password" placeholder="Required if username is set">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Company</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% for c in companies %}
+<!-- Edit Company Modal -->
+<div class="modal fade" id="editCompanyModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Company — {{ c.company_code }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('superadmin.update_company', company_id=c.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" class="form-control" name="company_name" value="{{ c.company_name }}" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">GST Number</label>
+                            <input type="text" class="form-control" name="gst_number" value="{{ c.gst_number or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="phone" value="{{ c.phone or '' }}">
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="{{ c.email or '' }}">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Active" {% if c.status == 'Active' %}selected{% endif %}>Active</option>
+                                <option value="Inactive" {% if c.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

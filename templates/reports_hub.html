@@ -176,14 +176,29 @@
             <label class="form-label text-xs" for="filterEndDate">To Date</label>
             <input type="date" class="form-control form-control-sm" id="filterEndDate" value="{{ initial_filters.end_date }}">
         </div>
-        <div class="col-12 col-md-3">
+        <div class="col-12 col-md-2">
             <label class="form-label text-xs" for="filterSearch">Search</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="fas fa-search"></i></span>
-                <input type="search" class="form-control" id="filterSearch" placeholder="Search current report..." value="{{ initial_filters.search }}">
+                <input type="search" class="form-control" id="filterSearch" placeholder="Search..." value="{{ initial_filters.search }}">
             </div>
         </div>
-        <div class="col-12 col-md-5 d-flex flex-wrap gap-1 align-items-center justify-content-md-end">
+        {% if branches %}
+        <div class="col-12 col-md-2">
+            <label class="form-label text-xs" for="filterBranch">Branch / Location</label>
+            <select class="form-select form-select-sm" id="filterBranch" {% if branch_locked %}disabled{% endif %}>
+                {% if not branch_locked %}
+                <option value="">All Branches</option>
+                {% endif %}
+                {% for b in branches %}
+                <option value="{{ b.id }}" {% if initial_filters.branch_id == b.id %}selected{% endif %}>
+                    {{ b.branch_name }}{% if b.city %} ({{ b.city }}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="col-12 {{ 'col-md-4' if branches else 'col-md-6' }} d-flex flex-wrap gap-1 align-items-center justify-content-md-end">
             <div class="btn-group btn-group-sm me-1" role="group" aria-label="Date presets">
                 <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="today">Today</button>
                 <button type="button" class="btn btn-outline-secondary preset-btn" data-preset="7d">7D</button>

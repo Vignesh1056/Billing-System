@@ -176,8 +176,10 @@ class ReportModel:
         start_date = (filters.get("start_date") or "").strip() or None
         end_date = (filters.get("end_date") or "").strip() or None
         search = (filters.get("search") or "").strip()
+        company_id = filters.get("company_id")
+        branch_id = filters.get("branch_id")
 
-        company = CompanyModel.get_settings() or {}
+        company = CompanyModel.get_settings(company_id=company_id) or {}
         currency = company.get("currency_symbol") or company.get("currency") or "₹"
         company_gst = company.get("gst_number") or ""
 
@@ -224,6 +226,8 @@ class ReportModel:
                 "start_date": start_date or "",
                 "end_date": end_date or "",
                 "search": search,
+                "company_id": company_id,
+                "branch_id": branch_id,
             },
             "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         })
@@ -256,9 +260,29 @@ class ReportModel:
     # Shared Core Queries (reused across Dashboard, Sales, GST, P&L, CRM)
     # ------------------------------------------------------------------
     @classmethod
-    def _fetch_sales_rows(cls, start_date=None, end_date=None, user_scope=None, exclude_voided=True):
+    def _tenant_clauses(cls, table_name, alias, filters):
+        """Return parameterized company_id / branch_id WHERE fragments when columns exist."""
+        filters = filters or {}
+        clauses = []
+        params = []
+        cid = filters.get("company_id")
+        bid = filters.get("branch_id")
+        prefix = f"{alias}." if alias else ""
+        if cid is not None and cls._has_col(table_name, "company_id"):
+            clauses.append(f"{prefix}company_id = %s")
+            params.append(int(cid))
+        if bid is not None and cls._has_col(table_name, "branch_id"):
+            clauses.append(f"{prefix}branch_id = %s")
+            params.append(int(bid))
+        return clauses, params
+
+    @classmethod
+    def _fetch_sales_rows(cls, start_date=None, end_date=None, user_scope=None, exclude_voided=True, filters=None):
         where_parts = ["1=1"]
         params = []
+        tc, tp = cls._tenant_clauses("sales", "s", filters)
+        where_parts.extend(tc)
+        params.extend(tp)
         if exclude_voided and cls._has_col("sales", "status"):
             where_parts.append("COALESCE(s.status, 'Active') != 'Voided'")
         if user_scope:
@@ -429,9 +453,12 @@ class ReportModel:
         return Database.fetch_all(query, tuple(params))
 
     @classmethod
-    def _fetch_purchases_rows(cls, start_date=None, end_date=None, approved_only=True):
+    def _fetch_purchases_rows(cls, start_date=None, end_date=None, approved_only=True, filters=None):
         where_parts = ["1=1"]
         params = []
+        tc, tp = cls._tenant_clauses("purchases", "p", filters)
+        where_parts.extend(tc)
+        params.extend(tp)
         has_approval = cls._has_col("purchases", "approval_status")
         if approved_only and has_approval:
             where_parts.append("COALESCE(p.approval_status, 'Approved') = 'Approved'")
@@ -677,11 +704,14 @@ class ReportModel:
         return rows
 
     @classmethod
-    def _fetch_deliveries_rows(cls, start_date=None, end_date=None, assigned_driver_id=None):
+    def _fetch_deliveries_rows(cls, start_date=None, end_date=None, assigned_driver_id=None, filters=None):
         if not cls._table_exists("deliveries"):
             return []
         where_parts = ["1=1"]
         params = []
+        tc, tp = cls._tenant_clauses("deliveries", "d", filters)
+        where_parts.extend(tc)
+        params.extend(tp)
         if assigned_driver_id is not None:
             where_parts.append("d.driver_id = %s")
             params.append(assigned_driver_id)
@@ -719,9 +749,9 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _dashboard_report(cls, start_date, end_date, user_scope, company_gst, currency, can_view_cost, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date, user_scope=user_scope)
+        sales = cls._fetch_sales_rows(start_date, end_date, user_scope=user_scope, filters=kwargs.get("filters"))
         sales_returns = cls._fetch_sales_returns(start_date, end_date, user_scope=user_scope, approved_only=True)
-        purchases = cls._fetch_purchases_rows(start_date, end_date) if can_view_cost else []
+        purchases = cls._fetch_purchases_rows(start_date, end_date, filters=kwargs.get("filters")) if can_view_cost else []
         purchase_returns = cls._fetch_purchase_returns(start_date, end_date) if can_view_cost else []
         products = cls._fetch_products_rows()
         expenses = cls._fetch_expenses_rows(start_date, end_date) if can_view_cost else []
@@ -947,7 +977,7 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _sales_report(cls, start_date, end_date, user_scope, can_view_cost, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date, user_scope=user_scope)
+        sales = cls._fetch_sales_rows(start_date, end_date, user_scope=user_scope, filters=kwargs.get("filters"))
         returns = cls._fetch_sales_returns(start_date, end_date, user_scope=user_scope)
         items_agg = cls._fetch_sale_items_agg(start_date, end_date, user_scope=user_scope)
 
@@ -1195,7 +1225,7 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _purchases_report(cls, start_date, end_date, **kwargs):
-        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True)
+        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True, filters=kwargs.get("filters"))
         returns = cls._fetch_purchase_returns(start_date, end_date)
 
         total_purchases = _round2(sum(r["grand_total"] for r in purchases))
@@ -1391,6 +1421,20 @@ class ReportModel:
 
         stock_in_total = sum(m["quantity"] for m in movements if m["direction"] == "In")
         stock_out_total = sum(m["quantity"] for m in movements if m["direction"] == "Out")
+        # Fallback to approved purchases / active sales quantities if stock_history is empty
+        if stock_in_total == 0 and stock_out_total == 0:
+            dc_p, dp_p = _date_clause("p.purchase_date", start_date, end_date)
+            pur_qty_row = Database.fetch_one(
+                f"SELECT COALESCE(SUM(pi.quantity), 0) AS qty FROM purchase_items pi JOIN purchases p ON pi.purchase_id = p.id WHERE 1=1 {dc_p}",
+                tuple(dp_p),
+            )
+            dc_s, dp_s = _date_clause("s.sale_date", start_date, end_date)
+            sale_qty_row = Database.fetch_one(
+                f"SELECT COALESCE(SUM(si.quantity), 0) AS qty FROM sale_items si JOIN sales s ON si.sale_id = s.id WHERE 1=1 {dc_s}",
+                tuple(dp_s),
+            )
+            stock_in_total = _to_int((pur_qty_row or {}).get("qty"))
+            stock_out_total = _to_int((sale_qty_row or {}).get("qty"))
 
         by_cat = defaultdict(lambda: {"products": 0, "qty": 0, "stock_value": 0.0, "retail_value": 0.0, "low_count": 0, "out_count": 0})
         for r in products:
@@ -1431,7 +1475,7 @@ class ReportModel:
                 "type": "bar",
                 "format": "int",
                 "labels": ["Stock In", "Stock Out"],
-                "datasets": [{"label": "Units", "data": [stock_in_total, stock_out_total], "color": "#1d4ed8"}],
+                "datasets": [{"label": "Units", "data": [stock_in_total, stock_out_total], "colors": ["#15803d", "#b91c1c"]}],
             },
             {
                 "id": "stockLowChart",
@@ -1552,8 +1596,8 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _gst_report(cls, start_date, end_date, company_gst, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date)
-        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True)
+        sales = cls._fetch_sales_rows(start_date, end_date, filters=kwargs.get("filters"))
+        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True, filters=kwargs.get("filters"))
 
         sales_gst_rows = []
         purch_gst_rows = []
@@ -1734,9 +1778,9 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _pnl_report(cls, start_date, end_date, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date)
+        sales = cls._fetch_sales_rows(start_date, end_date, filters=kwargs.get("filters"))
         sales_returns = cls._fetch_sales_returns(start_date, end_date, approved_only=True)
-        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True)
+        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True, filters=kwargs.get("filters"))
         purchase_returns = cls._fetch_purchase_returns(start_date, end_date)
         expenses = cls._fetch_expenses_rows(start_date, end_date)
 
@@ -1933,7 +1977,7 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _customer_report(cls, start_date, end_date, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date)
+        sales = cls._fetch_sales_rows(start_date, end_date, filters=kwargs.get("filters"))
         dc, dp = _date_clause("p.payment_date", start_date, end_date)
         payments = Database.fetch_all(
             f"""
@@ -2108,7 +2152,7 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _supplier_report(cls, start_date, end_date, **kwargs):
-        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True)
+        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True, filters=kwargs.get("filters"))
         dc, dp = _date_clause("pay.payment_date", start_date, end_date)
         payments = Database.fetch_all(
             f"""
@@ -2277,9 +2321,9 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _employee_report(cls, start_date, end_date, **kwargs):
-        sales = cls._fetch_sales_rows(start_date, end_date)
-        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True)
-        deliveries = cls._fetch_deliveries_rows(start_date, end_date)
+        sales = cls._fetch_sales_rows(start_date, end_date, filters=kwargs.get("filters"))
+        purchases = cls._fetch_purchases_rows(start_date, end_date, approved_only=True, filters=kwargs.get("filters"))
+        deliveries = cls._fetch_deliveries_rows(start_date, end_date, filters=kwargs.get("filters"))
 
         audit_rows = []
         if cls._table_exists("audit_logs"):
@@ -2453,7 +2497,7 @@ class ReportModel:
     # ------------------------------------------------------------------
     @classmethod
     def _delivery_report(cls, start_date, end_date, delivery_driver_id, can_view_cost, **kwargs):
-        raw = cls._fetch_deliveries_rows(start_date, end_date, assigned_driver_id=delivery_driver_id)
+        raw = cls._fetch_deliveries_rows(start_date, end_date, assigned_driver_id=delivery_driver_id, filters=kwargs.get("filters"))
 
         def _fmt_row(d):
             row = {

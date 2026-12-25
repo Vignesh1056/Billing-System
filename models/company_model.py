@@ -16,11 +16,26 @@ class CompanyModel:
         'favicon_path', 'qr_code_path', 'employee_prefix',
     })
 
-    @staticmethod
-    def get_settings():
-        """Fetches the global company settings."""
-        query = "SELECT * FROM company_settings ORDER BY id ASC LIMIT 1"
-        res = Database.fetch_one(query)
+    @classmethod
+    def get_settings(cls, company_id=None):
+        """Fetches company settings scoped by company_id when migrated."""
+        existing_cols = cls._get_existing_columns()
+        if company_id is None:
+            try:
+                from flask_login import current_user
+                if current_user and getattr(current_user, "is_authenticated", False):
+                    company_id = getattr(current_user, "company_id", None)
+            except RuntimeError:
+                pass
+        if company_id and "company_id" in existing_cols:
+            res = Database.fetch_one(
+                "SELECT * FROM company_settings WHERE company_id = %s ORDER BY id ASC LIMIT 1",
+                (int(company_id),),
+            )
+            if not res:
+                res = Database.fetch_one("SELECT * FROM company_settings ORDER BY id ASC LIMIT 1")
+        else:
+            res = Database.fetch_one("SELECT * FROM company_settings ORDER BY id ASC LIMIT 1")
         # If somehow empty, return a default dict to avoid NoneType errors
         if not res:
             return {
@@ -46,10 +61,37 @@ class CompanyModel:
                 pass
         return res
 
+    _actual_columns_cache = None
+
+    @classmethod
+    def _get_existing_columns(cls):
+        if cls._actual_columns_cache is None:
+            try:
+                rows = Database.fetch_all("SHOW COLUMNS FROM `company_settings`")
+                cls._actual_columns_cache = {r["Field"] for r in rows if "Field" in r}
+            except Exception as e:
+                logger.warning(f"Could not inspect company_settings columns: {e}")
+                cls._actual_columns_cache = set()
+        return cls._actual_columns_cache
+
     @staticmethod
-    def update_settings(data):
-        """Updates the company settings (assumes ID 1 exists)."""
-        filtered = {k: v for k, v in data.items() if k in CompanyModel.ALLOWED_COLUMNS}
+    def update_settings(data, company_id=None):
+        """Updates the company settings (scoped by company_id and intersected with actual DB columns)."""
+        existing_cols = CompanyModel._get_existing_columns()
+        if company_id is None:
+            try:
+                from flask_login import current_user
+                if current_user and getattr(current_user, "is_authenticated", False):
+                    company_id = getattr(current_user, "company_id", None)
+            except RuntimeError:
+                pass
+        if existing_cols:
+            filtered = {
+                k: v for k, v in data.items()
+                if k in CompanyModel.ALLOWED_COLUMNS and k in existing_cols
+            }
+        else:
+            filtered = {k: v for k, v in data.items() if k in CompanyModel.ALLOWED_COLUMNS}
         if not filtered:
             return False, "No valid settings fields provided."
 
@@ -57,7 +99,11 @@ class CompanyModel:
         values = list(filtered.values())
         
         set_clause = ", ".join([f"`{k}` = %s" for k in keys])
-        query = f"UPDATE company_settings SET {set_clause} WHERE id = 1"
+        if company_id and "company_id" in existing_cols:
+            query = f"UPDATE company_settings SET {set_clause} WHERE company_id = %s"
+            values.append(int(company_id))
+        else:
+            query = f"UPDATE company_settings SET {set_clause} WHERE id = 1"
         
         try:
             Database.execute_query(query, tuple(values))

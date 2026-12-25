@@ -1,5 +1,6 @@
 from database import Database
 from models.log_model import AuditLogModel
+from utils.tenant import scoped_where_sql, stamp_insert_tenant
 
 class ProductModel:
     """Manages products, inventory stock levels, categories, and stock history."""
@@ -7,11 +8,11 @@ class ProductModel:
     @classmethod
     def create_product(cls, name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit='pcs', discount=0.00, expiry_date=None, product_image=None, user_id=None):
         """Creates a product and triggers inventory seeding and logs stock input."""
-        query = """
-            INSERT INTO products (name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit, discount, expiry_date, product_image)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """
-        params = (name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit, discount, expiry_date, product_image)
+        p_cols = ["name", "category_id", "barcode", "gst_percent", "hsn_code", "purchase_price", "selling_price", "mrp", "stock_quantity", "min_stock", "unit", "discount", "expiry_date", "product_image"]
+        p_vals = [name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit, discount, expiry_date, product_image]
+        p_cols, p_vals = stamp_insert_tenant("products", p_cols, p_vals)
+        query = f"INSERT INTO products ({', '.join(f'`{c}`' for c in p_cols)}) VALUES ({', '.join(['%s'] * len(p_cols))})"
+        params = tuple(p_vals)
 
         conn = None
         cursor = None
@@ -21,11 +22,13 @@ class ProductModel:
             cursor = conn.cursor()
             cursor.execute(query, params)
             product_id = cursor.lastrowid
-            cursor.execute("INSERT INTO inventory (product_id, current_stock) VALUES (%s, %s)", (product_id, stock_quantity))
+            i_cols, i_vals = stamp_insert_tenant("inventory", ["product_id", "current_stock"], [product_id, stock_quantity], include_branch=True)
+            cursor.execute(f"INSERT INTO inventory ({', '.join(f'`{c}`' for c in i_cols)}) VALUES ({', '.join(['%s'] * len(i_cols))})", tuple(i_vals))
             if stock_quantity > 0:
+                sh_cols, sh_vals = stamp_insert_tenant("stock_history", ["product_id", "transaction_type", "quantity", "reason", "user_id"], [product_id, "Stock In", stock_quantity, "Initial product load", user_id], include_branch=True)
                 cursor.execute(
-                    "INSERT INTO stock_history (product_id, transaction_type, quantity, reason, user_id) VALUES (%s, %s, %s, %s, %s)",
-                    (product_id, "Stock In", stock_quantity, "Initial product load", user_id)
+                    f"INSERT INTO stock_history ({', '.join(f'`{c}`' for c in sh_cols)}) VALUES ({', '.join(['%s'] * len(sh_cols))})",
+                    tuple(sh_vals)
                 )
             conn.commit()
             if stock_quantity <= min_stock:
@@ -50,20 +53,22 @@ class ProductModel:
             return False
 
         old_stock = old_product['stock_quantity']
-        query = """
+        tc, tp = scoped_where_sql("products")
+        query = f"""
             UPDATE products 
             SET name = %s, category_id = %s, barcode = %s, gst_percent = %s, hsn_code = %s, 
                 purchase_price = %s, selling_price = %s, mrp = %s, stock_quantity = %s, min_stock = %s,
                 unit = %s, discount = %s, expiry_date = %s, product_image = %s
-            WHERE id = %s
+            WHERE id = %s{tc}
         """
-        params = (name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit, discount, expiry_date, product_image, product_id)
+        params = (name, category_id, barcode, gst_percent, hsn_code, purchase_price, selling_price, mrp, stock_quantity, min_stock, unit, discount, expiry_date, product_image, product_id, *tp)
         
         try:
             affected = Database.execute_query(query, params)
             
             # Sync with inventory table
-            Database.execute_query("UPDATE inventory SET current_stock = %s WHERE product_id = %s", (stock_quantity, product_id))
+            itc, itp = scoped_where_sql("inventory", include_branch=True)
+            Database.execute_query(f"UPDATE inventory SET current_stock = %s WHERE product_id = %s{itc}", (stock_quantity, product_id, *itp))
             
             # Log adjustment if stock changed
             diff = stock_quantity - old_stock
@@ -81,31 +86,33 @@ class ProductModel:
     @staticmethod
     def delete_product(product_id):
         """Deactivates a product without removing invoice or inventory history."""
-        query = "UPDATE products SET is_active = 0 WHERE id = %s"
-        return Database.execute_query(query, (product_id,)) >= 0
+        tc, tp = scoped_where_sql("products")
+        query = f"UPDATE products SET is_active = 0 WHERE id = %s{tc}"
+        return Database.execute_query(query, (product_id, *tp)) >= 0
 
     @staticmethod
     def get_product_by_id(product_id):
-        """Fetches product details by ID."""
-        query = "SELECT * FROM products WHERE id = %s AND is_active = 1"
-        return Database.fetch_one(query, (product_id,))
+        """Fetches product details by ID within the current company."""
+        tc, tp = scoped_where_sql("products")
+        return Database.fetch_one(f"SELECT * FROM products WHERE id = %s AND is_active = 1{tc}", (product_id, *tp))
 
     @staticmethod
     def get_product_by_barcode(barcode):
-        """Fetches product details by barcode scan."""
-        query = "SELECT * FROM products WHERE barcode = %s AND is_active = 1"
-        return Database.fetch_one(query, (barcode,))
+        """Fetches product details by barcode scan within the current company."""
+        tc, tp = scoped_where_sql("products")
+        return Database.fetch_one(f"SELECT * FROM products WHERE barcode = %s AND is_active = 1{tc}", (barcode, *tp))
 
     @staticmethod
     def get_all_products(filters=None):
-        """Fetches products with category metadata and applies filters."""
-        query = """
+        """Fetches products with category metadata and applies company/branch filters."""
+        tc, tp = scoped_where_sql("products", alias="p")
+        query = f"""
             SELECT p.*, c.name as category_name
             FROM products p
             LEFT JOIN categories c ON p.category_id = c.id
-            WHERE p.is_active = 1
+            WHERE p.is_active = 1{tc}
         """
-        params = []
+        params = list(tp)
         if filters:
             if isinstance(filters, dict):
                 if filters.get('search'):
@@ -133,7 +140,8 @@ class ProductModel:
     @staticmethod
     def get_stock_summary_metrics(filters=None):
         """Calculates KPIs based on filtered products."""
-        query = """
+        tc, tp = scoped_where_sql("products", alias="p")
+        query = f"""
             SELECT 
                 COUNT(*) as total_products,
                 COALESCE(SUM(p.stock_quantity), 0) as total_stock_qty,
@@ -141,9 +149,9 @@ class ProductModel:
                 SUM(CASE WHEN p.stock_quantity <= 0 THEN 1 ELSE 0 END) as out_of_stock,
                 SUM(CASE WHEN p.stock_quantity > 0 AND p.stock_quantity <= p.min_stock THEN 1 ELSE 0 END) as low_stock
             FROM products p
-            WHERE p.is_active = 1
+            WHERE p.is_active = 1{tc}
         """
-        params = []
+        params = list(tp)
         if filters and isinstance(filters, dict):
             if filters.get('category_id'):
                 query += " AND p.category_id = %s"
@@ -158,85 +166,86 @@ class ProductModel:
     @staticmethod
     def get_stock_charts_data(filters=None):
         """Generates chart data for Stock Reports Dashboard."""
+        ptc, ptp = scoped_where_sql("products", alias="p")
+        tc, tp = scoped_where_sql("products")
         # 1. Stock Distribution by Category (Qty)
-        category_qty_query = """
+        category_qty_query = f"""
             SELECT COALESCE(c.name, 'Uncategorized') as label, SUM(p.stock_quantity) as value
             FROM products p
             LEFT JOIN categories c ON p.category_id = c.id
-            WHERE p.is_active = 1
+            WHERE p.is_active = 1{ptc}
             GROUP BY p.category_id
             ORDER BY value DESC
         """
         
         # 2. Stock Value by Category (Value)
-        category_val_query = """
+        category_val_query = f"""
             SELECT COALESCE(c.name, 'Uncategorized') as label, SUM(p.stock_quantity * p.purchase_price) as value
             FROM products p
             LEFT JOIN categories c ON p.category_id = c.id
-            WHERE p.is_active = 1
+            WHERE p.is_active = 1{ptc}
             GROUP BY p.category_id
             ORDER BY value DESC
         """
         
         # 3. Top 5 Highest Stock Items (Qty)
-        top_items_query = """
+        top_items_query = f"""
             SELECT name as label, stock_quantity as value
             FROM products
-            WHERE is_active = 1
+            WHERE is_active = 1{tc}
             ORDER BY stock_quantity DESC
             LIMIT 5
         """
         
         # 4. Low Stock Alerts (Lowest Qty but > 0)
-        low_stock_query = """
+        low_stock_query = f"""
             SELECT name as label, stock_quantity as value
             FROM products
-            WHERE is_active = 1 AND stock_quantity > 0 AND stock_quantity <= min_stock
+            WHERE is_active = 1 AND stock_quantity > 0 AND stock_quantity <= min_stock{tc}
             ORDER BY stock_quantity ASC
             LIMIT 10
         """
         
         return {
-            'category_qty': Database.fetch_all(category_qty_query),
-            'category_val': Database.fetch_all(category_val_query),
-            'top_items': Database.fetch_all(top_items_query),
-            'low_stock': Database.fetch_all(low_stock_query)
+            'category_qty': Database.fetch_all(category_qty_query, tuple(ptp)),
+            'category_val': Database.fetch_all(category_val_query, tuple(ptp)),
+            'top_items': Database.fetch_all(top_items_query, tuple(tp)),
+            'low_stock': Database.fetch_all(low_stock_query, tuple(tp))
         }
 
     # Categories
     @staticmethod
     def get_categories():
-        """Fetches categories catalog."""
-        query = "SELECT * FROM categories WHERE is_active = 1 ORDER BY name ASC"
-        return Database.fetch_all(query)
+        """Fetches categories catalog within the current company."""
+        tc, tp = scoped_where_sql("categories")
+        return Database.fetch_all(f"SELECT * FROM categories WHERE is_active = 1{tc} ORDER BY name ASC", tuple(tp))
 
     @staticmethod
     def add_category(name, description=""):
-        """Adds a new category."""
-        query = "INSERT INTO categories (name, description) VALUES (%s, %s)"
-        return Database.execute_query(query, (name, description))
+        """Adds a new category scoped to the current company."""
+        cols, vals = stamp_insert_tenant("categories", ["name", "description"], [name, description])
+        return Database.execute_query(f"INSERT INTO categories ({', '.join(f'`{c}`' for c in cols)}) VALUES ({', '.join(['%s'] * len(cols))})", tuple(vals))
 
     @staticmethod
     def update_category(category_id, name, description=""):
-        """Updates an existing category."""
-        query = "UPDATE categories SET name = %s, description = %s WHERE id = %s"
-        return Database.execute_query(query, (name, description, category_id))
+        """Updates an existing category within the current company."""
+        tc, tp = scoped_where_sql("categories")
+        query = f"UPDATE categories SET name = %s, description = %s WHERE id = %s{tc}"
+        return Database.execute_query(query, (name, description, category_id, *tp))
 
     @staticmethod
     def delete_category(category_id):
-        """Deletes a category from system."""
-        query = "UPDATE categories SET is_active = 0 WHERE id = %s"
-        return Database.execute_query(query, (category_id,)) >= 0
+        """Deletes a category from system within the current company."""
+        tc, tp = scoped_where_sql("categories")
+        query = f"UPDATE categories SET is_active = 0 WHERE id = %s{tc}"
+        return Database.execute_query(query, (category_id, *tp)) >= 0
 
     # Stock adjustment and transactions
     @staticmethod
     def log_stock_transaction(product_id, transaction_type, quantity, reason, user_id):
-        """Inserts a stock transaction log for audits."""
-        query = """
-            INSERT INTO stock_history (product_id, transaction_type, quantity, reason, user_id)
-            VALUES (%s, %s, %s, %s, %s)
-        """
-        Database.execute_query(query, (product_id, transaction_type, quantity, reason, user_id))
+        """Inserts a stock transaction log stamped with company & branch."""
+        cols, vals = stamp_insert_tenant("stock_history", ["product_id", "transaction_type", "quantity", "reason", "user_id"], [product_id, transaction_type, quantity, reason, user_id], include_branch=True)
+        Database.execute_query(f"INSERT INTO stock_history ({', '.join(f'`{c}`' for c in cols)}) VALUES ({', '.join(['%s'] * len(cols))})", tuple(vals))
 
     @staticmethod
     def create_low_stock_notification(product_name, quantity):
@@ -254,14 +263,15 @@ class ProductModel:
     @staticmethod
     def get_low_stock_products():
         """Fetches products that are below their designated minimum threshold."""
-        query = """
+        tc, tp = scoped_where_sql("products", alias="p")
+        query = f"""
             SELECT p.*, c.name as category_name
             FROM products p
             LEFT JOIN categories c ON p.category_id = c.id
-            WHERE p.is_active = 1 AND p.stock_quantity <= p.min_stock
+            WHERE p.is_active = 1 AND p.stock_quantity <= p.min_stock{tc}
             ORDER BY p.stock_quantity ASC
         """
-        return Database.fetch_all(query)
+        return Database.fetch_all(query, tuple(tp))
 
     @staticmethod
     def deduct_stock(product_id, qty, user_id=None):
@@ -305,16 +315,18 @@ class ProductModel:
         
     @staticmethod
     def get_stock_history(product_id=None):
-        """Fetches transactions audit log for products."""
-        query = """
+        """Fetches transactions audit log for products within the current company & branch."""
+        tc, tp = scoped_where_sql("stock_history", alias="sh", include_branch=True)
+        query = f"""
             SELECT sh.*, p.name as product_name, u.username
             FROM stock_history sh
             JOIN products p ON sh.product_id = p.id
             LEFT JOIN users u ON sh.user_id = u.id
+            WHERE 1=1{tc}
         """
-        params = []
+        params = list(tp)
         if product_id:
-            query += " WHERE sh.product_id = %s"
+            query += " AND sh.product_id = %s"
             params.append(product_id)
         query += " ORDER BY sh.transaction_date DESC"
         return Database.fetch_all(query, tuple(params))

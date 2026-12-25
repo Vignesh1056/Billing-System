@@ -1,6 +1,7 @@
 from database import Database
 from models.product_model import ProductModel
 from datetime import datetime
+from utils.tenant import scoped_where_sql, stamp_insert_tenant
 
 class PurchaseModel:
     """Manages supplier stock purchases, item detail listings, and automated stock intake."""
@@ -9,9 +10,10 @@ class PurchaseModel:
     def get_next_purchase_number(cls):
         """Generates sequential purchase order invoice number."""
         today = datetime.now().strftime("%Y%m%d")
-        query = "SELECT COUNT(*) as count FROM purchases WHERE purchase_number LIKE %s"
+        tc, tp = scoped_where_sql("purchases", include_branch=True)
+        query = f"SELECT COUNT(*) as count FROM purchases WHERE purchase_number LIKE %s{tc}"
         pattern = f"PO-{today}%"
-        res = Database.fetch_one(query, (pattern,))
+        res = Database.fetch_one(query, (pattern, *tp))
         count = (res['count'] if res else 0) + 1
         return f"PO-{today}-{str(count).zfill(3)}"
 
@@ -29,19 +31,21 @@ class PurchaseModel:
         # Transaction statements list
         statements = []
         
-        # 1. Insert Purchase
-        purchase_query = """
-            INSERT INTO purchases
-                (purchase_number, supplier_id, subtotal, tax_amount, grand_total,
-                 payment_status, created_by, created_by_type, approval_status,
-                 approval_amount_paid, requested_payment_status)
-            VALUES (%s, %s, %s, %s, %s, 'Pending Approval', %s, %s, 'Pending', %s, %s)
-        """
+        # 1. Insert Purchase (stamped with company_id & branch_id)
         paid_amount = float(grand_total if amount_paid is None else amount_paid)
-        purchase_params = (
+        p_cols = [
+            "purchase_number", "supplier_id", "subtotal", "tax_amount", "grand_total",
+            "payment_status", "created_by", "created_by_type", "approval_status",
+            "approval_amount_paid", "requested_payment_status",
+        ]
+        p_vals = [
             purchase_no, supplier_id, subtotal, tax_amount, grand_total,
-            created_by, created_by_type, paid_amount, payment_status,
-        )
+            "Pending Approval", created_by, created_by_type, "Pending",
+            paid_amount, payment_status,
+        ]
+        p_cols, p_vals = stamp_insert_tenant("purchases", p_cols, p_vals, include_branch=True)
+        purchase_query = f"INSERT INTO purchases ({', '.join(f'`{c}`' for c in p_cols)}) VALUES ({', '.join(['%s'] * len(p_cols))})"
+        purchase_params = tuple(p_vals)
         
         conn = None
         cursor = None
@@ -97,9 +101,10 @@ class PurchaseModel:
             conn = Database.get_connection()
             conn.autocommit = False
             cursor = conn.cursor(dictionary=True)
+            tc, tp = scoped_where_sql("purchases", include_branch=True)
             cursor.execute(
-                "SELECT * FROM purchases WHERE id = %s FOR UPDATE",
-                (purchase_id,),
+                f"SELECT * FROM purchases WHERE id = %s{tc} FOR UPDATE",
+                (purchase_id, *tp),
             )
             purchase = cursor.fetchone()
             if not purchase:
@@ -132,26 +137,31 @@ class PurchaseModel:
                     "UPDATE inventory SET current_stock = current_stock + %s WHERE product_id = %s",
                     (item["quantity"], item["product_id"]),
                 )
-                cursor.execute(
-                    """
-                    INSERT INTO stock_history
-                        (product_id, transaction_type, quantity, reason, user_id)
-                    VALUES (%s, 'Stock In', %s, %s, %s)
-                    """,
-                    (
-                        item["product_id"], item["quantity"],
+                sh_cols, sh_vals = stamp_insert_tenant(
+                    "stock_history",
+                    ["product_id", "transaction_type", "quantity", "reason", "user_id"],
+                    [
+                        item["product_id"], 'Stock In', item["quantity"],
                         "Approved purchase {}".format(purchase["purchase_number"]),
                         approver_id,
-                    ),
+                    ],
+                    include_branch=True,
+                )
+                cursor.execute(
+                    f"INSERT INTO stock_history ({', '.join(f'`{c}`' for c in sh_cols)}) VALUES ({', '.join(['%s'] * len(sh_cols))})",
+                    tuple(sh_vals),
                 )
             paid_amount = float(purchase.get("approval_amount_paid") or 0)
             if paid_amount > 0:
+                pay_cols, pay_vals = stamp_insert_tenant(
+                    "payments",
+                    ["purchase_id", "payment_method", "cash_amount", "total_paid"],
+                    [purchase_id, 'Cash', paid_amount, paid_amount],
+                    include_branch=True,
+                )
                 cursor.execute(
-                    """
-                    INSERT INTO payments (purchase_id, payment_method, cash_amount, total_paid)
-                    VALUES (%s, 'Cash', %s, %s)
-                    """,
-                    (purchase_id, paid_amount, paid_amount),
+                    f"INSERT INTO payments ({', '.join(f'`{c}`' for c in pay_cols)}) VALUES ({', '.join(['%s'] * len(pay_cols))})",
+                    tuple(pay_vals),
                 )
             cursor.execute(
                 """
@@ -177,28 +187,30 @@ class PurchaseModel:
 
     @staticmethod
     def get_purchase_by_id(purchase_id):
-        """Retrieves specific purchase summary."""
-        query = """
+        """Retrieves specific purchase summary within the current company & branch."""
+        tc, tp = scoped_where_sql("purchases", alias="p", include_branch=True)
+        query = f"""
             SELECT p.*, s.name as supplier_name, s.phone as supplier_phone, u.username as staff_name
             FROM purchases p
             LEFT JOIN suppliers s ON p.supplier_id = s.id
             LEFT JOIN users u ON p.created_by = u.id
-            WHERE p.id = %s
+            WHERE p.id = %s{tc}
         """
-        return Database.fetch_one(query, (purchase_id,))
+        return Database.fetch_one(query, (purchase_id, *tp))
 
     @staticmethod
     def get_pending_approvals():
-        query = """
+        tc, tp = scoped_where_sql("purchases", alias="p", include_branch=True)
+        query = f"""
             SELECT p.id, p.purchase_number, p.grand_total, p.created_by,
                    p.created_by_type, p.approval_status, p.created_at,
                    s.name AS supplier_name
             FROM purchases p
             LEFT JOIN suppliers s ON s.id = p.supplier_id
-            WHERE p.approval_status = 'Pending'
+            WHERE p.approval_status = 'Pending'{tc}
             ORDER BY p.created_at ASC
         """
-        return Database.fetch_all(query)
+        return Database.fetch_all(query, tuple(tp))
 
     @staticmethod
     def get_purchase_items(purchase_id):
@@ -213,8 +225,9 @@ class PurchaseModel:
 
     @staticmethod
     def get_all_purchases(filters=None):
-        """Retrieves all purchases with advanced filters."""
-        query = """
+        """Retrieves all purchases scoped by company & branch with advanced filters."""
+        tc, tp = scoped_where_sql("purchases", alias="p", include_branch=True)
+        query = f"""
             SELECT 
                 p.*, 
                 s.name as supplier_name, 
@@ -227,9 +240,9 @@ class PurchaseModel:
             FROM purchases p
             LEFT JOIN suppliers s ON p.supplier_id = s.id
             LEFT JOIN users u ON p.created_by = u.id
-            WHERE 1=1
+            WHERE 1=1{tc}
         """
-        params = []
+        params = list(tp)
         
         if filters:
             if filters.get('date_from'):
@@ -270,7 +283,8 @@ class PurchaseModel:
     @staticmethod
     def get_purchase_summary_metrics(filters=None):
         """Calculates KPIs based on filtered purchases."""
-        query = """
+        tc, tp = scoped_where_sql("purchases", alias="p", include_branch=True)
+        query = f"""
             SELECT 
                 COUNT(*) as total_purchases,
                 COALESCE(SUM(p.grand_total), 0) as total_amount,
@@ -280,9 +294,9 @@ class PurchaseModel:
                 SUM(CASE WHEN DATE(p.purchase_date) = CURDATE() THEN 1 ELSE 0 END) as today_purchases,
                 SUM(CASE WHEN MONTH(p.purchase_date) = MONTH(CURDATE()) AND YEAR(p.purchase_date) = YEAR(CURDATE()) THEN 1 ELSE 0 END) as month_purchases
             FROM purchases p
-            WHERE 1=1
+            WHERE 1=1{tc}
         """
-        params = []
+        params = list(tp)
         if filters:
             if filters.get('date_from'):
                 query += " AND DATE(p.purchase_date) >= %s"
@@ -304,59 +318,64 @@ class PurchaseModel:
     @staticmethod
     def get_purchase_charts_data(filters=None):
         """Generates chart data for Purchase Reports Dashboard."""
+        tc, tp = scoped_where_sql("purchases", include_branch=True)
+        ptc, ptp = scoped_where_sql("purchases", alias="p", include_branch=True)
         # 1. Monthly Purchases (Last 6 Months)
-        monthly_query = """
+        monthly_query = f"""
             SELECT DATE_FORMAT(purchase_date, '%b %Y') as label, SUM(grand_total) as value
             FROM purchases
-            WHERE purchase_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+            WHERE purchase_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH){tc}
             GROUP BY YEAR(purchase_date), MONTH(purchase_date)
             ORDER BY YEAR(purchase_date), MONTH(purchase_date)
         """
         
         # 2. Supplier Wise Purchases (Top 5)
-        supplier_query = """
+        supplier_query = f"""
             SELECT COALESCE(s.name, 'Unknown') as label, SUM(p.grand_total) as value
             FROM purchases p
             LEFT JOIN suppliers s ON p.supplier_id = s.id
+            WHERE 1=1{ptc}
             GROUP BY p.supplier_id
             ORDER BY value DESC
             LIMIT 5
         """
         
         # 3. GST Paid (Last 6 Months)
-        gst_query = """
+        gst_query = f"""
             SELECT DATE_FORMAT(purchase_date, '%b %Y') as label, SUM(tax_amount) as value
             FROM purchases
-            WHERE purchase_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+            WHERE purchase_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH){tc}
             GROUP BY YEAR(purchase_date), MONTH(purchase_date)
             ORDER BY YEAR(purchase_date), MONTH(purchase_date)
         """
         
         # 4. Top Purchased Products (Top 5 by Quantity)
-        product_query = """
+        product_query = f"""
             SELECT pr.name as label, SUM(pi.quantity) as value
             FROM purchase_items pi
             JOIN purchases p ON pi.purchase_id = p.id
             JOIN products pr ON pi.product_id = pr.id
+            WHERE 1=1{ptc}
             GROUP BY pi.product_id
             ORDER BY value DESC
             LIMIT 5
         """
         
         # 5. Top Suppliers (By Count)
-        top_supp_query = """
+        top_supp_query = f"""
             SELECT COALESCE(s.name, 'Unknown') as label, COUNT(p.id) as value
             FROM purchases p
             LEFT JOIN suppliers s ON p.supplier_id = s.id
+            WHERE 1=1{ptc}
             GROUP BY p.supplier_id
             ORDER BY value DESC
             LIMIT 5
         """
         
         return {
-            'monthly': Database.fetch_all(monthly_query),
-            'supplier_wise': Database.fetch_all(supplier_query),
-            'gst_paid': Database.fetch_all(gst_query),
-            'top_products': Database.fetch_all(product_query),
-            'top_suppliers': Database.fetch_all(top_supp_query)
+            'monthly': Database.fetch_all(monthly_query, tuple(tp)),
+            'supplier_wise': Database.fetch_all(supplier_query, tuple(ptp)),
+            'gst_paid': Database.fetch_all(gst_query, tuple(tp)),
+            'top_products': Database.fetch_all(product_query, tuple(ptp)),
+            'top_suppliers': Database.fetch_all(top_supp_query, tuple(ptp))
         }

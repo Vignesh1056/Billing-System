@@ -13,6 +13,10 @@ logger = LogManager.get_logger("auth_route")
 auth_bp = Blueprint('auth', __name__)
 
 def _landing_page():
+    if getattr(current_user, 'is_developer', False):
+        return url_for('dev.console')
+    if getattr(current_user, 'is_super_admin', False):
+        return url_for('superadmin.admins')
     if current_user.has_permission('Dashboard', 'can_view'):
         return url_for('dashboard.index')
     if current_user.has_permission('Delivery & Logistics', 'can_view'):
@@ -33,6 +37,11 @@ class User(UserMixin):
         self.emp_id = user_data.get('emp_id')
         self.role = UserModel.get_role_name(self.role_id)
         self.role_name = self.role
+        self.company_id = int(user_data['company_id']) if user_data.get('company_id') else 1
+        self.branch_id = int(user_data['branch_id']) if user_data.get('branch_id') else None
+        self.role_level = UserModel.get_role_level(self.role_id)
+        self.is_super_admin = self.role_level >= UserModel.SUPER_ADMIN_LEVEL
+        self.is_developer = False
         self.is_protected_admin = UserModel.is_protected_role(self.role_id)
         self.permissions = UserModel.get_permissions(self.role_id)
         
@@ -69,6 +78,11 @@ class EmployeeUser(UserMixin):
             self.permissions = {}
             
         self.role = self.role_name
+        self.company_id = int(emp_data['company_id']) if emp_data.get('company_id') else 1
+        self.branch_id = int(emp_data['branch_id']) if emp_data.get('branch_id') else None
+        self.role_level = UserModel.get_role_level(self.role_id) if str(self.role_id).isdigit() else 10
+        self.is_super_admin = False
+        self.is_developer = False
         self.is_protected_admin = (
             UserModel.is_protected_role(self.role_id)
             if str(self.role_id).isdigit() else False
@@ -86,6 +100,35 @@ class EmployeeUser(UserMixin):
         if mod_perms:
             return mod_perms.get(action, False)
         return False
+
+class DeveloperUser(UserMixin):
+    """Isolated diagnostics-only developer session loaded from .env credentials."""
+
+    def __init__(self, username):
+        self.id = f"DEV_{username}"
+        self.username = username
+        self.name = "Developer"
+        self.role = "Developer"
+        self.role_name = "Developer"
+        self.role_level = 100
+        self.company_id = None
+        self.branch_id = None
+        self.status = "Active"
+        self.is_developer = True
+        self.is_super_admin = False
+        self.is_protected_admin = False
+        self.permissions = {}
+
+    def get_id(self):
+        return self.id
+
+    @property
+    def is_active(self):
+        return True
+
+    def has_permission(self, module, action='can_view'):
+        return False
+
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 @limiter.limit("5 per minute")

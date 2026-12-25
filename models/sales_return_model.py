@@ -1,28 +1,32 @@
 from database import Database
 from datetime import datetime
+from utils.tenant import scoped_where_sql, stamp_insert_tenant
 
 class SalesReturnModel:
     @staticmethod
     def get_all_returns():
-        query = """
+        tc, tp = scoped_where_sql("sales_returns", alias="r", include_branch=True)
+        query = f"""
             SELECT r.*, c.name as customer_name, u.name as cashier_name
             FROM sales_returns r
             LEFT JOIN customers c ON r.customer_id = c.id
             LEFT JOIN users u ON r.created_by = u.id
+            WHERE 1=1{tc}
             ORDER BY r.return_date DESC
         """
-        return Database.fetch_all(query)
+        return Database.fetch_all(query, tuple(tp))
 
     @staticmethod
     def get_return_by_id(return_id):
-        query = """
+        tc, tp = scoped_where_sql("sales_returns", alias="r", include_branch=True)
+        query = f"""
             SELECT r.*, c.name as customer_name, u.name as cashier_name
             FROM sales_returns r
             LEFT JOIN customers c ON r.customer_id = c.id
             LEFT JOIN users u ON r.created_by = u.id
-            WHERE r.id = %s
+            WHERE r.id = %s{tc}
         """
-        ret = Database.fetch_one(query, (return_id,))
+        ret = Database.fetch_one(query, (return_id, *tp))
         if ret:
             items_query = """
                 SELECT ri.*, p.name as product_name, p.barcode
@@ -46,9 +50,10 @@ class SalesReturnModel:
             conn = Database.get_connection()
             cursor = conn.cursor()
             conn.start_transaction()
+            stc, stp = scoped_where_sql("sales", include_branch=True)
             cursor.execute(
-                "SELECT status FROM sales WHERE id = %s FOR UPDATE",
-                (original_sale_id,),
+                f"SELECT status FROM sales WHERE id = %s{stc} FOR UPDATE",
+                (original_sale_id, *stp),
             )
             sale = cursor.fetchone()
             if not sale or sale[0] == "Voided":
@@ -58,19 +63,19 @@ class SalesReturnModel:
             total_refund = sum(float(item['quantity']) * float(item['refund_price']) for item in return_items)
             return_number = f"RET-{datetime.now().strftime('%Y%m%d%H%M%S%f')}"
 
-            # Insert into sales_returns
-            query_return = """
-                INSERT INTO sales_returns
-                    (return_number, original_sale_id, invoice_number, customer_id,
-                     total_refund, created_by, created_by_type, reason, approval_status)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'Pending')
-            """
+            # Insert into sales_returns (stamped with company_id & branch_id)
+            sr_cols = [
+                "return_number", "original_sale_id", "invoice_number", "customer_id",
+                "total_refund", "created_by", "created_by_type", "reason", "approval_status",
+            ]
+            sr_vals = [
+                return_number, original_sale_id, invoice_number, customer_id,
+                total_refund, created_by, created_by_type, reason, 'Pending',
+            ]
+            sr_cols, sr_vals = stamp_insert_tenant("sales_returns", sr_cols, sr_vals, include_branch=True)
             cursor.execute(
-                query_return,
-                (
-                    return_number, original_sale_id, invoice_number, customer_id,
-                    total_refund, created_by, created_by_type, reason,
-                ),
+                f"INSERT INTO sales_returns ({', '.join(f'`{c}`' for c in sr_cols)}) VALUES ({', '.join(['%s'] * len(sr_cols))})",
+                tuple(sr_vals),
             )
             return_id = cursor.lastrowid
 
@@ -125,9 +130,10 @@ class SalesReturnModel:
             conn = Database.get_connection()
             conn.autocommit = False
             cursor = conn.cursor(dictionary=True)
+            rtc, rtp = scoped_where_sql("sales_returns", include_branch=True)
             cursor.execute(
-                "SELECT * FROM sales_returns WHERE id = %s FOR UPDATE",
-                (return_id,),
+                f"SELECT * FROM sales_returns WHERE id = %s{rtc} FOR UPDATE",
+                (return_id, *rtp),
             )
             record = cursor.fetchone()
             if not record:
@@ -161,29 +167,33 @@ class SalesReturnModel:
                     "UPDATE inventory SET current_stock = current_stock + %s WHERE product_id = %s",
                     (item["quantity"], item["product_id"]),
                 )
-                cursor.execute(
-                    """
-                    INSERT INTO stock_history
-                        (product_id, transaction_type, quantity, reason, user_id)
-                    VALUES (%s, 'Stock In', %s, %s, %s)
-                    """,
-                    (
-                        item["product_id"], item["quantity"],
+                sh_cols, sh_vals = stamp_insert_tenant(
+                    "stock_history",
+                    ["product_id", "transaction_type", "quantity", "reason", "user_id"],
+                    [
+                        item["product_id"], 'Stock In', item["quantity"],
                         "Approved sales return #{}".format(return_id), approver_id,
-                    ),
+                    ],
+                    include_branch=True,
+                )
+                cursor.execute(
+                    f"INSERT INTO stock_history ({', '.join(f'`{c}`' for c in sh_cols)}) VALUES ({', '.join(['%s'] * len(sh_cols))})",
+                    tuple(sh_vals),
                 )
             if record.get("customer_id") and float(record["total_refund"]) > 0:
-                cursor.execute(
-                    """
-                    INSERT INTO customer_ledgers
-                        (customer_id, transaction_type, amount, reference_sale_id, description)
-                    VALUES (%s, 'Credit', %s, %s, %s)
-                    """,
-                    (
-                        record["customer_id"], record["total_refund"],
+                cl_cols, cl_vals = stamp_insert_tenant(
+                    "customer_ledgers",
+                    ["customer_id", "transaction_type", "amount", "reference_sale_id", "description"],
+                    [
+                        record["customer_id"], 'Credit', record["total_refund"],
                         record["original_sale_id"],
                         "Approved refund for Return #{}".format(return_id),
-                    ),
+                    ],
+                    include_branch=True,
+                )
+                cursor.execute(
+                    f"INSERT INTO customer_ledgers ({', '.join(f'`{c}`' for c in cl_cols)}) VALUES ({', '.join(['%s'] * len(cl_cols))})",
+                    tuple(cl_vals),
                 )
                 cursor.execute(
                     """

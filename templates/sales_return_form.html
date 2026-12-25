@@ -13,12 +13,17 @@
         </div>
         
         <div class="dashboard-card p-4 mb-4">
-            <div class="row align-items-end">
+            <div class="row g-2 align-items-end">
                 <div class="col-md-8">
-                    <label class="form-label text-muted text-xs text-uppercase fw-bold">Scan or Enter Invoice Number</label>
+                    <label class="form-label text-muted text-xs text-uppercase fw-bold">Select or Enter Invoice Number</label>
                     <div class="input-group">
                         <span class="input-group-text border-end-0"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" class="form-control border-start-0 ps-0" id="searchInvoice" placeholder="e.g. INV-20260712-XXXX">
+                        <input type="text" class="form-control border-start-0 ps-0" id="searchInvoice" list="recentInvoicesList" placeholder="e.g. INV-20260712-001">
+                        <datalist id="recentInvoicesList">
+                            {% for inv in recent_invoices|default([]) %}
+                            <option value="{{ inv.invoice_number }}">{{ inv.customer_name }} — {{ company.currency_symbol or '₹' }}{{ "{:,.2f}".format(inv.grand_total or 0) }}</option>
+                            {% endfor %}
+                        </datalist>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -136,12 +141,17 @@
         const tbody = $('#itemsTableBody');
         tbody.empty();
 
-        sale.items.forEach((item, index) => {
-            const unitPrice = parseFloat(item.selling_price) + parseFloat(item.gst_amount / item.quantity);
+        const items = Array.isArray(sale.items) ? sale.items : [];
+        if (!items.length) {
+            tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">No line items found on this invoice.</td></tr>');
+        }
+        items.forEach((item, index) => {
+            const qtyPurchased = parseInt(item.quantity, 10) || 1;
+            const unitPrice = (parseFloat(item.selling_price) || 0) + ((parseFloat(item.gst_amount) || 0) / qtyPurchased);
             const hasProduct = Number.isInteger(Number(item.product_id)) && Number(item.product_id) > 0;
             const returnQuantityInput = hasProduct
                 ? `<input type="number" class="form-control form-control-sm return-qty-input"
-                          name="return_qty[]" min="0" max="${item.quantity}" value="0"
+                          name="return_qty[]" min="0" max="${qtyPurchased}" value="0"
                           data-index="${index}" data-price="${unitPrice}">`
                 : `<span class="text-muted small">Product no longer available</span>
                    <input type="hidden" name="return_qty[]" value="0">`;

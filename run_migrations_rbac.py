@@ -62,15 +62,11 @@ def permission_matrix():
         for role in ROLE_NAMES
     }
 
-    # Admin's named permissions are explicitly stored; access never depends on role names.
+    # Admin defaults to view-only on business & report modules (Super Admin configures extras).
     for module in SIDEBAR_MODULES:
-        _grant(result["Admin"], module, "can_view", "can_add", "can_edit",
-               can_view_all=True, can_view_cost=module in COST_MODULES)
-        if module in MASTER_DATA:
-            result["Admin"][module]["can_delete"] = True
-    _grant(result["Admin"], "POS Billing", "can_void")
-    for module in ("Sales Returns", "Purchases", "Stock Adjustment"):
-        _grant(result["Admin"], module, "can_approve")
+        if module == "Roles & Permissions":
+            continue
+        _grant(result["Admin"], module, "can_view", can_view_all=True, can_view_cost=True)
 
     manager_actions = {
         "Dashboard": ("can_view",),
@@ -161,12 +157,10 @@ def permission_matrix():
     for module in ("Sales & CRM", "Reports", "Inventory & Catalog"):
         _grant(result["Accountant"], module, "can_view", can_view_all=True,
                can_view_cost=module in COST_MODULES)
-    _grant(result["Admin"], "Inventory & Catalog", "can_view", "can_add", "can_edit",
-           can_view_all=True, can_view_cost=True)
-    _grant(result["Admin"], "Sales & CRM", "can_view", "can_add", "can_edit", can_view_all=True)
-    _grant(result["Admin"], "Human Resources", "can_view", "can_add", "can_edit", can_view_all=True)
-    _grant(result["Admin"], "Reports", "can_view", "can_add", "can_edit",
-           can_view_all=True, can_view_cost=True)
+    _grant(result["Admin"], "Inventory & Catalog", "can_view", can_view_all=True, can_view_cost=True)
+    _grant(result["Admin"], "Sales & CRM", "can_view", can_view_all=True, can_view_cost=True)
+    _grant(result["Admin"], "Human Resources", "can_view", can_view_all=True, can_view_cost=True)
+    _grant(result["Admin"], "Reports", "can_view", can_view_all=True, can_view_cost=True)
 
     for role in ("Admin", "Manager", "Inventory Staff", "Accountant"):
         for module in SIDEBAR_MODULES:

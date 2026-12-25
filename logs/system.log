@@ -14579,3 +14579,803 @@ ValueError: invalid literal for int() with base 10: 'null'
 2026-12-23 22:27:11,061 [INFO] werkzeug: 127.0.0.1 - - [23/Dec/2026 22:27:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
 2026-12-23 22:27:21,061 [INFO] werkzeug: 127.0.0.1 - - [23/Dec/2026 22:27:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
 2026-12-23 22:27:31,059 [INFO] werkzeug: 127.0.0.1 - - [23/Dec/2026 22:27:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:22:39,743 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 14:22:41,865 [CRITICAL] database: Failed to initialize connection pool: 2003: Can't connect to MySQL server on 'localhost:3306' (Errno 10061: No connection could be made because the target machine actively refused it)
+2026-12-25 14:22:43,904 [CRITICAL] database: Critical error on DB auto-creation: 2003: Can't connect to MySQL server on 'localhost:3306' (Errno 10061: No connection could be made because the target machine actively refused it)
+2026-12-25 14:22:47,744 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 14:22:47,744 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 14:22:53,587 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:53] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 14:22:53,799 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 14:22:53,803 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 14:22:53,803 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 14:22:53,807 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 14:22:53,815 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 14:22:53,815 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 14:22:53,841 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 14:22:53,905 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:53] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 14:22:53,924 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:53] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 14:22:53,946 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:53] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 14:22:54,060 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:54] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:22:54,069 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:22:54] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 14:23:08,994 [INFO] auth_route: User admin logged in successfully.
+2026-12-25 14:23:09,002 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-25 14:23:09,220 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:23:09,259 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:09,265 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:09,277 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 14:23:09,371 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:09,491 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:09] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:16,306 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "GET /billing/ HTTP/1.1" 200 -
+2026-12-25 14:23:16,334 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:16,355 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:16,363 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "[36mGET /static/js/billing_customer.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:16,379 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:16,470 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:16] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:17,329 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:17] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:19,157 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "GET /products/ HTTP/1.1" 200 -
+2026-12-25 14:23:19,184 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:19,204 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:19,223 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "[36mGET /static/uploads/products/784f2aa730a04131bdaf720e39f1580d_ai-generated-close-up-hand-man-controlling-washing-machine-with-mobile-app-at-smart-home-free-photo.jpg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:19,229 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:19,277 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:19,319 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:19] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:20,301 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "GET /categories/ HTTP/1.1" 200 -
+2026-12-25 14:23:20,320 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:20,325 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:20,343 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:20,384 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:20,409 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:20] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:25,708 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "GET /delivery/management HTTP/1.1" 200 -
+2026-12-25 14:23:25,725 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:25,740 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:25,760 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:25,844 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:25,854 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:25] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:27,228 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "GET /delivery/tracking HTTP/1.1" 200 -
+2026-12-25 14:23:27,240 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:27,244 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:27,265 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:27,313 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:27,313 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:27] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:30,839 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "GET /employees/ HTTP/1.1" 200 -
+2026-12-25 14:23:30,853 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:30,860 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:30,877 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:30,891 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:30,950 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:30] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:32,330 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "GET /employees/attendance HTTP/1.1" 200 -
+2026-12-25 14:23:32,349 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:32,356 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:32,370 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:32,410 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:32,445 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:32] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:34,725 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[32mGET /reports/hub HTTP/1.1[0m" 302 -
+2026-12-25 14:23:34,807 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-25 14:23:34,823 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:34,831 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:34,837 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:34,857 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:34,914 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:34,922 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:34] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:35,077 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:35] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-25 14:23:36,988 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:36] "GET /reports/sales HTTP/1.1" 200 -
+2026-12-25 14:23:37,012 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:37,030 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:37,037 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:37,061 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:37,087 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:37,112 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:37,120 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:37] "GET /reports/api/sales HTTP/1.1" 200 -
+2026-12-25 14:23:38,615 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-25 14:23:38,634 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:38,646 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:38,650 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:38,670 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:38,713 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:38,722 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:38,730 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:38] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-25 14:23:47,627 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "GET /reports/sales HTTP/1.1" 200 -
+2026-12-25 14:23:47,647 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:47,667 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:47,675 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:47,696 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:47,752 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:47,771 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:47,777 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:47] "GET /reports/api/sales HTTP/1.1" 200 -
+2026-12-25 14:23:48,852 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "GET /reports/purchases HTTP/1.1" 200 -
+2026-12-25 14:23:48,900 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:48,917 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:48,927 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:48,933 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:48,982 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:48,990 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:48,998 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:48] "GET /reports/api/purchases HTTP/1.1" 200 -
+2026-12-25 14:23:49,915 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:49] "GET /reports/stock HTTP/1.1" 200 -
+2026-12-25 14:23:49,960 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:49] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:49,964 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:49] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:49,976 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:49] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:49,997 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:49] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:50,010 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:50,038 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:50] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:50,046 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:50] "GET /reports/api/stock HTTP/1.1" 200 -
+2026-12-25 14:23:50,983 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:50] "GET /reports/gst HTTP/1.1" 200 -
+2026-12-25 14:23:51,001 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:51,016 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:51,016 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:51,040 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:51,073 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:51,081 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "GET /reports/api/gst HTTP/1.1" 200 -
+2026-12-25 14:23:51,090 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:51] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:52,011 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "GET /reports/pnl HTTP/1.1" 200 -
+2026-12-25 14:23:52,022 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:52,033 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:52,038 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:52,052 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:52,085 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:52,096 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:52,105 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:52] "GET /reports/api/pnl HTTP/1.1" 200 -
+2026-12-25 14:23:53,019 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "GET /reports/customer HTTP/1.1" 200 -
+2026-12-25 14:23:53,061 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:53,070 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:53,076 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:53,092 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:53,139 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:53,148 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:53,148 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:53] "GET /reports/api/customer HTTP/1.1" 200 -
+2026-12-25 14:23:54,149 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "GET /reports/supplier HTTP/1.1" 200 -
+2026-12-25 14:23:54,167 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:54,171 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:54,178 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:54,194 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:54,260 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:54,264 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "GET /reports/api/supplier HTTP/1.1" 200 -
+2026-12-25 14:23:54,295 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:54] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:55,737 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "GET /reports/employee HTTP/1.1" 200 -
+2026-12-25 14:23:55,753 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:55,764 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:55,779 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:55,788 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:55,858 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:55,867 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:23:55,884 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:55] "GET /reports/api/employee HTTP/1.1" 200 -
+2026-12-25 14:23:56,804 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "GET /reports/delivery HTTP/1.1" 200 -
+2026-12-25 14:23:56,813 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:23:56,834 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:56,835 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 14:23:56,850 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:23:56,885 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:23:56,896 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "GET /reports/api/delivery HTTP/1.1" 200 -
+2026-12-25 14:23:56,911 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:23:56] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:00,344 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "GET /invoice-scanner/ HTTP/1.1" 200 -
+2026-12-25 14:24:00,374 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:00,390 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:00,408 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:00,481 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:00,481 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:00] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:01,793 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "GET /settings/security HTTP/1.1" 200 -
+2026-12-25 14:24:01,810 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:01,823 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:01,834 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:01,877 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:01,882 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:01] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:03,963 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:03] "GET /invoice-scanner/ HTTP/1.1" 200 -
+2026-12-25 14:24:03,980 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:03,990 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:03] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:04,004 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:04] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:04,044 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:04,060 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:04] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:05,677 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:24:05,693 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:05,705 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:05,716 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:05,756 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:05,790 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:05] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:13,603 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "GET /profile/ HTTP/1.1" 200 -
+2026-12-25 14:24:13,641 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:13,651 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:13,670 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:13,741 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:13,741 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:13] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:20,491 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:24:20,512 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:24:20,538 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:24:20,554 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:24:20,612 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:20,652 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:20] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:24:31,401 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:41,402 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:41] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:24:51,417 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:24:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:25:01,401 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:25:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:25:11,410 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:25:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:25:21,392 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:25:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:25:31,386 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:25:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:26:11,387 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:26:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:27:11,398 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:27:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:28:11,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:28:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:29:12,140 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:29:12] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:30:11,645 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:30:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:31:11,806 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:31:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:32:11,528 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:32:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:33:11,411 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:33:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:34:11,950 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:34:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:35:11,995 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:35:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:36:11,951 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:36:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:37:11,810 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:37:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:38:11,883 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:38:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:39:11,396 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:39:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:40:11,430 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:40:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:41:11,407 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:41:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:42:11,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:42:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:43:11,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:43:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:44:11,404 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:44:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:45:11,390 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:45:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:46:11,402 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:46:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:04,830 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:09,514 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:09] "[31m[1mGET /dev/login. HTTP/1.1[0m" 403 -
+2026-12-25 14:47:09,593 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:47:09,720 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:09] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:47:11,395 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:13,591 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:47:13,633 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:47:13,671 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:47:13,673 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:47:13,832 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:13,897 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:13] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:47:21,382 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:31,400 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:41,399 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:41] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:47:51,408 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:47:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:48:01,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:48:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:48:11,397 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:48:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:49:11,410 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:49:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:50:11,408 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:50:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:50:57,945 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 14:50:58,072 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 14:50:58,072 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 14:50:58,072 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 14:50:58,101 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 14:51:00,167 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 14:51:00,167 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 14:51:00,953 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 14:51:00,953 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 14:51:01,957 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:01] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 14:51:02,124 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:51:02,145 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:51:02,158 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:51:02,167 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:51:02,325 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:02,428 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:02] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:51:11,406 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:12,334 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:12] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:20,319 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "GET /employees/ HTTP/1.1" 200 -
+2026-12-25 14:51:20,341 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:51:20,354 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 14:51:20,378 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 14:51:20,464 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:20,534 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:20] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 14:51:22,263 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:22] "GET /employees/generate_id HTTP/1.1" 200 -
+2026-12-25 14:51:30,452 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:41,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:41] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:51:51,403 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:51:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:52:01,390 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:52:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:52:11,395 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:52:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:52:21,397 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:52:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:56:58,265 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 14:56:58,483 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 14:56:58,483 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 14:56:58,483 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 14:56:58,509 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 14:56:59,731 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 14:56:59,731 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 14:57:00,043 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 14:57:00,043 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 14:57:01,468 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 14:57:01,618 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 14:57:01,651 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 14:57:01,677 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 14:57:01,823 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:57:01,833 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:01] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 14:57:11,383 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:11] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:57:11,395 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:11] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:57:12,727 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:12] "GET /auth/login?next=http://127.0.0.1:5000/dev/login HTTP/1.1" 200 -
+2026-12-25 14:57:12,797 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:12] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 14:57:12,824 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:12,827 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:12] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 429 -
+2026-12-25 14:57:12,859 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:12] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:57:12,873 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:12,875 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:12] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1[0m" 429 -
+2026-12-25 14:57:27,247 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:27,247 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:27] "[31m[1mPOST /auth/login HTTP/1.1[0m" 429 -
+2026-12-25 14:57:27,294 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:27] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:57:27,308 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:27,308 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:27] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1[0m" 429 -
+2026-12-25 14:57:30,604 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:30] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:57:30,610 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:30,610 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:30] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1[0m" 429 -
+2026-12-25 14:57:34,094 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:34] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:57:34,122 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:34,124 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:34] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:57:41,399 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:41] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:57:41,415 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:41,415 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:41] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:57:51,382 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:51] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:57:51,382 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:57:51,382 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:57:51] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:58:01,376 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:01] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:01,386 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:58:01,386 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:01] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:58:10,421 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:10] "[33mGET /dev/login HTTP/1.1[0m" 404 -
+2026-12-25 14:58:10,451 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:10] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 14:58:10,556 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:10] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:58:10,574 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:10] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 14:58:11,391 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:11] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:11,397 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:11] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:58:16,322 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "[32mGET /dashboard/ HTTP/1.1[0m" 302 -
+2026-12-25 14:58:16,339 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "GET /auth/login?next=http://127.0.0.1:5000/dashboard/ HTTP/1.1" 200 -
+2026-12-25 14:58:16,377 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 14:58:16,393 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 14:58:16,492 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 14:58:16,535 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:16] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 14:58:21,287 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:21] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:21,293 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:58:21,295 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:21] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:58:31,388 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:31] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:31,396 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:58:31,396 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:31] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:58:41,388 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:41] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:41,395 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:58:41,397 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:41] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:58:51,380 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:51] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:58:51,385 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:58:51,385 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:58:51] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:59:01,386 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:01] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:59:01,393 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-25 14:59:01,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:01] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-25 14:59:04,453 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 14:59:11,385 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:11] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:59:11,401 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:11] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 14:59:21,375 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:21] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 14:59:21,382 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 14:59:21] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:00:11,390 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:00:11] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 15:00:11,398 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:00:11] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:01:11,390 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:11] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 15:01:11,398 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:11] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:01:44,222 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:01:44,342 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:01:44,343 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:01:44,344 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:01:44,362 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:01:45,602 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:01:45,602 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:01:45,876 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:01:45,876 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:01:47,319 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:01:47,409 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 15:01:47,439 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:01:47,465 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:01:47,604 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:01:47,606 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:47] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:01:54,212 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:54] "[33mGET /dev/login HTTP/1.1[0m" 404 -
+2026-12-25 15:01:54,267 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:01:54,371 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:54] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:01:54,387 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:01:54] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:03:12,335 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:12] "[33mGET /dev/login HTTP/1.1[0m" 404 -
+2026-12-25 15:03:12,359 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:12] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:03:12,385 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:12] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:03:12,400 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:12] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:03:13,280 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:13] "[33mGET /dev/login HTTP/1.1[0m" 404 -
+2026-12-25 15:03:13,301 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:13] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:03:13,323 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:13] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:03:13,342 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:13] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:03:26,654 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:03:26,777 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:03:26,777 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:03:26,782 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:03:26,790 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:03:28,041 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:03:28,041 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:03:28,306 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:03:28,306 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:03:29,766 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:29] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:03:29,850 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:29] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 15:03:29,885 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:29] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:03:29,909 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:29] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:03:30,037 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:30] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:03:30,044 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:03:30] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:04:03,853 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:03] "GET /dev/login HTTP/1.1" 200 -
+2026-12-25 15:04:03,927 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:04:04,642 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:04] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:04:04,671 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:04] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:04:18,767 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:18] "POST /dev/login HTTP/1.1" 200 -
+2026-12-25 15:04:18,789 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:04:18,843 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:18] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:04:18,860 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:04:18] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:05:11,642 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:11] "POST /dev/login HTTP/1.1" 200 -
+2026-12-25 15:05:11,670 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:11] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:05:11,708 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:11] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:05:11,726 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:11] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:05:49,142 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:05:49,275 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:05:49,275 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:05:49,275 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:05:49,304 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:05:50,506 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:05:50,506 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:05:50,757 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:05:50,757 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:05:52,215 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:05:52,325 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 15:05:52,375 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:05:52,396 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:05:52,548 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:05:52,548 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:52] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:05:59,689 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:59] "POST /dev/login HTTP/1.1" 200 -
+2026-12-25 15:05:59,710 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:05:59,757 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:59] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:05:59,767 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:05:59] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:06:17,767 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:06:17] "POST /dev/login HTTP/1.1" 200 -
+2026-12-25 15:06:17,795 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:06:17] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:06:17,839 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:06:17] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:06:17,851 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:06:17] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:11:34,636 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:11:34] "POST /dev/login HTTP/1.1" 200 -
+2026-12-25 15:11:34,655 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:11:34] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:11:34,686 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:11:34] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:11:34,703 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:11:34] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:16:30,869 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:16:31,053 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:16:31,053 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:16:31,053 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:16:31,073 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:16:32,394 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:16:32,394 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:16:32,659 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:16:32,659 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:16:34,111 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:16:34,201 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 15:16:34,239 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:16:34,263 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:16:34,403 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:34,403 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:34] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:16:40,610 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:40] "[32mPOST /dev/login HTTP/1.1[0m" 302 -
+2026-12-25 15:16:40,685 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:40] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:16:40,728 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:40] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:16:40,879 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:40] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:40,928 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:40] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:16:50,608 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:50] "GET /dev/console?tab=logs HTTP/1.1" 200 -
+2026-12-25 15:16:50,631 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:16:50,802 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:50] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:50,856 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:50] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:16:52,908 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:52] "GET /dev/console?tab=schema HTTP/1.1" 200 -
+2026-12-25 15:16:52,924 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:52] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:16:52,962 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:52] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:52,984 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:52] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:16:54,086 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:54] "GET /dev/console?tab=security HTTP/1.1" 200 -
+2026-12-25 15:16:54,112 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:16:54,157 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:54] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:54,172 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:54] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:16:56,069 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:56] "GET /dev/console?tab=schema HTTP/1.1" 200 -
+2026-12-25 15:16:56,081 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:56] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:16:56,116 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:56] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:16:56,142 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:16:56] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:17:53,476 [INFO] flask_wtf.csrf: The CSRF tokens do not match.
+2026-12-25 15:17:53,478 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:53] "[31m[1mPOST /auth/login HTTP/1.1[0m" 400 -
+2026-12-25 15:17:53,527 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:53] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:17:53,555 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:53] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:17:58,148 [INFO] flask_wtf.csrf: The CSRF tokens do not match.
+2026-12-25 15:17:58,148 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:58] "[31m[1mPOST /auth/login HTTP/1.1[0m" 400 -
+2026-12-25 15:17:58,198 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:58] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:17:58,242 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:58] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:17:59,982 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:17:59] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:18:00,017 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:00] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:18:16,743 [INFO] flask_wtf.csrf: The CSRF tokens do not match.
+2026-12-25 15:18:16,743 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:16] "[31m[1mPOST /auth/login HTTP/1.1[0m" 400 -
+2026-12-25 15:18:16,795 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:16] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:18:16,824 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:16] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:18:20,932 [INFO] flask_wtf.csrf: The CSRF tokens do not match.
+2026-12-25 15:18:20,934 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:20] "[31m[1mPOST /auth/login HTTP/1.1[0m" 400 -
+2026-12-25 15:18:20,978 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:20] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:18:20,996 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:20] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:18:35,634 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:18:35,759 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:18:35,762 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:18:35,762 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:18:35,762 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:18:36,967 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:18:36,969 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:18:37,282 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:18:37,282 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:18:38,677 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:38] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:18:38,818 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:38] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:18:38,843 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:18:38,960 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:38] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:18:39,009 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:18:39] "GET /dev/console HTTP/1.1" 200 -
+2026-12-25 15:19:10,307 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:19:10,352 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:19:10,352 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:19:10,352 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:19:10,365 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:19:11,547 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:19:11,547 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:19:11,797 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:19:11,797 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:19:13,249 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:19:13,345 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-25 15:19:13,383 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:19:13,411 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:19:13,568 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:19:13,581 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:13] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:19:22,627 [INFO] auth_route: User admin logged in successfully.
+2026-12-25 15:19:22,639 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:22] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-25 15:19:22,786 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:22] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 15:19:22,820 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:22] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:19:22,843 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:22] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:19:22,859 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:22] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:19:23,013 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:23] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:19:23,094 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:23] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:19:28,394 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "GET /dashboard/roles HTTP/1.1" 200 -
+2026-12-25 15:19:28,450 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:19:28,477 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:19:28,605 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:19:28,646 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:19:28,733 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:28] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:19:30,734 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:30] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:19:38,640 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:19:48,656 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:19:58,761 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:19:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:08,642 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:08] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:18,651 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:18] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:29,398 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:39,393 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:49,389 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:20:59,412 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:20:59] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:21:09,391 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:21:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:33,568 [INFO] database: Initializing MySQL connection pool...
+2026-12-25 15:22:33,603 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-25 15:22:33,603 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-25 15:22:33,603 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-25 15:22:33,626 [INFO] database: Database connection pool initialized successfully.
+2026-12-25 15:22:34,879 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-25 15:22:34,879 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-25 15:22:35,126 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-25 15:22:35,126 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-25 15:22:36,743 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:36] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-25 15:22:36,866 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:36] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 15:22:36,899 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:36] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:22:36,910 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:36] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:22:36,910 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:36] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:22:37,076 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:37] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:37,110 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:37] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:22:38,490 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:47,082 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:47] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:47,998 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:47] "GET /dashboard/roles HTTP/1.1" 200 -
+2026-12-25 15:22:48,021 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:22:48,049 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:48] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:22:48,164 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:22:48,192 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:48,278 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:48] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:22:58,196 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:22:58,322 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-25 15:22:58,350 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "GET /auth/login HTTP/1.1" 200 -
+2026-12-25 15:22:58,374 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 15:22:58,431 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:22:58,458 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 15:22:58,471 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:22:58] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 15:23:28,185 [INFO] auth_route: User super_admin logged in successfully.
+2026-12-25 15:23:28,193 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-25 15:23:28,249 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "GET /superadmin/ HTTP/1.1" 200 -
+2026-12-25 15:23:28,282 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:23:28,282 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:28,310 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 15:23:28,371 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:23:28,391 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:28] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:23:36,458 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-25 15:23:36,486 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:23:36,495 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:36,513 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:23:36,572 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:23:36,610 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:36] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:23:38,781 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[32mGET /reports/hub HTTP/1.1[0m" 302 -
+2026-12-25 15:23:38,849 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-25 15:23:38,879 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:23:38,885 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:38,892 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:38,909 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:23:38,998 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:23:38,998 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:38] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:23:39,124 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:39] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-25 15:23:39,922 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:39] "GET /settings/security HTTP/1.1" 200 -
+2026-12-25 15:23:39,944 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:39] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:23:39,956 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:39] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:39,974 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:39] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:23:40,025 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:40] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:23:40,025 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:40] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:23:42,500 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "GET /superadmin/ HTTP/1.1" 200 -
+2026-12-25 15:23:42,522 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:23:42,557 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:23:42,577 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:23:42,625 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:23:42,625 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:42] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:23:52,619 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:23:52] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:02,606 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:02] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:12,637 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:12] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:22,621 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:22] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:32,625 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:32] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:42,617 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:42] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:52,624 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:52] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:58,039 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "GET /superadmin/admins HTTP/1.1" 200 -
+2026-12-25 15:24:58,061 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:24:58,090 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:24:58,111 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:24:58,179 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:24:58,195 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:24:58] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:25:01,175 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "GET /superadmin/audit HTTP/1.1" 200 -
+2026-12-25 15:25:01,244 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:25:01,244 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:25:01,264 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:25:01,344 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:25:01,354 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:01] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:25:11,332 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:25:21,336 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:25:31,345 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:25:41,343 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:41] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:25:51,343 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:25:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:01,351 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:09,631 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "GET /settings/security HTTP/1.1" 200 -
+2026-12-25 15:26:09,691 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:09,708 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:09,735 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:09,786 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:09,801 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:09] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:11,172 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[32mGET /reports/hub HTTP/1.1[0m" 302 -
+2026-12-25 15:26:11,197 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-25 15:26:11,230 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:11,237 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:11,239 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:11,255 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:11,333 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:11,339 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:11,364 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:11] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-25 15:26:13,891 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:13] "GET /reports/sales HTTP/1.1" 200 -
+2026-12-25 15:26:13,939 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:13] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:13,954 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:13] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:13,972 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:13] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,016 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,064 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:14,070 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:14,113 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "GET /reports/api/sales HTTP/1.1" 200 -
+2026-12-25 15:26:14,848 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "GET /reports/purchases HTTP/1.1" 200 -
+2026-12-25 15:26:14,881 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,897 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,900 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,921 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:14,988 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:15,000 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "GET /reports/api/purchases HTTP/1.1" 200 -
+2026-12-25 15:26:15,000 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:15,783 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "GET /reports/stock HTTP/1.1" 200 -
+2026-12-25 15:26:15,803 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:15,820 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:15,828 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:15,844 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:15,917 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:15,930 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:15,983 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:15] "GET /reports/api/stock HTTP/1.1" 200 -
+2026-12-25 15:26:16,584 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "GET /reports/gst HTTP/1.1" 200 -
+2026-12-25 15:26:16,613 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:16,623 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:16,630 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:16,648 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:16,726 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:16,734 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:16,742 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:16] "GET /reports/api/gst HTTP/1.1" 200 -
+2026-12-25 15:26:17,284 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "GET /reports/pnl HTTP/1.1" 200 -
+2026-12-25 15:26:17,343 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:17,354 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:17,362 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:17,381 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:17,437 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:17,451 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:17,466 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:17] "GET /reports/api/pnl HTTP/1.1" 200 -
+2026-12-25 15:26:18,068 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /reports/customer HTTP/1.1" 200 -
+2026-12-25 15:26:18,135 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,157 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,161 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,178 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,266 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:18,274 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:18,274 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /reports/api/customer HTTP/1.1" 200 -
+2026-12-25 15:26:18,715 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /reports/supplier HTTP/1.1" 200 -
+2026-12-25 15:26:18,743 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,755 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,760 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,772 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:18,834 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:18,854 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:18,854 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:18] "GET /reports/api/supplier HTTP/1.1" 200 -
+2026-12-25 15:26:19,466 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "GET /reports/employee HTTP/1.1" 200 -
+2026-12-25 15:26:19,486 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:19,505 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:19,507 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:19,524 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:19,587 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:19,604 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:19,660 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:19] "GET /reports/api/employee HTTP/1.1" 200 -
+2026-12-25 15:26:20,209 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "GET /reports/delivery HTTP/1.1" 200 -
+2026-12-25 15:26:20,236 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:20,242 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:20,255 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:20,286 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:20,351 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:20,364 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "GET /reports/api/delivery HTTP/1.1" 200 -
+2026-12-25 15:26:20,372 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:20] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:27,379 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "GET /reports/customer HTTP/1.1" 200 -
+2026-12-25 15:26:27,412 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:27,439 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:27,446 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:27,458 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:27,541 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:27,548 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "GET /reports/api/customer HTTP/1.1" 200 -
+2026-12-25 15:26:27,556 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:27] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:28,844 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-25 15:26:28,863 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:28,885 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "[36mGET /static/js/reports_hub.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:28,887 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:28,904 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:28,965 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:28,972 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:28,998 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:28] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-25 15:26:35,557 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "GET /employees/logins HTTP/1.1" 200 -
+2026-12-25 15:26:35,584 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:35,598 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:35,660 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:35,756 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:35,806 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:35] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:37,284 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "GET /employees/activity HTTP/1.1" 200 -
+2026-12-25 15:26:37,326 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:37,350 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:37,367 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:37,432 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:37,482 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:37] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:44,106 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "GET /superadmin/ HTTP/1.1" 200 -
+2026-12-25 15:26:44,132 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-25 15:26:44,139 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-25 15:26:44,161 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-25 15:26:44,205 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:26:44,223 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:44] "[31m[1mGET /favicon.ico HTTP/1.1[0m" 403 -
+2026-12-25 15:26:54,211 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:26:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:04,197 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:14,201 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:24,199 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:24] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:34,213 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:34] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:44,229 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:44] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:27:54,198 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:27:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:04,213 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:14,219 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:24,199 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:24] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:34,212 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:34] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:44,225 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:44] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:28:54,205 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:28:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:04,203 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:14,226 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:24,203 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:24] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:34,204 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:34] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:44,207 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:44] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 15:29:54,395 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 15:29:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 18:24:25,211 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "[32mGET /auth/logout_auto HTTP/1.1[0m" 302 -
+2026-12-25 18:24:25,216 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "[32mGET /notifications/get_notifications HTTP/1.1[0m" 302 -
+2026-12-25 18:24:25,273 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "GET /auth/login?next=http://127.0.0.1:5000/notifications/get_notifications HTTP/1.1" 200 -
+2026-12-25 18:24:25,277 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "GET /auth/login?next=http://127.0.0.1:5000/auth/logout_auto HTTP/1.1" 200 -
+2026-12-25 18:24:25,324 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-25 18:24:25,383 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-25 18:24:25,579 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
+2026-12-25 18:24:25,611 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
+2026-12-25 19:25:18,956 [INFO] database: Initializing MySQL connection pool...

@@ -60,8 +60,13 @@ def create_app():
     def load_user(user_id):
         # We need a small wrapper class to integrate our existing dict-based 
         # MySQL models with Flask-Login's expected UserMixin interface.
-        from routes.auth import User, EmployeeUser
+        from routes.auth import User, EmployeeUser, DeveloperUser
         
+        if str(user_id).startswith('DEV_'):
+            dev_username = str(user_id)[4:]
+            if settings.DEV_LOGIN_ENABLED and settings.DEV_USERNAME and dev_username == settings.DEV_USERNAME:
+                return DeveloperUser(dev_username)
+            return None
         if str(user_id).startswith('EMP_'):
             from models.employee_model import EmployeeModel
             real_id = user_id.replace('EMP_', '')
@@ -89,6 +94,9 @@ def create_app():
     from routes.categories import categories_bp
     from routes.employees import employee_bp
     from routes.delivery import delivery_bp
+    from routes.superadmin import superadmin_bp
+    from routes.dev import dev_bp
+    from routes.branches import branches_bp
     from Invoice_scanner.controller import invoice_scanner_bp
     
     # Register Blueprints
@@ -107,6 +115,9 @@ def create_app():
     app.register_blueprint(categories_bp, url_prefix='/categories')
     app.register_blueprint(employee_bp, url_prefix='/employees')
     app.register_blueprint(delivery_bp, url_prefix='/delivery')
+    app.register_blueprint(superadmin_bp, url_prefix='/superadmin')
+    app.register_blueprint(dev_bp, url_prefix='/dev')
+    app.register_blueprint(branches_bp, url_prefix='/branches')
     app.register_blueprint(invoice_scanner_bp, url_prefix='/invoice-scanner')
     
     @app.route('/')
@@ -124,6 +135,14 @@ def create_app():
     @app.context_processor
     def inject_sidebar_menus():
         menus = [
+            {
+                "name": "Super Admin", "icon": "fas fa-user-shield", "module": "Super Admin", "submenus": [
+                    {"name": "Companies", "route": "superadmin.companies", "module": "Admin Management"},
+                    {"name": "Admin Management", "route": "superadmin.admins", "module": "Admin Management"},
+                    {"name": "Audit Oversight", "route": "superadmin.audit", "module": "System Oversight"},
+                    {"name": "Admin Permissions", "route": "dashboard.roles", "module": "Roles & Permissions"}
+                ]
+            },
             {"name": "Dashboard", "icon": "fas fa-chart-pie", "route": "dashboard.index", "module": "Dashboard", "submenus": []},
             {"name": "POS Billing", "icon": "fas fa-cash-register", "route": "billing.index", "module": "POS Billing", "submenus": []},
             {
@@ -190,6 +209,7 @@ def create_app():
             {
                 "name": "Settings", "icon": "fas fa-cog", "module": "Settings", "submenus": [
                     {"name": "Company Profile", "route": "settings.index", "module": "Company Profile"},
+                    {"name": "Branches / Locations", "route": "branches.index", "module": "Company Profile"},
                     {"name": "Invoice Settings", "route": "settings.invoice", "module": "Invoice Settings"},
                     {"name": "GST Settings", "route": "settings.gst", "module": "GST Settings"},
                     {"name": "Payment Gateway", "route": "settings.payment", "module": "Payment Gateway"},

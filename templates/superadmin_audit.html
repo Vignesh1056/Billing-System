@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Audit Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Audit Oversight</h1>
+        <p class="page-subtitle">Filter privileged actions across Super Admins, Admins, Developers, and staff.</p>
+    </div>
+</div>
+
+<div class="dashboard-card p-3 mb-3">
+    <form method="GET" action="{{ url_for('superadmin.audit') }}" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label text-xs">Actor Type</label>
+            <select name="actor_type" class="form-select form-select-sm">
+                <option value="">All Actors</option>
+                <option value="super_admin" {% if filters.actor_type == 'super_admin' %}selected{% endif %}>Super Admin</option>
+                <option value="admin" {% if filters.actor_type == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="developer" {% if filters.actor_type == 'developer' %}selected{% endif %}>Developer</option>
+                <option value="employee" {% if filters.actor_type == 'employee' %}selected{% endif %}>Employee</option>
+                <option value="user" {% if filters.actor_type == 'user' %}selected{% endif %}>User</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-xs">Username</label>
+            <input type="text" name="username" class="form-control form-control-sm" value="{{ filters.username }}" placeholder="e.g. admin">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label text-xs">Action Keyword</label>
+            <input type="text" name="keyword" class="form-control form-control-sm" value="{{ filters.keyword }}" placeholder="e.g. Void, Role, Login">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label text-xs">From Date</label>
+            <input type="date" name="start_date" class="form-control form-control-sm" value="{{ filters.start_date }}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label text-xs">To Date</label>
+            <input type="date" name="end_date" class="form-control form-control-sm" value="{{ filters.end_date }}">
+        </div>
+        <div class="col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="dashboard-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Timestamp</th>
+                    <th>Actor</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                    <th>IP</th>
+                    <th class="pe-3">OS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-xs text-muted tabular-nums ps-3 text-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '—' }}</td>
+                    <td class="fw-semibold text-sm">{{ log.username or 'System' }}</td>
+                    <td><span class="status-badge status-badge-neutral">{{ log.actor_type or 'user' }}</span></td>
+                    <td class="text-sm">{{ log.action }}</td>
+                    <td class="text-xs text-muted tabular-nums">{{ log.ip_address or '—' }}</td>
+                    <td class="text-xs text-muted pe-3">{{ log.os_info or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">No audit records match these filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

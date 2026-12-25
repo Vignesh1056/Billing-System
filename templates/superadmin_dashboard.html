@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Super Admin Oversight{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Super Admin Oversight</h1>
+        <p class="page-subtitle">Monitor Admin accounts, role policies, and privileged system activity.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('dashboard.roles') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-user-shield me-1"></i> Role Policies
+        </a>
+        <a href="{{ url_for('superadmin.admins') }}" class="btn btn-primary">
+            <i class="fas fa-users-cog me-1"></i> Manage Admins
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label">Active Admins</div>
+                    <div class="kpi-value">{{ metrics.active_admins }}</div>
+                </div>
+                <span class="card-icon-wrapper icon-chip-primary"><i class="fas fa-user-shield"></i></span>
+            </div>
+            <div class="kpi-meta">{{ metrics.total_admins }} total · {{ metrics.suspended_admins }} inactive/suspended</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label">Locked Accounts</div>
+                    <div class="kpi-value {% if metrics.locked_admins > 0 %}text-danger{% endif %}">{{ metrics.locked_admins }}</div>
+                </div>
+                <span class="card-icon-wrapper icon-chip-warning"><i class="fas fa-user-lock"></i></span>
+            </div>
+            <div class="kpi-meta">Admin accounts currently locked</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label">Audit Events Today</div>
+                    <div class="kpi-value">{{ metrics.events_today }}</div>
+                </div>
+                <span class="card-icon-wrapper icon-chip-neutral"><i class="fas fa-clipboard-list"></i></span>
+            </div>
+            <div class="kpi-meta">{{ metrics.failed_today }} failed login attempt(s)</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="kpi-label">System Roles</div>
+                    <div class="kpi-value">{{ metrics.roles_count }}</div>
+                </div>
+                <span class="card-icon-wrapper icon-chip-success"><i class="fas fa-key"></i></span>
+            </div>
+            <div class="kpi-meta">Admin role is editable by Super Admin</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--border-color) !important;">
+                <h6 class="fw-semibold mb-0">Admin Accounts</h6>
+                <a href="{{ url_for('superadmin.admins') }}" class="btn btn-sm btn-outline-secondary">Manage</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Admin</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in admins %}
+                        {% set is_locked = a.lock_expiry and a.lock_expiry > now %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold text-sm">{{ a.name or a.username }}</div>
+                                <div class="text-xs text-muted">{{ a.username }}</div>
+                            </td>
+                            <td>
+                                {% if is_locked %}
+                                    <span class="status-badge status-badge-danger">Locked</span>
+                                {% elif a.status == 'Active' %}
+                                    <span class="status-badge status-badge-success">Active</span>
+                                {% else %}
+                                    <span class="status-badge status-badge-warning">{{ a.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-xs text-muted tabular-nums">{{ a.last_login.strftime('%Y-%m-%d %H:%M') if a.last_login else 'Never' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No Admin accounts found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center px-3 px-md-4 py-3 border-bottom" style="border-color: var(--border-color) !important;">
+                <h6 class="fw-semibold mb-0">Recent Privileged &amp; System Activity</h6>
+                <a href="{{ url_for('superadmin.audit') }}" class="btn btn-sm btn-outline-secondary">Full Audit Log</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Time</th>
+                            <th>Actor</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_audits %}
+                        <tr>
+                            <td class="text-xs text-muted tabular-nums ps-3 text-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M') if log.created_at else '—' }}</td>
+                            <td class="text-sm">
+                                <span class="fw-medium">{{ log.username or 'System' }}</span>
+                                {% if log.actor_type %}
+                                <span class="status-badge status-badge-neutral ms-1">{{ log.actor_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-sm">{{ log.action }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">No audit events recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

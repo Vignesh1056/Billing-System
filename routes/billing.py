@@ -542,7 +542,7 @@ def returns():
 
 @billing_bp.route('/returns/initiate', methods=['GET', 'POST'])
 @login_required
-@permission_required('Sales & CRM', 'can_edit')
+@permission_required('Sales Returns', 'can_add')
 def initiate_return():
     from models.sales_return_model import SalesReturnModel
     if request.method == 'POST':
@@ -604,7 +604,15 @@ def initiate_return():
             flash(f"Failed to process return: {msg}", "danger")
             return redirect(url_for('billing.initiate_return'))
             
-    return render_template('sales_return_form.html')
+    from database import Database
+    recent_invoices = Database.fetch_all("""
+        SELECT s.invoice_number, s.grand_total, COALESCE(c.name, 'Walk-in') AS customer_name
+        FROM sales s
+        LEFT JOIN customers c ON c.id = s.customer_id
+        ORDER BY s.sale_date DESC, s.id DESC
+        LIMIT 50
+    """)
+    return render_template('sales_return_form.html', recent_invoices=recent_invoices)
 
 @billing_bp.route('/returns/<int:return_id>/approve', methods=['POST'])
 @login_required

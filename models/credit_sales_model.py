@@ -3,6 +3,7 @@ from decimal import Decimal
 import mysql.connector
 
 from database import Database
+from utils.tenant import scoped_where_sql, stamp_insert_tenant
 
 
 class CreditSalesModel:
@@ -84,6 +85,9 @@ class CreditSalesModel:
         )
         query += " AND s.grand_total - COALESCE(payment_totals.amount_paid, 0) > 0.01"
         params = list(cls._base_params())
+        tc, tp = scoped_where_sql("sales", alias="s", include_branch=True)
+        query += tc
+        params.extend(tp)
 
         if search:
             query += " AND (s.invoice_number LIKE %s OR c.name LIKE %s OR c.phone LIKE %s)"
@@ -125,7 +129,9 @@ class CreditSalesModel:
             verified_credit_where=cls._VERIFIED_CREDIT_WHERE
         )
         query += " AND s.grand_total - COALESCE(payment_totals.amount_paid, 0) > 0.01"
-        return Database.fetch_one(query, cls._base_params()) or {
+        tc, tp = scoped_where_sql("sales", alias="s", include_branch=True)
+        query += tc
+        return Database.fetch_one(query, tuple(cls._base_params()) + tuple(tp)) or {
             'total_credit_sales': 0,
             'total_amount_collected': 0,
             'total_outstanding_balance': 0,
@@ -153,6 +159,9 @@ class CreditSalesModel:
             verified_credit_where=cls._VERIFIED_CREDIT_WHERE
         )
         params = list(cls._base_params())
+        tc, tp = scoped_where_sql("sales", alias="s", include_branch=True)
+        query += tc
+        params.extend(tp)
         query += " AND s.id = %s"
         params.append(sale_id)
         if outstanding_only:
@@ -235,12 +244,13 @@ class CreditSalesModel:
             conn.autocommit = False
             cursor = conn.cursor(dictionary=True)
 
-            cursor.execute("""
+            stc, stp = scoped_where_sql("sales", include_branch=True)
+            cursor.execute(f"""
                 SELECT id, invoice_number, customer_id, grand_total, is_credit_sale, status
                 FROM sales
-                WHERE id = %s
+                WHERE id = %s{stc}
                 FOR UPDATE
-            """, (sale_id,))
+            """, (sale_id, *stp))
             sale = cursor.fetchone()
             if (not sale or sale['status'] == 'Voided'
                     or not sale['is_credit_sale'] or not sale['customer_id']):
@@ -283,12 +293,16 @@ class CreditSalesModel:
                 return False, "This invoice does not have a verified payment method."
 
             amount_column = payment_columns[payment_method]
-            cursor.execute(f"""
-                INSERT INTO payments (
-                    sale_id, payment_method, {amount_column}, total_paid,
-                    payment_status, idempotency_key
-                ) VALUES (%s, %s, %s, %s, 'Completed', %s)
-            """, (sale_id, payment_method, amount, amount, idempotency_key))
+            pay_cols, pay_vals = stamp_insert_tenant(
+                "payments",
+                ["sale_id", "payment_method", amount_column, "total_paid", "payment_status", "idempotency_key"],
+                [sale_id, payment_method, amount, amount, 'Completed', idempotency_key],
+                include_branch=True,
+            )
+            cursor.execute(
+                f"INSERT INTO payments ({', '.join(pay_cols)}) VALUES ({', '.join(['%s'] * len(pay_cols))})",
+                tuple(pay_vals),
+            )
             payment_id = cursor.lastrowid
 
             new_balance_due = balance_due - amount
@@ -303,16 +317,22 @@ class CreditSalesModel:
                     outstanding_balance = GREATEST(COALESCE(outstanding_balance, 0) - %s, 0)
                 WHERE id = %s
             """, (amount, amount, sale['customer_id']))
-            cursor.execute("""
-                INSERT INTO customer_ledgers (
-                    customer_id, transaction_type, amount, reference_sale_id, description
-                ) VALUES (%s, 'Payment', %s, %s, %s)
-            """, (
-                sale['customer_id'],
-                amount,
-                sale_id,
-                f"Credit payment received via {payment_method} for invoice {sale['invoice_number']}"
-            ))
+            cl_cols, cl_vals = stamp_insert_tenant(
+                "customer_ledgers",
+                ["customer_id", "transaction_type", "amount", "reference_sale_id", "description"],
+                [
+                    sale['customer_id'],
+                    'Payment',
+                    amount,
+                    sale_id,
+                    f"Credit payment received via {payment_method} for invoice {sale['invoice_number']}"
+                ],
+                include_branch=True,
+            )
+            cursor.execute(
+                f"INSERT INTO customer_ledgers ({', '.join(cl_cols)}) VALUES ({', '.join(['%s'] * len(cl_cols))})",
+                tuple(cl_vals),
+            )
 
             conn.commit()
             return True, payment_id

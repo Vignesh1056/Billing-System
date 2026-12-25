@@ -16,6 +16,15 @@ products_bp = Blueprint('products', __name__)
 
 from utils.decorators import permission_required
 
+def _safe_db_user_id():
+    if hasattr(current_user, 'real_id'):
+        return None
+    try:
+        return int(current_user.get_id())
+    except (TypeError, ValueError):
+        return None
+
+
 def safe_float(val, default=0.0):
     try: return float(val) if val else default
     except (ValueError, TypeError): return default
@@ -125,19 +134,26 @@ def add():
             discount=discount,
             expiry_date=expiry_date,
             product_image=product_image,
-            user_id=current_user.id if current_user else None
+            user_id=_safe_db_user_id()
         )
-        NotificationModel.create_for_admins(
-            title="Product Added",
-            message=f"New product '{name}' has been added to the inventory.",
-            type="success",
-            icon="fas fa-box",
-            action_url="/products"
-        )
+        try:
+            NotificationModel.create_for_admins(
+                title="Product Added",
+                message=f"New product '{name}' has been added to the inventory.",
+                type="success",
+                icon="fas fa-box",
+                action_url="/products"
+            )
+        except Exception as notify_err:
+            logger.warning(f"Product add notification skipped: {notify_err}")
         flash('Product added successfully!', 'success')
     except Exception as e:
         logger.error(f"Error adding product: {e}")
-        flash('Failed to add product. Please check inputs.', 'danger')
+        msg = str(e)
+        if 'Duplicate entry' in msg and 'barcode' in msg:
+            flash(f"Barcode '{barcode_val}' is already used by another product.", 'danger')
+        else:
+            flash(f'Failed to add product: {msg}', 'danger')
 
     return redirect(url_for('products.index'))
 
@@ -208,19 +224,26 @@ def edit(product_id):
             discount=discount,
             expiry_date=expiry_date,
             product_image=product_image,
-            user_id=current_user.id if current_user else None
+            user_id=_safe_db_user_id()
         )
-        NotificationModel.create_for_admins(
-            title="Product Updated",
-            message=f"Product '{name}' has been updated.",
-            type="info",
-            icon="fas fa-edit",
-            action_url="/products"
-        )
+        try:
+            NotificationModel.create_for_admins(
+                title="Product Updated",
+                message=f"Product '{name}' has been updated.",
+                type="info",
+                icon="fas fa-edit",
+                action_url="/products"
+            )
+        except Exception as notify_err:
+            logger.warning(f"Product edit notification skipped: {notify_err}")
         flash('Product updated successfully!', 'success')
     except Exception as e:
         logger.error(f"Error updating product: {e}")
-        flash('Failed to update product.', 'danger')
+        msg = str(e)
+        if 'Duplicate entry' in msg and 'barcode' in msg:
+            flash(f"Barcode '{barcode_val}' is already used by another product.", 'danger')
+        else:
+            flash(f'Failed to update product: {msg}', 'danger')
 
     return redirect(url_for('products.index'))
 
@@ -262,9 +285,12 @@ def units():
 @permission_required('Inventory & Catalog', 'can_view')
 def adjustment():
         from database import Database
-        rows = Database.fetch_all("""
+        cols_rows = Database.fetch_all("SHOW COLUMNS FROM `stock_adjustments`")
+        cols = {r['Field'] for r in cols_rows if 'Field' in r}
+        status_expr = "COALESCE(sa.approval_status, 'Approved')" if 'approval_status' in cols else "'Approved'"
+        rows = Database.fetch_all(f"""
             SELECT sa.id, p.name AS product_name, sa.adjustment_type, sa.quantity,
-                   sa.reason, sa.approval_status
+                   sa.reason, {status_expr} AS approval_status
             FROM stock_adjustments sa
             JOIN products p ON p.id = sa.product_id
             ORDER BY sa.created_at DESC
@@ -278,15 +304,17 @@ def adjustment():
                 'status': row['approval_status'],
             }
         } for row in rows]
+        products_list = ProductModel.get_all_products()
         return render_template(
             'generic_crud.html',
             module_title='Stock Adjustment',
             module_id='products_adjustment',
             fields=[
-                {'name': 'product', 'label': 'Product Name', 'type': 'text'},
+                {'name': 'product', 'label': 'Product', 'type': 'text'},
                 {'name': 'qty', 'label': 'Adjustment Qty (+ or -)', 'type': 'number'},
                 {'name': 'reason', 'label': 'Reason', 'type': 'text'},
                 {'name': 'status', 'label': 'Approval Status', 'type': 'text'}
             ],
-            records=records
+            records=records,
+            products_list=products_list
         )

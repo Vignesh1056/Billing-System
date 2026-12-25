@@ -167,9 +167,15 @@
                 <!-- Fields injected via JS based on selected method -->
             </div>
             
+            {% if current_user.has_permission('Purchases', 'can_add') %}
             <button type="button" class="btn btn-primary w-100 py-3 fw-bold shadow-sm" id="btn_save_purchase" onclick="savePurchase()">
                 <i class="fas fa-check-circle me-2"></i> Save Purchase
             </button>
+            {% else %}
+            <button type="button" class="btn btn-secondary w-100 py-2" id="btn_save_purchase" disabled>
+                <i class="fas fa-lock me-2"></i> No Permission to Save Purchases
+            </button>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -627,11 +633,16 @@
                     type: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(payload)
+                }).catch(xhr => {
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message)
+                        || (xhr.status === 403 ? 'Permission denied: you need Purchases (Add) permission.' : 'Failed to save purchase.');
+                    Swal.showValidationMessage(msg);
+                    return false;
                 });
             },
             allowOutsideClick: () => !Swal.isLoading()
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed && result.value) {
                 if (result.value.success) {
                     Swal.fire({
                         title: 'Purchase Successful!',
@@ -644,8 +655,6 @@
                     Swal.fire('Error', result.value.message, 'error');
                 }
             }
-        }).catch(err => {
-            Swal.fire('Error', 'Failed to save purchase.', 'error');
         });
     }
 

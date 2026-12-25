@@ -61,3 +61,12 @@ COLOR_TEXT_LIGHT = "#1e1e1e"
 
 # Inactivity Timeout (in minutes)
 AUTO_LOGOUT_MINUTES = 30
+
+# Developer Diagnostics Login (disabled by default — configure via .env only)
+DEV_LOGIN_ENABLED = os.getenv("DEV_LOGIN_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+DEV_USERNAME = os.getenv("DEV_USERNAME", "").strip()
+DEV_PASSWORD_HASH = os.getenv("DEV_PASSWORD_HASH", "").strip()
+DEV_ALLOWED_IPS = [
+    ip.strip() for ip in os.getenv("DEV_ALLOWED_IPS", "").split(",") if ip.strip()
+]
+DEV_SESSION_MINUTES = int(os.getenv("DEV_SESSION_MINUTES", 15))

@@ -1,150 +1,188 @@
-# RAM SUBASH Billing & Inventory System
+# Billing & Inventory Management System
 
-A production-ready Enterprise Billing, Point of Sale (POS), and Inventory Management System built with Python and CustomTkinter, designed with a professional Model-View-Controller (MVC) architecture.
-
-## 🌟 Features
-- **Modern UI**: Dark/Light themed intuitive UI using CustomTkinter.
-- **Role-Based Access Control**: Secure logins for Admin, Staff, and Cashier with `bcrypt` hashed passwords and session management.
-- **Inventory Management**: Track stock levels, low-stock alerts, damaged goods tracking.
-- **Point of Sale (POS)**: Robust barcode-enabled billing interface supporting discounts, multi-tier GST (CGST/SGST), and split payments.
-- **Supply Chain**: Manage Supplier details and track purchase intake history.
-- **Customer CRM**: Maintain customer profiles, track outstanding balances, and purchase history.
-- **Comprehensive Reporting**: Excel exports and PDF generations for Sales, Inventory Valuation, and Analytics.
-- **Data Security**: Secure MySQL backend with prepared statements to prevent SQL injection, and built-in database backup/restore functionality.
-
-## 🛠️ Technology Stack
-- **Frontend**: Python 3.13, CustomTkinter, Tkinter
-- **Backend**: Python 
-- **Database**: MySQL (XAMPP / phpMyAdmin)
-- **Dependencies**: `mysql-connector-python`, `bcrypt`, `reportlab`, `openpyxl`, `python-barcode`, `pillow`, `qrcode`
+A professional Flask + MySQL Billing, Point of Sale (POS), Inventory, HR, Delivery, and Reporting web application with role-based access control (RBAC), Super Admin oversight, isolated Developer Diagnostics, and multi-company / multi-branch (location) support.
 
 ---
 
-## 🚀 How to Run the Project
+## Features
 
-Follow these steps to set up and run the application on your local machine:
+- **POS Billing & Checkout**: Barcode scanning, product search, discounts, GST calculation, split/Razorpay payments, credit sales, invoice printing/PDF, and invoice voiding (permission-gated).
+- **Inventory & Purchases**: Products, categories, brands, units, suppliers, purchase orders with approval workflow, purchase returns, and stock adjustments with approval workflow.
+- **Sales & CRM**: Customers, sales history, sales returns (supports archived/deleted products), quotations, and credit sales collections with payment history and receipts.
+- **Delivery & Logistics**: Delivery creation (blocks duplicate active deliveries and excludes voided/cancelled invoices), driver assignment, dispatch/status tracking, and delivery history.
+- **Human Resources**: Employee directory, attendance, leave requests & approvals, payroll generation, salary setup, login history, and activity logs.
+- **Reports Hub (`/reports/hub`)**: Unified 10-section reporting hub (Dashboard, Sales, Purchases, Stock, GST, Profit & Loss, Customers, Suppliers, Employees, Delivery) with charts, filters, search, sorting, pagination, branch filter, and CSV/Excel/PDF exports.
+- **Invoice Scanner**: Automated invoice extraction using PaddleOCR with optional local Ollama LLM fallback.
+- **Multi-Company & Multi-Branch**: Single MySQL database isolated by `company_id` with location-level `branch_id` differentiation and branch-locked user support.
+- **Role-Based Access Control**: Granular module permissions (`can_view`, `can_add`, `can_edit`, `can_delete`, `can_void`, `can_approve`, `can_view_all`, `can_view_cost`) with calm View-Only banners and disabled write controls for read-only roles.
+- **Super Admin Panel**: Separate oversight tier managing companies (onboarding + HQ branch + initial Admin), Admin accounts, audit logs, and `Admin` role permissions only.
+- **Developer Diagnostics (`/dev/login`)**: Isolated `.env`-configured read-only console (`/dev/console`) for health, logs, schema, and security inspection (disabled by default).
+- **Security & Operations**: `bcrypt` password hashing, CSRF protection, rate limiting, brute-force account lockout, prepared SQL statements, and database backup/restore.
+
+---
+
+## Technology Stack
+
+- **Backend**: Python 3.12, Flask, Flask-Login, Flask-WTF, Flask-Limiter
+- **Frontend**: HTML5, Jinja2, Bootstrap 5, Chart.js, DataTables, SweetAlert2 (Light/Dark theme)
+- **Database**: MySQL (XAMPP / phpMyAdmin)
+- **Key Dependencies**: `mysql-connector-python`, `bcrypt`, `reportlab`, `openpyxl`, `python-barcode`, `pillow`, `qrcode`, `razorpay`, `paddleocr`
+
+---
+
+## How to Run the Project
 
 ### 1. Prerequisites
-- **Python 3.12**: This project requires exactly Python 3.12 (PaddleOCR 2.7.3 does not support 3.13+). Ensure it is installed and on your PATH.
-- **XAMPP**: Download and install XAMPP to run the local MySQL database server.
+- **Python 3.12** (required for PaddleOCR 2.7.3 compatibility).
+- **XAMPP** (or any local MySQL server).
 
-### 2. Setup the Database
-1. Open the **XAMPP Control Panel**.
-2. Click **Start** next to the **MySQL** module (and Apache if you wish to use phpMyAdmin).
-3. Open your browser and go to `http://localhost/phpmyadmin/`.
-4. Click on **New** in the left sidebar and create a database named exactly: `billing_system_db`.
-5. Click on the newly created `billing_system_db`, then navigate to the **Import** tab at the top.
-6. Click **Choose File** and select the `billing_system_db.sql` file located in the `database/` folder of this project.
-7. Click **Import** at the bottom to execute the script. This will create all necessary tables and insert default seed data.
-
-For an existing installation, run the HR migration after updating the application:
-
-```powershell
-python run_migrations_hr.py
-```
-
-This adds unique keys to prevent duplicate employee IDs, attendance records for an employee/date, and payroll records for an employee/pay period. It also normalizes legacy `Unpaid` payroll statuses to `Pending`. If duplicate data already exists, the migration stops and reports that it must be reviewed first; it does not delete records.
-
-For an existing installation, create the delivery table after the application update:
-
-```powershell
-python run_migrations_delivery.py
-```
-
-The migration creates the delivery records table with a unique delivery-number constraint and links deliveries to existing invoices, customers, and employees.
-
-### 3. Create a Virtual Environment
-The OCR stack requires exact pinned versions that conflict with system-wide packages. 
-
+### 2. Create Virtual Environment & Install Dependencies
 ```powershell
 python -m venv .venv
-```
-
-Then allow script execution (one-time, PowerShell only):
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-```
-
-### 4. Install Python Dependencies
-Activate the virtual environment, then install in two steps:
-
-```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser  # one-time, PowerShell
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-After the install completes, run this **mandatory force-reinstall** step. `paddleocr`'s dependency `pdf2docx` overwrites the pinned numpy and opencv versions — this restores them:
-
+If using PaddleOCR, restore pinned numpy/scipy/opencv versions overwritten by `pdf2docx`:
 ```powershell
 pip install --force-reinstall --no-deps numpy==1.26.4 scipy==1.11.4 opencv-python==4.6.0.66 opencv-contrib-python==4.6.0.66
 ```
 
-For an existing installation, run the credit-sales migration once after updating:
+### 3. Configure Environment Variables (`.env`)
+Copy `.env.example` to `.env` and fill in your local values (never commit `.env`):
 
-```powershell
-python migrate_credit_sales.py
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_PORT=3306
+DB_NAME=billing_system_db_v2
+
+SECRET_KEY=replace_with_a_long_random_secret_key
+FLASK_ENV=development
+FLASK_DEBUG=0
+
+# Optional Razorpay keys
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+
+# Optional Ollama fallback for Invoice Scanner
+OLLAMA_MODEL=qwen2.5:3b-instruct
+OLLAMA_URL=http://localhost:11434
+OLLAMA_TIMEOUT=120
+
+# Developer Diagnostics Login (disabled by default — returns 404)
+DEV_LOGIN_ENABLED=false
+DEV_USERNAME=
+DEV_PASSWORD_HASH=
+DEV_ALLOWED_IPS=127.0.0.1,::1
+DEV_SESSION_MINUTES=15
 ```
 
-This adds credit-sale flags and due dates to `sales`, plus a unique idempotency key to `payments` for duplicate-collection protection. Existing customer invoices with a recognized payment method and verified outstanding balance receive a due date 30 days after the invoice date; financial amounts and payment records are preserved.
+### 4. Set Up Database & Run Migrations
+1. Start **MySQL** in XAMPP and import the base SQL schema into `billing_system_db_v2` (matching `DB_NAME` in `.env`).
+2. Run the idempotent migrations in order:
 
-### 5. Set Up Ollama (Local LLM — required for Invoice Scanner)
+```powershell
+# RBAC roles and permissions
+.venv\Scripts\python.exe run_migrations_rbac.py
 
-The Invoice Scanner uses a local LLM via [Ollama](https://ollama.com) as a fallback when regex extraction is incomplete. Without it, scans still work but accuracy on complex invoices is lower.
+# Super Admin role level, strict Admin defaults, and audit actor types
+.venv\Scripts\python.exe run_migrations_superadmin.py
 
-1. Download and install Ollama from **https://ollama.com/download**
-2. After installation, pull the required model:
+# HR unique keys (employees, attendance, payroll)
+.venv\Scripts\python.exe run_migrations_hr.py
+
+# Delivery table and legacy column upgrades (invoice_id, customer_id, driver_id, delivery_proof)
+.venv\Scripts\python.exe run_migrations_delivery.py
+
+# Credit sales & payment idempotency
+.venv\Scripts\python.exe migrate_credit_sales.py
+
+# Multi-company & multi-branch tables and company_id / branch_id columns
+.venv\Scripts\python.exe run_migrations_multitenant.py
+```
+
+### 5. Set Up Super Admin Account
+Run the interactive helper to create a Super Admin account (strictly `role_level = 90`, `is_protected = 1`):
+
+```powershell
+.venv\Scripts\python.exe run_migrations_superadmin.py --create-superadmin
+```
+
+Additional flags on `run_migrations_superadmin.py`:
+- `--keep-admin-perms`: keep existing `Admin` role permissions instead of resetting `Admin` to view-only.
+- `--hash-dev-password`: generate a 60-character `bcrypt` hash for `DEV_PASSWORD_HASH`.
+
+### 6. Set Up Developer Diagnostics Login (Optional)
+Developer login is **never stored in the database** and returns **404** when disabled.
+
+1. Generate a bcrypt password hash:
    ```powershell
-   ollama pull qwen2.5:3b-instruct
+   .venv\Scripts\python.exe run_migrations_superadmin.py --hash-dev-password
    ```
-3. Ollama runs as a background service automatically. Verify it is running at:
+2. Add the settings to `.env` — **wrap the 60-character bcrypt hash in single quotes** so `python-dotenv` does not interpret `$` characters:
+   ```env
+   DEV_LOGIN_ENABLED=true
+   DEV_USERNAME=your_dev_username
+   DEV_PASSWORD_HASH='$2b$12$...all_60_characters...'
+   DEV_ALLOWED_IPS=127.0.0.1,::1
+   DEV_SESSION_MINUTES=15
    ```
-   http://localhost:11434
-   ```
+3. Restart Flask and sign in at `http://127.0.0.1:5000/dev/login`.
+   - Provides read-only health, log tail, schema summary, and security configuration views at `/dev/console`.
+   - Strictly isolated from business, Super Admin, and report routes.
+   - Rate-limited with short session timeout (`DEV_SESSION_MINUTES`).
+   - Disable again (`DEV_LOGIN_ENABLED=false`) when not actively debugging.
 
-> The model and URL can be overridden via environment variables in `.env`:
-> ```
-> OLLAMA_MODEL=qwen2.5:3b-instruct
-> OLLAMA_URL=http://localhost:11434
-> OLLAMA_TIMEOUT=120
-> ```
-> If Ollama is not running, the scanner falls back to regex-only extraction and marks results as **Review**.
+### 7. Set Up Ollama (Optional — Invoice Scanner LLM Fallback)
+```powershell
+ollama pull qwen2.5:3b-instruct
+```
+If Ollama is not running, the scanner falls back to regex extraction and marks results for review.
 
-### 6. Run the Application
-With the virtual environment active (`(.venv)` shown in your prompt):
+### 8. Run the Application
+```powershell
+.venv\Scripts\python.exe app.py
+```
+The server starts at `http://127.0.0.1:5000`.
+
+---
+
+## Roles & Access Model
+
+| Role | Responsibility |
+| --- | --- |
+| **Developer** (`/dev/login`) | Isolated read-only diagnostics console (`.env`-backed, disabled by default). |
+| **Super Admin** (`/superadmin/admins`) | Only **Companies** (onboard company + HQ branch + initial Admin), **Admin Management** (create, edit, suspend/deactivate, unlock, reset password), **Audit Oversight**, and **Admin Permissions** (edits only the `Admin` role). |
+| **Admin** | **View-only** by default across business, HR, settings, and report modules (shows View-Only banner and disables write buttons). Super Admin can adjust `Admin` role permissions as needed. |
+| **Manager** | Full day-to-day operational, HR, and Company Profile access (`View / Add / Edit / Delete`), `Void` on POS Billing, `Approve` on Purchases / Sales Returns / Stock Adjustments, `View / Edit` on Settings & Backup, and `View` on all Reports/Logs. No Super Admin or Roles & Permissions access. |
+| **Accountant** | View-only on financial/business modules and reports, plus `Add / Edit` on **Credit Sales** collections. |
+| **Billing Staff** | **POS Billing**, **Customers**, **Sales Returns** (create), plus view-only on catalog, sales history, sales reports, and delivery (no cost prices). |
+| **Inventory Staff** | **Products, Categories, Brands, Units, Suppliers, Purchases, Stock Adjustment** (create/edit, no approve/delete), plus Stock & Purchase Reports. |
+| **Delivery Staff** | Employee login (`employees` table) restricted to **assigned deliveries** only (no cost prices). |
+
+> **Note:** Remember to deactivate or delete any temporary verification accounts before deploying to production.
+
+---
+
+## Running Tests
 
 ```powershell
-python main.py
+.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-> **Every time you open a new terminal**, activate the venv first:
-> ```powershell
-> .venv\Scripts\activate
-> python main.py
-> ```
-
-### 6. Default Login Credentials
-The system comes pre-configured with an Administrator account:
-- **Username**: `admin`
-- **Password**: `admin123`
-
-*(Note: You can add Cashiers and Staff from the 'Users' tab inside the application after logging in).*
-
 ---
 
-## 📂 Folder Structure
-The project is strictly organized using MVC principles for maximum scalability:
+## Project Structure
 
-- `models/`: Contains all database interactions and SQL queries (`ProductModel`, `SaleModel`, etc.)
-- `views/`: Contains UI components and screens (`BillingView`, `InventoryView`, etc.)
-- `controllers/`: Handles business logic and bridging between views and models (`BillingController`, `AuthController`, etc.)
-- `utils/`: Helper scripts for logging, barcode generation, PDFs, Excel exports, and backup/restore logic.
-- `database/`: Contains the master SQL initialization script.
-- `config/`: Contains global settings (`settings.py`).
-- `main.py`: The application entry point.
-
----
-
-## ⚠️ Notes for Production
-- **Database Backups**: Always perform periodic backups using the Settings panel within the app.
-- **Dependencies**: If you encounter issues with PDF rendering, make sure you have the exact version of `reportlab` installed as specified in `requirements.txt`.
-- **Logs**: Any errors encountered during runtime are logged dynamically inside the `logs/` directory for easy debugging.
+- `app.py` — Flask app factory, blueprint registration, sidebar menu, security headers, error handlers.
+- `config/` — Environment-backed settings (`settings.py`).
+- `models/` — Database models (`company_model`, `tenant_model`, `user_model`, `employee_model`, `product_model`, `sale_model`, `purchase_model`, `delivery_model`, `report_model`, `credit_sales_model`, `sales_return_model`, `hr_model`, `payroll_model`, etc.).
+- `routes/` — Flask blueprints (`auth`, `superadmin`, `dev`, `dashboard`, `billing`, `products`, `categories`, `customers`, `suppliers`, `purchases`, `delivery`, `employees`, `reports`, `branches`, `settings`, `generic`, `notifications`, `profile`, `invoice_scanner`).
+- `templates/` — Jinja2 HTML templates (including reusable `_view_only.html` banner macro).
+- `static/` — CSS, JavaScript (`main.js`, `reports_hub.js`, etc.), and generated/uploaded assets.
+- `utils/` — RBAC (`rbac.py`), decorators, multi-tenant scoping (`tenant.py`), cost redaction (`costs.py`), exports (`export.py`), PDF/WhatsApp/logging helpers.
+- `tests/` — Unit tests for multi-tenancy, privileged access, reports, and credit sales.
+- `logs/` — Runtime logs (`system.log`).

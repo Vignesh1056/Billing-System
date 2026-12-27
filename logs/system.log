@@ -16030,3 +16030,43 @@ jinja2.exceptions.UndefinedError: 'current_user' is undefined
 2026-12-27 12:45:14,666 [INFO] database: Initializing MySQL connection pool...
 2026-12-27 12:45:14,693 [INFO] database: Database connection pool initialized successfully.
 2026-12-27 12:45:58,058 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:45:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:09:44,686 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 13:09:44,804 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 13:09:44,804 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 13:09:44,804 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 13:09:44,826 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 13:09:46,138 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-27 13:09:46,138 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-27 13:09:46,505 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-27 13:09:46,505 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-27 13:09:47,847 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:47] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-27 13:09:48,045 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:48] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 13:09:48,087 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 13:09:48,089 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 13:09:48,114 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:48] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 13:09:48,314 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:09:58,047 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:09:58,290 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:09:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:10:00,225 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:00] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-27 13:10:00,239 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:00] "GET /auth/login HTTP/1.1" 200 -
+2026-12-27 13:10:00,264 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:00] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 13:10:00,309 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:00] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 13:10:26,177 [INFO] auth_route: User manager_test logged in successfully.
+2026-12-27 13:10:26,180 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-27 13:10:26,209 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 13:10:26,243 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 13:10:26,243 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 13:10:26,261 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 13:10:26,301 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:26] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:10:29,826 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "GET /billing/ HTTP/1.1" 200 -
+2026-12-27 13:10:29,851 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 13:10:29,860 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 13:10:29,868 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "[36mGET /static/js/billing_customer.js HTTP/1.1[0m" 304 -
+2026-12-27 13:10:29,886 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 13:10:29,996 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 13:10:35,425 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:35] "GET /employees/ HTTP/1.1" 200 -
+2026-12-27 13:10:35,438 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:35] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 13:10:35,448 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:35] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 13:10:35,471 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:35] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 13:10:35,514 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 13:10:35] "GET /notifications/get_notifications HTTP/1.1" 200 -

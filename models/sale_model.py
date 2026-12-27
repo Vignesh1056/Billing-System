@@ -249,8 +249,9 @@ class SaleModel:
         """Fetches line items of a sales invoice. Uses LEFT JOIN so deleted products don't break invoice print."""
         query = """
             SELECT si.*,
-                COALESCE(si.product_name, p.name, 'Deleted Product') as product_name,
-                COALESCE(si.hsn_code, p.hsn_code, '') as hsn_code
+                COALESCE(NULLIF(si.product_name, ''), p.name, 'Deleted Product') as product_name,
+                COALESCE(NULLIF(si.hsn_code, ''), p.hsn_code, '') as hsn_code,
+                COALESCE(p.is_active, 0) as product_is_active
             FROM sale_items si
             LEFT JOIN products p ON si.product_id = p.id
             WHERE si.sale_id = %s

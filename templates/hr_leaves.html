@@ -3,6 +3,10 @@
 {% block title %}Leave Management{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Leave Management', 'can_add') and not current_user.has_permission('Leave Management', 'can_edit') and not current_user.has_permission('Leave Management', 'can_delete') %}
+{{ vo.banner('Leave Management') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="fw-bold mb-1">Leave Management</h4>
@@ -10,7 +14,7 @@
     </div>
 </div>
 
-{% if current_user.has_permission('Human Resources', 'can_add') %}
+{% if current_user.has_permission('Leave Management', 'can_add') %}
 <div class="dashboard-card p-3 mb-4">
     <h6 class="fw-bold mb-3">Record Leave Request</h6>
     {% if employees %}
@@ -83,7 +87,7 @@
                         {% endif %}
                     </td>
                     <td class="text-end">
-                        {% if record.status == 'Pending' and current_user.has_permission('Human Resources', 'can_edit') %}
+                        {% if record.status == 'Pending' and current_user.has_permission('Leave Management', 'can_edit') %}
                         <form class="d-inline" action="{{ url_for('employees.update_leave_status', id=record.id) }}" method="POST">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="status" value="Approved">
@@ -95,7 +99,7 @@
                             <button class="btn btn-sm btn-outline-warning" type="submit" title="Reject"><i class="fas fa-times"></i></button>
                         </form>
                         {% endif %}
-                        {% if current_user.has_permission('Human Resources', 'can_delete') %}
+                        {% if current_user.has_permission('Leave Management', 'can_delete') %}
                         <form class="d-inline" action="{{ url_for('employees.delete_leave', id=record.id) }}" method="POST" onsubmit="return confirm('Delete this leave request?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="fas fa-trash"></i></button>

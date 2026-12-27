@@ -3,15 +3,23 @@
 {% block title %}Products Management{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
 {% set can_add_product = current_user.has_permission('Products', 'can_add') %}
 {% set can_edit_product = current_user.has_permission('Products', 'can_edit') %}
 {% set can_delete_product = current_user.has_permission('Products', 'can_delete') %}
 {% set can_view_product_cost = current_user.has_permission('Products', 'can_view_cost') %}
+{% if not can_add_product and not can_edit_product and not can_delete_product %}
+{{ vo.banner('Products') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Products Catalog</h4>
     {% if can_add_product %}
     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addProductModal">
         <i class="fas fa-plus me-2"></i> Add Product
+    </button>
+    {% else %}
+    <button class="btn btn-outline-secondary" disabled title="View-only: Products (Add) permission required">
+        <i class="fas fa-lock me-2"></i> View-Only
     </button>
     {% endif %}
 </div>
@@ -320,26 +328,41 @@
 <script>
     document.addEventListener('click', function(e) {
         const editBtn = e.target.closest('.btn-edit-product');
-        if (editBtn && document.getElementById('editProductForm')) {
+        if (editBtn) {
+            const modalEl = document.getElementById('editProductModal');
+            const formEl = document.getElementById('editProductForm');
+            if (!modalEl || !formEl) return;
             const d = editBtn.dataset;
-            document.getElementById('edit_name').value = d.name;
-            document.getElementById('edit_category').value = d.category || '';
-            document.getElementById('edit_barcode').value = d.barcode || '';
-            const purchaseInput = document.getElementById('edit_purchase');
-            if (purchaseInput) purchaseInput.value = d.purchase;
-            document.getElementById('edit_selling').value = d.selling;
-            document.getElementById('edit_mrp').value = d.mrp;
-            document.getElementById('edit_gst').value = parseFloat(d.gst).toFixed(2);
-            document.getElementById('edit_hsn').value = d.hsn || '';
-            document.getElementById('edit_unit').value = d.unit || 'pcs';
-            document.getElementById('edit_discount').value = d.discount;
-            document.getElementById('edit_expiry').value = d.expiry || '';
-            document.getElementById('edit_stock').value = d.stock;
-            document.getElementById('edit_min').value = d.min;
-            document.getElementById('editProductForm').action = `/products/edit/${d.id}`;
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('editProductModal')).show();
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val !== undefined && val !== null ? val : '';
+            };
+            const gstNum = parseFloat(d.gst);
+            const gstVal = Number.isFinite(gstNum) ? gstNum.toFixed(2) : '0.00';
+            setVal('edit_name', d.name || '');
+            setVal('edit_category', d.category || '');
+            setVal('edit_barcode', d.barcode || '');
+            setVal('edit_purchase', d.purchase !== undefined ? d.purchase : '');
+            setVal('edit_selling', d.selling !== undefined ? d.selling : '0');
+            setVal('edit_mrp', d.mrp !== undefined ? d.mrp : '0');
+            setVal('edit_gst', gstVal);
+            setVal('edit_hsn', d.hsn || '');
+            setVal('edit_unit', d.unit || 'pcs');
+            setVal('edit_discount', d.discount !== undefined ? d.discount : '0');
+            setVal('edit_expiry', d.expiry || '');
+            setVal('edit_stock', d.stock !== undefined ? d.stock : '0');
+            setVal('edit_min', d.min !== undefined ? d.min : '5');
+            formEl.action = `/products/edit/${d.id}`;
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
     });
+
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) return meta.content;
+        const input = document.querySelector('[name=csrf_token]');
+        return input ? input.value : '';
+    }
 
     document.addEventListener('click', function(e) {
         const delBtn = e.target.closest('.btn-delete-product');
@@ -359,15 +382,22 @@
                     $.ajax({
                         url: `/products/delete/${id}`,
                         type: 'POST',
-                        headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value},
+                        headers: {'X-CSRFToken': getCsrfToken()},
                         success: function(response) {
                             if(response.success) {
                                 Swal.fire('Deleted!', response.message, 'success').then(() => { location.reload(); });
                             } else {
-                                Swal.fire('Error', response.message, 'error');
+                                Swal.fire('Error', response.message || 'Failed to delete product.', 'error');
                             }
                         },
-                        error: function() { Swal.fire('Error', 'Server error occurred.', 'error'); }
+                        error: function(xhr) {
+                            if (xhr.status === 403) {
+                                window.showViewOnlyNotice(xhr.responseJSON && xhr.responseJSON.message);
+                                return;
+                            }
+                            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Server error occurred.';
+                            Swal.fire('Error', msg, 'error');
+                        }
                     });
                 }
             });

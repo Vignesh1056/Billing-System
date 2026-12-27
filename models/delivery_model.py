@@ -74,18 +74,29 @@ class DeliveryModel:
         return f'DEL-{date_prefix}-{next_number:03d}'
 
     @staticmethod
-    def get_invoices():
+    def get_invoices(exclude_active_deliveries=False):
         tc, tp = scoped_where_sql("sales", alias="s", include_branch=True)
+        active_filter = ""
+        active_params = []
+        if exclude_active_deliveries:
+            dtc, dtp = scoped_where_sql("deliveries", alias="d", include_branch=True)
+            active_filter = (
+                " AND NOT EXISTS ("
+                "SELECT 1 FROM deliveries d "
+                f"WHERE d.invoice_id = s.id AND d.status IN ('Pending', 'Out for Delivery'){dtc}"
+                ")"
+            )
+            active_params = list(dtp)
         return Database.fetch_all(
             f"""
             SELECT s.id, s.invoice_number, s.grand_total AS amount,
                    s.customer_id, c.name AS customer_name, c.phone, c.address
             FROM sales s
             LEFT JOIN customers c ON c.id = s.customer_id
-            WHERE 1=1{tc}
+            WHERE UPPER(COALESCE(s.status, '')) NOT IN ('VOIDED', 'VOID', 'CANCELLED'){tc}{active_filter}
             ORDER BY s.sale_date DESC, s.id DESC
             """,
-            tuple(tp),
+            tuple(tp) + tuple(active_params),
         )
 
     @staticmethod
@@ -248,7 +259,7 @@ class DeliveryModel:
         stc, stp = scoped_where_sql("sales", alias="s", include_branch=True)
         invoice = Database.fetch_one(
             f"""
-            SELECT s.id, s.customer_id, s.grand_total AS amount,
+            SELECT s.id, s.customer_id, s.grand_total AS amount, s.status,
                    c.name AS customer_name, c.phone, c.address
             FROM sales s
             LEFT JOIN customers c ON c.id = s.customer_id
@@ -258,6 +269,22 @@ class DeliveryModel:
         )
         if not invoice:
             raise ValueError('Select a valid invoice.')
+        if (invoice.get('status') or '').strip().upper() in ('VOIDED', 'VOID', 'CANCELLED'):
+            raise ValueError('Cannot create a delivery for a voided or cancelled invoice.')
+
+        dtc, dtp = scoped_where_sql("deliveries", include_branch=True)
+        existing_active = Database.fetch_one(
+            f"""
+            SELECT delivery_number FROM deliveries
+            WHERE invoice_id = %s AND status IN ('Pending', 'Out for Delivery'){dtc}
+            LIMIT 1
+            """,
+            (invoice_id, *dtp)
+        )
+        if existing_active:
+            raise ValueError(
+                f"An active delivery ({existing_active['delivery_number']}) already exists for this invoice."
+            )
 
         if driver_id and not cls.is_active_delivery_staff(driver_id):
             raise ValueError('Select an active delivery staff member.')
@@ -313,7 +340,7 @@ class DeliveryModel:
         stc, stp = scoped_where_sql("sales", alias="s", include_branch=True)
         invoice = Database.fetch_one(
             f"""
-            SELECT s.id, s.customer_id, s.grand_total AS amount,
+            SELECT s.id, s.customer_id, s.grand_total AS amount, s.status,
                    c.name AS customer_name, c.phone, c.address
             FROM sales s
             LEFT JOIN customers c ON c.id = s.customer_id
@@ -323,6 +350,21 @@ class DeliveryModel:
         )
         if not invoice:
             raise ValueError('Select a valid invoice.')
+        if (invoice.get('status') or '').strip().upper() in ('VOIDED', 'VOID', 'CANCELLED'):
+            raise ValueError('Cannot assign a delivery to a voided or cancelled invoice.')
+
+        existing_active = Database.fetch_one(
+            f"""
+            SELECT delivery_number FROM deliveries
+            WHERE invoice_id = %s AND id != %s AND status IN ('Pending', 'Out for Delivery'){dtc}
+            LIMIT 1
+            """,
+            (invoice_id, delivery_id, *dtp)
+        )
+        if existing_active:
+            raise ValueError(
+                f"Another active delivery ({existing_active['delivery_number']}) already exists for this invoice."
+            )
         if driver_id and not cls.is_active_delivery_staff(driver_id):
             raise ValueError('Select an active delivery staff member.')
 

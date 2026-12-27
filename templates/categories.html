@@ -3,11 +3,24 @@
 {% block title %}Categories{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% set can_add_cat = current_user.has_permission('Categories', 'can_add') %}
+{% set can_edit_cat = current_user.has_permission('Categories', 'can_edit') %}
+{% set can_delete_cat = current_user.has_permission('Categories', 'can_delete') %}
+{% if not can_add_cat and not can_edit_cat and not can_delete_cat %}
+{{ vo.banner('Categories') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Category Management</h4>
+    {% if can_add_cat %}
     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
         <i class="fas fa-plus me-2"></i> Add Category
     </button>
+    {% else %}
+    <button class="btn btn-outline-secondary" disabled title="View-only: Categories (Add) permission required">
+        <i class="fas fa-lock me-2"></i> View-Only
+    </button>
+    {% endif %}
 </div>
 
 <div class="dashboard-card p-3 p-md-4">
@@ -18,7 +31,9 @@
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0">ID</th>
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0">Category Name</th>
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0">Description</th>
+                    {% if can_edit_cat or can_delete_cat %}
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Actions</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -27,14 +42,20 @@
                     <td>{{ c.id }}</td>
                     <td class="fw-bold">{{ c.name }}</td>
                     <td>{{ c.description or 'N/A' }}</td>
+                    {% if can_edit_cat or can_delete_cat %}
                     <td class="text-end">
+                        {% if can_edit_cat %}
                         <button class="btn btn-sm btn-outline-primary me-1" onclick="editCategory({id: '{{ c.id }}', name: '{{ c.name|replace('\'', '\\\'') }}', description: '{{ c.description or ''|replace('\'', '\\\'') }}'})" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
+                        {% endif %}
+                        {% if can_delete_cat %}
                         <button class="btn btn-sm btn-outline-danger" onclick="deleteCategory({{ c.id }}, '{{ c.name }}')" title="Delete">
                             <i class="fas fa-trash-alt"></i>
                         </button>
+                        {% endif %}
                     </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
@@ -123,10 +144,11 @@
             confirmButtonText: 'Yes, delete!'
         }).then((result) => {
             if (result.isConfirmed) {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
                 $.ajax({
                     url: `/categories/delete/${id}`,
                     type: 'POST',
-                    headers: {'X-CSRFToken': document.querySelector('[name=csrf_token]').value},
+                    headers: csrfMeta ? {'X-CSRFToken': csrfMeta.content} : {},
                     success: function(response) {
                         if(response.success) {
                             Swal.fire('Deleted!', response.message, 'success').then(() => {
@@ -136,8 +158,12 @@
                             Swal.fire('Error', response.message, 'error');
                         }
                     },
-                    error: function() {
-                        Swal.fire('Error', 'Server error occurred.', 'error');
+                    error: function(xhr) {
+                        if (xhr.status === 403) {
+                            window.showViewOnlyNotice(xhr.responseJSON && xhr.responseJSON.message);
+                            return;
+                        }
+                        Swal.fire('Error', (xhr.responseJSON && xhr.responseJSON.message) || 'Server error occurred.', 'error');
                     }
                 });
             }

@@ -77,7 +77,7 @@ def _slug_code(name, fallback="MAIN"):
 
 def _table_exists(cursor, table):
     cursor.execute("SHOW TABLES LIKE %s", (table,))
-    return bool(cursor.fetchone())
+    return bool(cursor.fetchall())
 
 
 def _get_columns(cursor, table):
@@ -87,7 +87,7 @@ def _get_columns(cursor, table):
 
 def _has_index(cursor, table, index_name):
     cursor.execute(f"SHOW INDEX FROM `{table}` WHERE Key_name = %s", (index_name,))
-    return bool(cursor.fetchone())
+    return bool(cursor.fetchall())
 
 
 def _ensure_column_and_index(cursor, table, column, col_def, default_value, index_name):
@@ -156,12 +156,14 @@ def run_migration():
         cs = {}
         if _table_exists(cursor, "company_settings"):
             cursor.execute("SELECT * FROM `company_settings` ORDER BY id ASC LIMIT 1")
-            cs = cursor.fetchone() or {}
+            rows = cursor.fetchall()
+            cs = rows[0] if rows else {}
 
         default_company_name = (cs.get("company_name") or "Primary Company").strip()
         default_company_code = _slug_code(default_company_name, "COMP-1")
         cursor.execute("SELECT id FROM `companies` ORDER BY id ASC LIMIT 1")
-        comp_row = cursor.fetchone()
+        comp_rows = cursor.fetchall()
+        comp_row = comp_rows[0] if comp_rows else None
         if comp_row:
             default_company_id = comp_row["id"]
         else:
@@ -186,7 +188,8 @@ def run_migration():
             "SELECT id FROM `branches` WHERE company_id = %s ORDER BY is_head_office DESC, id ASC LIMIT 1",
             (default_company_id,),
         )
-        branch_row = cursor.fetchone()
+        branch_rows = cursor.fetchall()
+        branch_row = branch_rows[0] if branch_rows else None
         if branch_row:
             default_branch_id = branch_row["id"]
         else:

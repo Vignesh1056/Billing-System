@@ -15379,3 +15379,654 @@ ValueError: invalid literal for int() with base 10: 'null'
 2026-12-25 18:24:25,579 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "[32mGET /favicon.ico HTTP/1.1[0m" 302 -
 2026-12-25 18:24:25,611 [INFO] werkzeug: 127.0.0.1 - - [25/Dec/2026 18:24:25] "GET /auth/login?next=http://127.0.0.1:5000/favicon.ico HTTP/1.1" 200 -
 2026-12-25 19:25:18,956 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:20:27,287 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:20:27,364 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 12:20:27,364 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 12:20:27,367 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 12:20:27,396 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 12:20:31,165 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-27 12:20:31,165 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-27 12:20:37,295 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:20:37] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-27 12:20:37,457 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-27 12:20:37,457 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-27 12:20:37,520 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:20:37] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-27 12:20:37,536 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:20:37] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:20:37,560 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:20:37] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:20:37,760 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:20:37] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-12-27 12:21:16,352 [INFO] auth_route: User admin logged in successfully.
+2026-12-27 12:21:16,384 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:16] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-27 12:21:16,733 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:16] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:21:16,807 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:16] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:21:16,821 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:21:16,844 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:16] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:21:17,039 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:17] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:21:27,042 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:27] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:21:28,279 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "GET /billing/ HTTP/1.1" 200 -
+2026-12-27 12:21:28,299 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:21:28,320 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:21:28,330 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "[36mGET /static/js/billing_customer.js HTTP/1.1[0m" 304 -
+2026-12-27 12:21:28,353 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:21:28,459 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:21:38,482 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:21:40,147 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:40] "GET /billing/search_customer?q=sa HTTP/1.1" 200 -
+2026-12-27 12:21:40,814 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:40] "GET /billing/search_customer?q=san HTTP/1.1" 200 -
+2026-12-27 12:21:44,995 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:44] "GET /billing/search_product?q=as HTTP/1.1" 200 -
+2026-12-27 12:21:48,452 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:48] "GET /billing/search_product?q=Le HTTP/1.1" 200 -
+2026-12-27 12:21:48,475 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:21:48,760 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:48] "GET /billing/search_product?q=Led HTTP/1.1" 200 -
+2026-12-27 12:21:56,944 [WARNING] app: Permission denied for user 1 on billing.save_bill (POS Billing)
+2026-12-27 12:21:56,944 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:56] "[31m[1mPOST /billing/save_bill HTTP/1.1[0m" 403 -
+2026-12-27 12:21:58,482 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:21:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:09,044 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:19,049 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:29,053 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:39,075 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:49,052 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:22:59,100 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:22:59] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:23:58,068 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:23:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:24:58,059 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:24:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:25:58,063 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:25:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:26:58,046 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:26:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:27:58,059 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:27:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:28:58,066 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:28:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:29:58,053 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:29:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:30:58,033 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:30:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:31:58,042 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:31:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:32:58,043 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:32:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:33:58,052 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:33:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:34:58,056 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:34:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:35:58,063 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:35:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:36:47,406 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:47] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:36:48,458 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:36:55,133 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:55] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-27 12:36:55,133 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:55] "GET /auth/login HTTP/1.1" 200 -
+2026-12-27 12:36:55,158 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:55] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:36:55,192 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:36:55] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:37:06,699 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:37:06,861 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 12:37:06,861 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 12:37:06,861 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 12:37:06,881 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 12:37:08,045 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-27 12:37:08,045 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-27 12:37:08,311 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-27 12:37:08,313 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-27 12:37:09,687 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:09] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-27 12:37:09,780 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:09] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-27 12:37:09,816 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:09] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:37:09,842 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:09] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:37:26,284 [INFO] auth_route: User admin logged in successfully.
+2026-12-27 12:37:26,300 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-27 12:37:26,383 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:37:26,418 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:26,425 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:26,441 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:37:26,529 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:26] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:32,134 [ERROR] app: Exception on /billing/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\billing.py", line 24, in index
+    return render_template('billing.html', customers=customers, invoice_no=invoice_no)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 9, in block 'content'
+    {{ vo.banner('POS Billing') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    Your role (<strong>{{ current_user.role_name or current_user.role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:37:32,216 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:37:32,218 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:32] "[35m[1mGET /billing/ HTTP/1.1[0m" 500 -
+2026-12-27 12:37:32,242 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:36,501 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:36] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:37:36,528 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:36] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:36,535 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:36] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:36,554 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:36] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:36,592 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:36] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:41,468 [ERROR] app: Exception on /billing/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\billing.py", line 24, in index
+    return render_template('billing.html', customers=customers, invoice_no=invoice_no)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 9, in block 'content'
+    {{ vo.banner('POS Billing') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    Your role (<strong>{{ current_user.role_name or current_user.role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:37:41,468 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:37:41,485 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:41] "[35m[1mGET /billing/ HTTP/1.1[0m" 500 -
+2026-12-27 12:37:41,496 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:41] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:43,185 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:43] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:37:43,200 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:43] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:43,200 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:43] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:43,223 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:43] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:43,257 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:43] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:45,885 [ERROR] app: Exception on /products/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\products.py", line 79, in index
+    return render_template('products.html', products=products, categories=categories)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\products.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\products.html", line 12, in block 'content'
+    {{ vo.banner('Products') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    Your role (<strong>{{ current_user.role_name or current_user.role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:37:45,885 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:37:45,905 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:45] "[35m[1mGET /products/ HTTP/1.1[0m" 500 -
+2026-12-27 12:37:45,921 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:45] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:47,602 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:47] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:37:47,619 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:47] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:47,636 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:47] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:47,709 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:47] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:47,735 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:47] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:48,905 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:48] "GET /settings/security HTTP/1.1" 200 -
+2026-12-27 12:37:48,914 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:48,922 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:48,938 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:48] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:48,970 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:50,202 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:50] "GET /invoice-scanner/ HTTP/1.1" 200 -
+2026-12-27 12:37:50,202 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:50] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:50,219 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:50] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:50,239 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:50] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:50,251 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:50] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:51,223 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "[32mGET /reports/hub HTTP/1.1[0m" 302 -
+2026-12-27 12:37:51,243 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "GET /reports/dashboard HTTP/1.1" 200 -
+2026-12-27 12:37:51,268 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:51,275 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:51,278 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "GET /static/js/reports_hub.js HTTP/1.1" 200 -
+2026-12-27 12:37:51,294 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:51,354 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:51,451 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:51] "GET /reports/api/dashboard HTTP/1.1" 200 -
+2026-12-27 12:37:53,476 [ERROR] app: Exception on /employees/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\utils\decorators.py", line 22, in decorated_function
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\employees.py", line 43, in index
+    return render_template('employees.html', employees=employees, roles=roles)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\employees.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\employees.html", line 8, in block 'content'
+    {{ vo.banner('Employee Details') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    Your role (<strong>{{ current_user.role_name or current_user.role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:37:53,479 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:37:53,489 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:53] "[35m[1mGET /employees/ HTTP/1.1[0m" 500 -
+2026-12-27 12:37:53,502 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:53] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:54,938 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:54] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:37:54,952 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:54] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:37:54,971 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:54] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:37:54,986 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:54] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:37:55,021 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:55] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:37:57,186 [ERROR] app: Exception on /billing/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\billing.py", line 24, in index
+    return render_template('billing.html', customers=customers, invoice_no=invoice_no)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 9, in block 'content'
+    {{ vo.banner('POS Billing') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    Your role (<strong>{{ current_user.role_name or current_user.role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:37:57,186 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:37:57,204 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:57] "[35m[1mGET /billing/ HTTP/1.1[0m" 500 -
+2026-12-27 12:37:57,223 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:37:57] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:22,665 [ERROR] app: Exception on /billing/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\billing.py", line 24, in index
+    return render_template('billing.html', customers=customers, invoice_no=invoice_no)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 9, in block 'content'
+    {{ vo.banner('POS Billing') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    <strong>View-Only Access:</strong>
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:39:22,665 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:39:22,665 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:22] "[35m[1mGET /billing/ HTTP/1.1[0m" 500 -
+2026-12-27 12:39:22,684 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:22] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:24,432 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:24] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:39:25,011 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:25] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:39:25,864 [ERROR] app: Exception on /billing/ [GET]
+Traceback (most recent call last):
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask_login\utils.py", line 290, in decorated_view
+    return current_app.ensure_sync(func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\routes\billing.py", line 24, in index
+    return render_template('billing.html', customers=customers, invoice_no=invoice_no)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 151, in render_template
+    return _render(app, template, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\flask\templating.py", line 132, in _render
+    rv = template.render(context)
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 1, in top-level template code
+    {% extends 'base.html' %}
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\base.html", line 227, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\billing.html", line 9, in block 'content'
+    {{ vo.banner('POS Billing') }}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\runtime.py", line 784, in _invoke
+    rv = self._func(*arguments)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\templates\_view_only.html", line 6, in template
+    <strong>View-Only Access:</strong>
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\billing_system (2)\billing_system (2)\billing_system\.venv\Lib\site-packages\jinja2\environment.py", line 490, in getattr
+    return getattr(obj, attribute)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'current_user' is undefined
+2026-12-27 12:39:25,866 [ERROR] flask_app: Internal Server Error: 500 Internal Server Error: The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.
+2026-12-27 12:39:25,874 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:25] "[35m[1mGET /billing/ HTTP/1.1[0m" 500 -
+2026-12-27 12:39:25,886 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:41,998 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:39:42,089 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 12:39:42,089 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 12:39:42,091 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 12:39:42,103 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 12:39:43,344 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-27 12:39:43,344 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-27 12:39:43,630 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-27 12:39:43,630 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-27 12:39:45,055 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-27 12:39:45,170 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:39:45,198 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:45,211 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:39:45,224 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:39:45,355 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:45] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:39:48,583 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "GET /billing/ HTTP/1.1" 200 -
+2026-12-27 12:39:48,607 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:48,618 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:39:48,623 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "[36mGET /static/js/billing_customer.js HTTP/1.1[0m" 304 -
+2026-12-27 12:39:48,644 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:39:48,699 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:39:56,434 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "GET /products/ HTTP/1.1" 200 -
+2026-12-27 12:39:56,460 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:56,468 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:39:56,493 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "[36mGET /static/uploads/products/784f2aa730a04131bdaf720e39f1580d_ai-generated-close-up-hand-man-controlling-washing-machine-with-mobile-app-at-smart-home-free-photo.jpg HTTP/1.1[0m" 304 -
+2026-12-27 12:39:56,497 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:39:56,542 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:39:57,767 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:57] "GET /categories/ HTTP/1.1" 200 -
+2026-12-27 12:39:57,780 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:57] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:39:57,786 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:57] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:39:57,800 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:57] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:39:57,839 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:39:57] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:01,650 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:01] "GET /employees/ HTTP/1.1" 200 -
+2026-12-27 12:40:01,670 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:01] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:01,683 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:01] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:01,700 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:01] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:01,737 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:01] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:07,325 [WARNING] app: Permission denied for user 1 on notifications.clear_all (Dashboard)
+2026-12-27 12:40:07,325 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:07] "[31m[1mPOST /notifications/clear_all HTTP/1.1[0m" 403 -
+2026-12-27 12:40:09,043 [WARNING] app: Permission denied for user 1 on notifications.clear_all (Dashboard)
+2026-12-27 12:40:09,044 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:09] "[31m[1mPOST /notifications/clear_all HTTP/1.1[0m" 403 -
+2026-12-27 12:40:11,492 [WARNING] app: Permission denied for user 1 on notifications.clear_all (Dashboard)
+2026-12-27 12:40:11,492 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:11] "[31m[1mPOST /notifications/clear_all HTTP/1.1[0m" 403 -
+2026-12-27 12:40:11,730 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:11] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:11,850 [WARNING] app: Permission denied for user 1 on notifications.clear_all (Dashboard)
+2026-12-27 12:40:11,851 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:11] "[31m[1mPOST /notifications/clear_all HTTP/1.1[0m" 403 -
+2026-12-27 12:40:12,077 [WARNING] app: Permission denied for user 1 on notifications.clear_all (Dashboard)
+2026-12-27 12:40:12,078 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:12] "[31m[1mPOST /notifications/clear_all HTTP/1.1[0m" 403 -
+2026-12-27 12:40:21,737 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:21] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:26,552 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:26] "GET /employees/attendance HTTP/1.1" 200 -
+2026-12-27 12:40:26,574 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:26] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:26,582 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:26] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:26,600 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:26] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:26,636 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:26] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:27,956 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:27] "GET /employees/leaves HTTP/1.1" 200 -
+2026-12-27 12:40:27,969 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:27] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:27,973 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:27] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:27,989 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:27] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:28,019 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:29,085 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:29] "GET /employees/payroll HTTP/1.1" 200 -
+2026-12-27 12:40:29,107 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:29,107 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:29] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:29,131 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:29] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:29,176 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:30,050 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "GET /employees/salary HTTP/1.1" 200 -
+2026-12-27 12:40:30,063 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:30,067 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:30,089 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:30,124 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:30,999 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:30] "GET /employees/logins HTTP/1.1" 200 -
+2026-12-27 12:40:31,005 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:31] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:31,018 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:31] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:31,034 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:31] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:31,073 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:31] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:32,635 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:32] "GET /employees/activity HTTP/1.1" 200 -
+2026-12-27 12:40:32,646 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:32] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:32,656 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:32] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:32,679 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:32] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:40:32,718 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:32] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:40:38,118 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:38] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-27 12:40:38,135 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:38] "GET /auth/login HTTP/1.1" 200 -
+2026-12-27 12:40:38,159 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:38] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:40:38,203 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:38] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:40:49,086 [INFO] auth_route: User super_admin logged in successfully.
+2026-12-27 12:40:49,086 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:49] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-27 12:40:49,149 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:49] "GET /superadmin/admins HTTP/1.1" 200 -
+2026-12-27 12:40:49,199 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:49] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:49,212 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:49] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:49,249 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:49] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:40:59,549 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:59] "GET /dashboard/roles HTTP/1.1" 200 -
+2026-12-27 12:40:59,566 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:59] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:40:59,574 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:59] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:40:59,595 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:40:59] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:41:04,770 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:04] "GET /superadmin/companies HTTP/1.1" 200 -
+2026-12-27 12:41:04,780 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:04] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:41:04,787 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:04] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:41:04,804 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:04] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:41:06,503 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:06] "GET /superadmin/admins HTTP/1.1" 200 -
+2026-12-27 12:41:06,503 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:06] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:41:06,526 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:06] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:41:06,542 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:06] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:41:07,804 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:07] "GET /superadmin/audit HTTP/1.1" 200 -
+2026-12-27 12:41:07,811 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:07] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:41:07,821 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:07] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:41:07,837 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:07] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:41:09,187 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:09] "GET /dashboard/roles HTTP/1.1" 200 -
+2026-12-27 12:41:09,202 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:09] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:41:09,206 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:09] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:41:09,222 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:09] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:41:13,387 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:13] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-27 12:41:13,405 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:13] "GET /auth/login HTTP/1.1" 200 -
+2026-12-27 12:41:13,423 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:13] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:41:13,429 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:13] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:41:19,048 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-27 12:41:19,048 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:19] "[31m[1mPOST /auth/login HTTP/1.1[0m" 429 -
+2026-12-27 12:41:21,272 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-27 12:41:21,272 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:21] "[31m[1mGET /auth/login HTTP/1.1[0m" 429 -
+2026-12-27 12:41:27,848 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:27] "[32mGET /auth/logout HTTP/1.1[0m" 302 -
+2026-12-27 12:41:27,857 [INFO] flask-limiter: ratelimit 5 per 1 minute (127.0.0.1) exceeded at endpoint: auth.login
+2026-12-27 12:41:27,857 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:27] "[31m[1mGET /auth/login?next=http://127.0.0.1:5000/auth/logout HTTP/1.1[0m" 429 -
+2026-12-27 12:41:41,360 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:41:41,471 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 12:41:41,471 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 12:41:41,471 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 12:41:41,487 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 12:41:42,744 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-27 12:41:42,744 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-27 12:41:43,025 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-27 12:41:43,025 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-27 12:41:44,381 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:44] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-27 12:41:44,462 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:44] "GET /auth/login?next=http://127.0.0.1:5000/ HTTP/1.1" 200 -
+2026-12-27 12:41:44,480 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:44] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:41:44,512 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:44] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:41:51,655 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:51] "POST /auth/login HTTP/1.1" 200 -
+2026-12-27 12:41:51,677 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:51] "[32mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 302 -
+2026-12-27 12:41:51,704 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:51] "GET /auth/login?next=http://127.0.0.1:5000/uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:41:58,568 [INFO] auth_route: User admin logged in successfully.
+2026-12-27 12:41:58,572 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "[32mPOST /auth/login HTTP/1.1[0m" 302 -
+2026-12-27 12:41:58,663 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-27 12:41:58,685 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:41:58,694 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:41:58,705 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-27 12:41:58,795 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:41:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:03,440 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:03] "GET /employees/ HTTP/1.1" 200 -
+2026-12-27 12:42:03,464 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:03] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-27 12:42:03,476 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:03] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-27 12:42:03,537 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:03] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-27 12:42:03,587 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:03] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:13,566 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:13] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:23,576 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:23] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:34,027 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:34] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:44,043 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:44] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:42:54,054 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:42:54] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:43:04,035 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:43:04] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:43:14,077 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:43:14] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:43:24,042 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:43:24] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:43:58,057 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:43:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:44:58,047 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:44:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-27 12:45:13,648 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-27 12:45:13,648 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-27 12:45:13,651 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-27 12:45:14,666 [INFO] database: Initializing MySQL connection pool...
+2026-12-27 12:45:14,693 [INFO] database: Database connection pool initialized successfully.
+2026-12-27 12:45:58,058 [INFO] werkzeug: 127.0.0.1 - - [27/Dec/2026 12:45:58] "GET /notifications/get_notifications HTTP/1.1" 200 -

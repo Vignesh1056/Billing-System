@@ -3,16 +3,24 @@
 {% block title %}HR - Payroll Management{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Payroll', 'can_add') and not current_user.has_permission('Payroll', 'can_edit') %}
+{{ vo.banner('Payroll') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Payroll Management</h4>
     <div class="d-flex gap-2">
-        {% if current_user.has_permission('Human Resources', 'can_add') and employees %}
+        {% if current_user.has_permission('Payroll', 'can_add') and employees %}
         <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#generatePayrollModal">
             <i class="fas fa-plus me-1"></i> Generate Payroll
         </button>
-        {% elif current_user.has_permission('Human Resources', 'can_add') %}
+        {% elif current_user.has_permission('Payroll', 'can_add') %}
         <button class="btn btn-sm btn-primary" disabled title="Add or activate an employee before generating payroll">
             <i class="fas fa-plus me-1"></i> Generate Payroll
+        </button>
+        {% else %}
+        <button class="btn btn-sm btn-outline-secondary" disabled title="View-only: Payroll (Add) permission required">
+            <i class="fas fa-lock me-1"></i> View-Only
         </button>
         {% endif %}
     </div>
@@ -127,7 +135,7 @@
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ url_for('employees.view_payslip', id=p.id) }}" class="btn btn-sm btn-outline-info" title="View Payslip"><i class="fas fa-file-invoice"></i></a>
-                                {% if p.status == 'Pending' and current_user.has_permission('Human Resources', 'can_edit') %}
+                                {% if p.status == 'Pending' and current_user.has_permission('Payroll', 'can_edit') %}
                                 <form action="{{ url_for('employees.update_payroll_status', id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Mark this salary as Paid?');">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="status" value="Paid">

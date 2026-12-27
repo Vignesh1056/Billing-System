@@ -244,6 +244,16 @@
     <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        window.showViewOnlyNotice = function(message) {
+            const text = message || 'Your role has view-only access to this module. Sign in with a Manager/staff account or contact a Super Admin to update permissions.';
+            if (window.Swal) {
+                Swal.fire({ icon: 'info', title: 'View-Only Access', text: text, confirmButtonText: 'OK' });
+            } else {
+                alert('View-Only Access: ' + text);
+            }
+        };
+    </script>
 
     <!-- Custom Scripts -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>

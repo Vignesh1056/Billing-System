@@ -180,7 +180,8 @@
     </div>
 </div>
 {% else %}
-<div class="alert alert-info">You have read-only access to purchases. Purchase requests and approvals are listed when available.</div>
+{% import '_view_only.html' as vo with context %}
+{{ vo.banner('Purchases') }}
 {% endif %}
 {% endblock %}
 
@@ -246,6 +247,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         // Populate Payment Methods
         const pmSelect = document.getElementById('paymentMethodSelect');
+        if (!pmSelect) return;
         availableMethods.forEach(method => {
             const opt = document.createElement('option');
             opt.value = method;
@@ -256,10 +258,13 @@
         pmSelect.addEventListener('change', renderDynamicPaymentFields);
         renderDynamicPaymentFields(); // trigger initial render
         
-        document.getElementById('amountReceivedInput').addEventListener('input', calculateBalance);
+        const amtRecInput = document.getElementById('amountReceivedInput');
+        if (amtRecInput) amtRecInput.addEventListener('input', calculateBalance);
         if(discountEnabled) {
-            document.getElementById('discountInput').addEventListener('input', calculateTotals);
-            document.getElementById('discountType').addEventListener('change', calculateTotals);
+            const discInput = document.getElementById('discountInput');
+            const discType = document.getElementById('discountType');
+            if (discInput) discInput.addEventListener('input', calculateTotals);
+            if (discType) discType.addEventListener('change', calculateTotals);
         }
     });
 
@@ -511,7 +516,8 @@
     }
 
     // Barcode Scanner
-    document.getElementById('barcodeInput').addEventListener('keypress', function(e) {
+    const barcodeInputEl = document.getElementById('barcodeInput');
+    if (barcodeInputEl) barcodeInputEl.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
             const barcode = this.value.trim();
             if (barcode) {
@@ -536,7 +542,7 @@
     const searchResults = document.getElementById('searchResults');
     let searchTimeout;
 
-    searchInput.addEventListener('input', function() {
+    if (searchInput) searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout);
         const query = this.value.trim();
         
@@ -591,7 +597,7 @@
 
     // Hide search results when clicking outside
     document.addEventListener('click', function(e) {
-        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        if (searchInput && searchResults && !searchInput.contains(e.target) && !searchResults.contains(e.target)) {
             searchResults.classList.add('d-none');
         }
     });
@@ -628,14 +634,20 @@
             confirmButtonColor: '#2563EB',
             showLoaderOnConfirm: true,
             preConfirm: () => {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
                 return $.ajax({
                     url: '/purchases/save_purchase',
                     type: 'POST',
                     contentType: 'application/json',
+                    headers: csrfMeta ? {'X-CSRFToken': csrfMeta.content} : {},
                     data: JSON.stringify(payload)
                 }).catch(xhr => {
-                    const msg = (xhr.responseJSON && xhr.responseJSON.message)
-                        || (xhr.status === 403 ? 'Permission denied: you need Purchases (Add) permission.' : 'Failed to save purchase.');
+                    if (xhr.status === 403) {
+                        Swal.close();
+                        window.showViewOnlyNotice(xhr.responseJSON && xhr.responseJSON.message);
+                        return false;
+                    }
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to save purchase.';
                     Swal.showValidationMessage(msg);
                     return false;
                 });
@@ -649,7 +661,7 @@
                         text: result.value.message + ' PO: ' + result.value.purchase_no,
                         icon: 'success'
                     }).then(() => {
-                        window.location.href = '/suppliers';
+                        window.location.href = '/purchases/';
                     });
                 } else {
                     Swal.fire('Error', result.value.message, 'error');
@@ -658,7 +670,8 @@
         });
     }
 
-    document.getElementById('quickAddSupplierForm').addEventListener('submit', function(e) {
+    const quickAddSupplierForm = document.getElementById('quickAddSupplierForm');
+    if (quickAddSupplierForm) quickAddSupplierForm.addEventListener('submit', function(e) {
         e.preventDefault();
         const btn = document.getElementById('btnSaveSupplier');
         btn.disabled = true;

@@ -1,0 +1,11 @@
+{% macro banner(module_name) %}
+{% set _role = (current_user.role_name or current_user.role) if current_user is defined and current_user else 'View-Only' %}
+<div class="alert alert-info d-flex align-items-center gap-2 py-2 px-3 mb-3 small" role="status">
+    <i class="fas fa-eye flex-shrink-0"></i>
+    <div>
+        <strong>View-Only Access:</strong>
+        Your role (<strong>{{ _role }}</strong>) can view <strong>{{ module_name }}</strong> but cannot make changes.
+        Use a Manager/staff account or contact a Super Admin to update permissions.
+    </div>
+</div>
+{% endmacro %}

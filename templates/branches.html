@@ -3,6 +3,10 @@
 {% block title %}Branches & Locations{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Company Profile', 'can_edit') %}
+{{ vo.banner('Branches & Locations') }}
+{% endif %}
 <div class="page-header">
     <div>
         <h1 class="page-title">Branches &amp; Locations</h1>

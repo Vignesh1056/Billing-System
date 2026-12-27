@@ -232,7 +232,7 @@ def save_bill():
         
     except Exception as e:
         logger.error(f"Error saving bill: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "message": str(e), "error": str(e)}), 500
 
 @billing_bp.route('/<int:sale_id>/void', methods=['POST'])
 @login_required
@@ -474,7 +474,7 @@ def verify_payment():
             coupon_code=None,
             round_off=round_off,
             grand_total=grand_total,
-            created_by=current_user.id,
+            created_by=getattr(current_user, 'real_id', current_user.id),
             items=formatted_items,
             payment_data=payment_data,
             cashier_name=current_user.name or current_user.username,
@@ -513,7 +513,7 @@ def verify_payment():
         
     except Exception as e:
         logger.error(f"Error saving bill: {e}")
-        return jsonify({"success": False, "error": str(e)}), 500
+        return jsonify({"success": False, "message": str(e), "error": str(e)}), 500
 
 @billing_bp.route('/search_customer', methods=['GET'])
 @login_required
@@ -524,8 +524,10 @@ def search_customer():
         
     try:
         from database import Database
-        sql = "SELECT id, name, phone, email, address FROM customers WHERE name LIKE %s OR phone LIKE %s LIMIT 10"
-        params = (f"%{query}%", f"%{query}%")
+        from utils.tenant import scoped_where_sql
+        tc, tp = scoped_where_sql("customers")
+        sql = f"SELECT id, name, phone, email, address FROM customers WHERE (name LIKE %s OR phone LIKE %s){tc} LIMIT 10"
+        params = (f"%{query}%", f"%{query}%", *tp)
         results = Database.fetch_all(sql, params)
         return jsonify(results)
     except Exception as e:
@@ -534,7 +536,7 @@ def search_customer():
 
 @billing_bp.route('/returns')
 @login_required
-@permission_required('Sales & CRM', 'can_view')
+@permission_required('Sales Returns', 'can_view')
 def returns():
     from models.sales_return_model import SalesReturnModel
     returns_data = SalesReturnModel.get_all_returns()
@@ -605,13 +607,16 @@ def initiate_return():
             return redirect(url_for('billing.initiate_return'))
             
     from database import Database
-    recent_invoices = Database.fetch_all("""
+    from utils.tenant import scoped_where_sql
+    tc, tp = scoped_where_sql("sales", alias="s", include_branch=True)
+    recent_invoices = Database.fetch_all(f"""
         SELECT s.invoice_number, s.grand_total, COALESCE(c.name, 'Walk-in') AS customer_name
         FROM sales s
         LEFT JOIN customers c ON c.id = s.customer_id
+        WHERE UPPER(COALESCE(s.status, '')) NOT IN ('VOIDED', 'VOID', 'CANCELLED'){tc}
         ORDER BY s.sale_date DESC, s.id DESC
         LIMIT 50
-    """)
+    """, tuple(tp))
     return render_template('sales_return_form.html', recent_invoices=recent_invoices)
 
 @billing_bp.route('/returns/<int:return_id>/approve', methods=['POST'])
@@ -650,7 +655,7 @@ def approve_return(return_id):
 
 @billing_bp.route('/returns/search_invoice', methods=['GET'])
 @login_required
-@permission_required('Sales & CRM', 'can_view')
+@permission_required('Sales Returns', 'can_view')
 def search_invoice():
     invoice_number = request.args.get('invoice_number', '').strip()
     if not invoice_number:

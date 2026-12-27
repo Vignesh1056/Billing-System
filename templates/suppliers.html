@@ -3,11 +3,24 @@
 {% block title %}Suppliers{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% set can_add_sup = current_user.has_permission('Suppliers', 'can_add') %}
+{% set can_edit_sup = current_user.has_permission('Suppliers', 'can_edit') %}
+{% set can_delete_sup = current_user.has_permission('Suppliers', 'can_delete') %}
+{% if not can_add_sup and not can_edit_sup and not can_delete_sup %}
+{{ vo.banner('Suppliers') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Supplier Directory</h4>
+    {% if can_add_sup %}
     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
         <i class="fas fa-truck-loading me-2"></i> Add Supplier
     </button>
+    {% else %}
+    <button class="btn btn-outline-secondary" disabled title="View-only: Suppliers (Add) permission required">
+        <i class="fas fa-lock me-2"></i> View-Only
+    </button>
+    {% endif %}
 </div>
 
 <div class="dashboard-card p-3 p-md-4">
@@ -19,7 +32,9 @@
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0">Contact Person</th>
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0">Contact Details</th>
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-center">GST Number</th>
+                    {% if can_edit_sup or can_delete_sup %}
                     <th class="text-muted text-xs text-uppercase fw-semibold border-0 text-end">Actions</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -39,14 +54,20 @@
                         {% if s.email %}<div class="text-xs text-muted mt-1"><i class="fas fa-envelope text-muted text-xs me-2"></i>{{ s.email }}</div>{% endif %}
                     </td>
                     <td class="text-center text-muted">{{ s.gst_number or 'N/A' }}</td>
+                    {% if can_edit_sup or can_delete_sup %}
                     <td class="text-end">
+                        {% if can_edit_sup %}
                         <button class="btn btn-sm btn-outline-primary me-1" onclick="editSupplier({id: '{{ s.id }}', name: '{{ s.name|replace('\'', '\\\'') }}', contact_person: '{{ s.contact_person or ''|replace('\'', '\\\'') }}', phone: '{{ s.phone|replace('\'', '\\\'') }}', email: '{{ s.email or ''|replace('\'', '\\\'') }}', gst_number: '{{ s.gst_number or ''|replace('\'', '\\\'') }}', address: '{{ s.address or ''|replace('\'', '\\\'')|replace('\n', '\\n') }}'})" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
+                        {% endif %}
+                        {% if can_delete_sup %}
                         <button class="btn btn-sm btn-outline-danger" onclick="deleteSupplier({{ s.id }}, '{{ s.name }}')" title="Delete">
                             <i class="fas fa-trash-alt"></i>
                         </button>
+                        {% endif %}
                     </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
@@ -177,9 +198,11 @@
             confirmButtonText: 'Yes, delete!'
         }).then((result) => {
             if (result.isConfirmed) {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
                 $.ajax({
                     url: `/suppliers/delete/${id}`,
                     type: 'POST',
+                    headers: csrfMeta ? {'X-CSRFToken': csrfMeta.content} : {},
                     success: function(response) {
                         if(response.success) {
                             Swal.fire('Deleted!', response.message, 'success').then(() => {
@@ -189,8 +212,12 @@
                             Swal.fire('Error', response.message, 'error');
                         }
                     },
-                    error: function() {
-                        Swal.fire('Error', 'Server error occurred.', 'error');
+                    error: function(xhr) {
+                        if (xhr.status === 403) {
+                            window.showViewOnlyNotice(xhr.responseJSON && xhr.responseJSON.message);
+                            return;
+                        }
+                        Swal.fire('Error', (xhr.responseJSON && xhr.responseJSON.message) || 'Server error occurred.', 'error');
                     }
                 });
             }

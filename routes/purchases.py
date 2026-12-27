@@ -116,7 +116,7 @@ def save_purchase():
             message=f"Purchase order {purchase_no} recorded for {grand_total:,.2f}.",
             type="success",
             icon="fas fa-boxes",
-            action_url="/suppliers"
+            action_url="/purchases/"
         )
             
         return jsonify({
@@ -165,7 +165,7 @@ def approve_purchase(purchase_id):
 
 @purchases_bp.route('/returns')
 @login_required
-@permission_required('Inventory & Catalog', 'can_view')
+@permission_required('Purchase Returns', 'can_view')
 def returns():
         from models.generic_model import GenericModel
         records = GenericModel.get_all_records('purchases_returns')

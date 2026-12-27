@@ -94,7 +94,6 @@ def add():
     mrp = safe_float(request.form.get('mrp', 0.0))
     stock_quantity = safe_int(request.form.get('stock_quantity', 0))
     min_stock = safe_int(request.form.get('min_stock', 5))
-    mrp = safe_float(request.form.get('mrp', 0.0))
     unit = request.form.get('unit', 'pcs')
     discount = safe_float(request.form.get('discount', 0.0))
     expiry_date = request.form.get('expiry_date') or None
@@ -180,7 +179,6 @@ def edit(product_id):
     mrp = safe_float(request.form.get('mrp', 0.0))
     stock_quantity = safe_int(request.form.get('stock_quantity', 0))
     min_stock = safe_int(request.form.get('min_stock', 5))
-    mrp = safe_float(request.form.get('mrp', 0.0))
     unit = request.form.get('unit', 'pcs')
     discount = safe_float(request.form.get('discount', 0.0))
     expiry_date = request.form.get('expiry_date') or None
@@ -266,7 +264,7 @@ def delete(product_id):
 
 @products_bp.route('/brands')
 @login_required
-@permission_required('Inventory & Catalog', 'can_view')
+@permission_required('Brands', 'can_view')
 def brands():
         from models.generic_model import GenericModel
         records = GenericModel.get_all_records('products_brands')
@@ -274,7 +272,7 @@ def brands():
 
 @products_bp.route('/units')
 @login_required
-@permission_required('Inventory & Catalog', 'can_view')
+@permission_required('Units', 'can_view')
 def units():
         from models.generic_model import GenericModel
         records = GenericModel.get_all_records('products_units')
@@ -282,19 +280,22 @@ def units():
 
 @products_bp.route('/adjustment')
 @login_required
-@permission_required('Inventory & Catalog', 'can_view')
+@permission_required('Stock Adjustment', 'can_view')
 def adjustment():
         from database import Database
+        from utils.tenant import scoped_where_sql
         cols_rows = Database.fetch_all("SHOW COLUMNS FROM `stock_adjustments`")
         cols = {r['Field'] for r in cols_rows if 'Field' in r}
         status_expr = "COALESCE(sa.approval_status, 'Approved')" if 'approval_status' in cols else "'Approved'"
+        tc, tp = scoped_where_sql("stock_adjustments", alias="sa", include_branch=True)
         rows = Database.fetch_all(f"""
-            SELECT sa.id, p.name AS product_name, sa.adjustment_type, sa.quantity,
+            SELECT sa.id, COALESCE(p.name, 'Deleted Product') AS product_name, sa.adjustment_type, sa.quantity,
                    sa.reason, {status_expr} AS approval_status
             FROM stock_adjustments sa
-            JOIN products p ON p.id = sa.product_id
+            LEFT JOIN products p ON p.id = sa.product_id
+            WHERE 1=1{tc}
             ORDER BY sa.created_at DESC
-        """)
+        """, tuple(tp))
         records = [{
             'id': row['id'],
             'data': {

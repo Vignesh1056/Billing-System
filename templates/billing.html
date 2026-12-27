@@ -3,6 +3,11 @@
 {% block title %}POS Billing{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% set can_add_bill = current_user.has_permission('POS Billing', 'can_add') %}
+{% if not can_add_bill %}
+{{ vo.banner('POS Billing') }}
+{% endif %}
 <div class="row g-3 h-100 pos-layout-row">
     <!-- Left Column: Product Search & Cart -->
     <div class="col-lg-8 d-flex flex-column">
@@ -215,9 +220,18 @@
             
              <!-- Generate Bill Button -->
             <div class="mt-auto pt-2 mobile-sticky-pay">
+                {% if current_user.has_permission('POS Billing', 'can_add') %}
                 <button class="btn btn-primary w-100 py-2 fw-semibold" id="btnGenerateBill" disabled>
                     <i class="fas fa-check-circle me-2"></i><span id="generateBillLabel">Pay & Generate Bill</span>
                 </button>
+                {% else %}
+                <button class="btn btn-secondary w-100 py-2 fw-semibold" id="btnGenerateBill" disabled data-readonly="1">
+                    <i class="fas fa-lock me-2"></i><span id="generateBillLabel">Read-Only (Add Permission Required)</span>
+                </button>
+                <div class="text-xs text-muted text-center mt-1">
+                    This role cannot generate bills. Sign in as Billing Staff / Manager or grant <strong>POS Billing: Add</strong> permission.
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -432,7 +446,7 @@
                 `;
                 tbody.appendChild(tr);
             });
-            btnGenerate.disabled = false;
+            btnGenerate.disabled = btnGenerate.dataset.readonly === '1';
         }
         
         calculateTotals();
@@ -722,6 +736,11 @@
 
     // Checkout Process
     document.getElementById('btnGenerateBill').addEventListener('click', function() {
+        const btnGenerateBill = this;
+        if (btnGenerateBill && btnGenerateBill.dataset.readonly === '1') {
+            Swal.fire('Permission Required', 'Your role has read-only access to POS Billing. Grant POS Billing (Add) permission or sign in as Billing Staff / Manager to generate bills.', 'warning');
+            return;
+        }
         if (cart.length === 0) {
             Swal.fire('Empty Cart', 'Please add at least one product before generating a bill.', 'warning');
             return;
@@ -829,12 +848,21 @@
                         type: 'POST',
                         contentType: 'application/json',
                         data: JSON.stringify(payload)
+                    }).catch(xhr => {
+                        if (xhr.status === 403) {
+                            Swal.close();
+                            window.showViewOnlyNotice(xhr.responseJSON && xhr.responseJSON.message);
+                            return false;
+                        }
+                        const msg = (xhr.responseJSON && (xhr.responseJSON.message || xhr.responseJSON.error)) || 'Failed to save bill.';
+                        Swal.showValidationMessage(msg);
+                        return false;
                     });
                 }
             },
             allowOutsideClick: () => !Swal.isLoading()
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed && result.value) {
                 if (isRazorpayRequired) {
                     const options = {
                         "key": result.value.key,
@@ -913,7 +941,7 @@
                             }
                         });
                     } else {
-                        Swal.fire('Error', result.value.message, 'error');
+                        Swal.fire('Error', result.value.message || result.value.error || 'Failed to save bill.', 'error');
                     }
                 }
             }

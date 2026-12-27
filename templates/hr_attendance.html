@@ -3,6 +3,10 @@
 {% block title %}Employee Attendance{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Attendance', 'can_add') and not current_user.has_permission('Attendance', 'can_delete') %}
+{{ vo.banner('Attendance') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="fw-bold mb-1">Employee Attendance</h4>
@@ -10,7 +14,7 @@
     </div>
 </div>
 
-{% if current_user.has_permission('Human Resources', 'can_add') %}
+{% if current_user.has_permission('Attendance', 'can_add') %}
 <div class="dashboard-card p-3 mb-4">
     <h6 class="fw-bold mb-3">Record Attendance</h6>
     {% if employees %}
@@ -66,7 +70,7 @@
             <thead class="table-light">
                 <tr>
                     <th>Date</th><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Notes</th>
-                    {% if current_user.has_permission('Human Resources', 'can_delete') %}<th class="text-end">Action</th>{% endif %}
+                    {% if current_user.has_permission('Attendance', 'can_delete') %}<th class="text-end">Action</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -78,7 +82,7 @@
                     <td>{{ record.check_in or '—' }}</td>
                     <td>{{ record.check_out or '—' }}</td>
                     <td>{{ record.notes or '' }}</td>
-                    {% if current_user.has_permission('Human Resources', 'can_delete') %}
+                    {% if current_user.has_permission('Attendance', 'can_delete') %}
                     <td class="text-end">
                         <form action="{{ url_for('employees.delete_attendance', id=record.id) }}" method="POST" onsubmit="return confirm('Delete this attendance record?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

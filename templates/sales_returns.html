@@ -3,6 +3,10 @@
 {% block title %}Sales Returns History{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Sales Returns', 'can_add') and not current_user.has_permission('Sales Returns', 'can_approve') %}
+{{ vo.banner('Sales Returns') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Sales Returns History</h4>
     {% if current_user.has_permission('Sales Returns', 'can_add') %}
@@ -10,7 +14,9 @@
         <i class="fas fa-undo-alt me-2"></i> Initiate New Return
     </a>
     {% else %}
-    <span class="status-badge status-badge-neutral"><i class="fas fa-lock me-1"></i> Add permission required</span>
+    <button type="button" class="btn btn-outline-secondary" disabled title="View-only: Sales Returns (Add) permission required">
+        <i class="fas fa-lock me-2"></i> View-Only
+    </button>
     {% endif %}
 </div>
 

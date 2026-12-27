@@ -3,6 +3,12 @@
 {% block title %}System Settings{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% set can_edit_company = current_user.has_permission('Company Profile', 'can_edit') %}
+{% set can_edit_backup = current_user.has_permission('Backup & Restore', 'can_edit') %}
+{% if not can_edit_company %}
+{{ vo.banner('Company Profile Settings') }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">Settings & Configuration</h4>
 </div>
@@ -287,7 +293,11 @@
             </div>
 
             <div class="mt-4 text-end">
+                {% if can_edit_company %}
                 <button type="submit" class="btn btn-primary fw-bold px-5 py-2 shadow"><i class="fas fa-save me-2"></i> Save All Settings</button>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary px-4 py-2" disabled title="View-only: Company Profile (Edit) permission required"><i class="fas fa-lock me-2"></i> Read-Only Settings</button>
+                {% endif %}
             </div>
         </div>
         
@@ -324,12 +334,18 @@
                 <h5 class="fw-bold mb-4 border-bottom pb-3"><i class="fas fa-database me-2 text-warning"></i> Database Backup & Restore</h5>
                 <p class="text-muted text-sm mb-4">Generate a full SQL backup of your entire billing and inventory database. Recommended to run daily.</p>
                 <div class="d-flex flex-column gap-2">
+                    {% if can_edit_backup %}
                     <button type="button" class="btn btn-warning w-100 fw-semibold" onclick="triggerBackup()" id="backupBtn">
                         <i class="fas fa-download me-2"></i> Create Backup Now
                     </button>
                     <button type="button" class="btn btn-outline-danger w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#restoreModal">
                         <i class="fas fa-upload me-2"></i> Restore Database
                     </button>
+                    {% else %}
+                    <button type="button" class="btn btn-outline-secondary w-100" disabled title="View-only: Backup & Restore (Edit) permission required">
+                        <i class="fas fa-lock me-2"></i> Backup &amp; Restore Disabled (View-Only)
+                    </button>
+                    {% endif %}
                 </div>
             </div>
             
@@ -432,6 +448,10 @@
     document.getElementById('settingsForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const btn = this.querySelector('button[type="submit"]');
+        if (!btn) {
+            window.showViewOnlyNotice();
+            return;
+        }
         const originalText = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Saving...';
@@ -449,6 +469,14 @@
             }
         })
         .then(response => {
+            if (response.status === 403) {
+                return response.json().catch(() => ({})).then(errData => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                    window.showViewOnlyNotice(errData.message || errData.error);
+                    return null;
+                });
+            }
             if (!response.ok) {
                 // If it's a 4xx or 5xx, try to parse JSON error first
                 return response.json().then(errData => {
@@ -460,6 +488,7 @@
             return response.json();
         })
         .then(data => {
+            if (!data) return;
             btn.disabled = false;
             btn.innerHTML = originalText;
             

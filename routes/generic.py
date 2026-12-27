@@ -39,6 +39,7 @@ def add_generic(module_id):
             return redirect(fallback)
 
         if module_id == "products_adjustment":
+            from utils.tenant import scoped_where_sql, stamp_insert_tenant
             product_id_raw = (data.get("product_id") or "").strip()
             product_name = (data.get("product") or "").strip()
             qty_raw = (data.get("qty") or "").strip()
@@ -47,16 +48,17 @@ def add_generic(module_id):
             quantity = int(qty_raw)
             reason = (data.get("reason") or "").strip()
 
+            ptc, ptp = scoped_where_sql("products")
             product = None
             if product_id_raw.isdigit():
                 product = Database.fetch_one(
-                    "SELECT id, name, stock_quantity FROM products WHERE id = %s AND COALESCE(is_active, 1) = 1 LIMIT 1",
-                    (int(product_id_raw),),
+                    f"SELECT id, name, stock_quantity FROM products WHERE id = %s AND COALESCE(is_active, 1) = 1{ptc} LIMIT 1",
+                    (int(product_id_raw), *ptp),
                 )
             elif product_name:
                 product = Database.fetch_one(
-                    "SELECT id, name, stock_quantity FROM products WHERE LOWER(name) = LOWER(%s) AND COALESCE(is_active, 1) = 1 LIMIT 1",
-                    (product_name,),
+                    f"SELECT id, name, stock_quantity FROM products WHERE LOWER(name) = LOWER(%s) AND COALESCE(is_active, 1) = 1{ptc} LIMIT 1",
+                    (product_name, *ptp),
                 )
             if not product:
                 flash("Product not found. Select a valid product from the list.", "danger")
@@ -71,8 +73,8 @@ def add_generic(module_id):
             try:
                 conn.start_transaction()
                 cursor.execute(
-                    "SELECT stock_quantity FROM products WHERE id = %s FOR UPDATE",
-                    (product["id"],),
+                    f"SELECT stock_quantity FROM products WHERE id = %s{ptc} FOR UPDATE",
+                    (product["id"], *ptp),
                 )
                 row = cursor.fetchone()
                 if not row:
@@ -96,6 +98,9 @@ def add_generic(module_id):
                     insert_cols.append("approval_status")
                     insert_vals.append("Pending")
 
+                insert_cols, insert_vals = stamp_insert_tenant(
+                    "stock_adjustments", insert_cols, insert_vals, include_branch=True
+                )
                 placeholders = ", ".join(["%s"] * len(insert_cols))
                 col_sql = ", ".join(f"`{c}`" for c in insert_cols)
                 cursor.execute(
@@ -103,7 +108,10 @@ def add_generic(module_id):
                     tuple(insert_vals),
                 )
                 conn.commit()
-                flash("Stock adjustment submitted for approval.", "success")
+                if "approval_status" in cols:
+                    flash("Stock adjustment submitted for approval.", "success")
+                else:
+                    flash("Stock adjustment saved.", "success")
             except ValueError as error:
                 conn.rollback()
                 flash(str(error), "danger")
@@ -170,15 +178,19 @@ def edit_generic(module_id, id):
 )
 @login_required
 def approve_adjustment(adjustment_id):
+    from utils.tenant import scoped_where_sql, stamp_insert_tenant
     approver_id = _safe_actor_id()
     fallback = request.referrer or url_for("products.adjustment")
+    tc, tp = scoped_where_sql("stock_adjustments", include_branch=True)
+    ptc, ptp = scoped_where_sql("products")
+    itc, itp = scoped_where_sql("inventory", include_branch=True)
     conn = Database.get_connection()
     cursor = conn.cursor(dictionary=True)
     try:
         conn.autocommit = False
         cursor.execute(
-            "SELECT * FROM stock_adjustments WHERE id = %s FOR UPDATE",
-            (adjustment_id,),
+            f"SELECT * FROM stock_adjustments WHERE id = %s{tc} FOR UPDATE",
+            (adjustment_id, *tp),
         )
         adjustment = cursor.fetchone()
         if not adjustment:
@@ -201,8 +213,8 @@ def approve_adjustment(adjustment_id):
         quantity = int(adjustment["quantity"])
         delta = quantity if adjustment["adjustment_type"] == "In" else -quantity
         cursor.execute(
-            "SELECT stock_quantity FROM products WHERE id = %s FOR UPDATE",
-            (adjustment["product_id"],),
+            f"SELECT stock_quantity FROM products WHERE id = %s{ptc} FOR UPDATE",
+            (adjustment["product_id"], *ptp),
         )
         product = cursor.fetchone()
         if not product:
@@ -214,35 +226,37 @@ def approve_adjustment(adjustment_id):
             return redirect(fallback)
 
         cursor.execute(
-            "UPDATE products SET stock_quantity = stock_quantity + %s WHERE id = %s",
-            (delta, adjustment["product_id"]),
+            f"UPDATE products SET stock_quantity = stock_quantity + %s WHERE id = %s{ptc}",
+            (delta, adjustment["product_id"], *ptp),
         )
         cursor.execute(
-            "UPDATE inventory SET current_stock = current_stock + %s WHERE product_id = %s",
-            (delta, adjustment["product_id"]),
+            f"UPDATE inventory SET current_stock = current_stock + %s WHERE product_id = %s{itc}",
+            (delta, adjustment["product_id"], *itp),
         )
-        cursor.execute(
-            """
-            INSERT INTO stock_history
-                (product_id, transaction_type, quantity, reason, user_id)
-            VALUES (%s, %s, %s, %s, %s)
-            """,
-            (
+        sh_cols, sh_vals = stamp_insert_tenant(
+            "stock_history",
+            ["product_id", "transaction_type", "quantity", "reason", "user_id"],
+            [
                 adjustment["product_id"], "Stock In" if delta > 0 else "Stock Out",
                 quantity, adjustment.get("reason") or "Approved stock adjustment",
                 approver_id if not hasattr(current_user, "real_id") else None,
-            ),
+            ],
+            include_branch=True,
+        )
+        cursor.execute(
+            f"INSERT INTO stock_history ({', '.join(f'`{c}`' for c in sh_cols)}) VALUES ({', '.join(['%s'] * len(sh_cols))})",
+            tuple(sh_vals),
         )
         cols = _table_columns("stock_adjustments")
         if "approval_status" in cols:
             cursor.execute(
-                """
+                f"""
                 UPDATE stock_adjustments
                 SET approval_status = 'Approved', approved_by = %s,
                     approved_by_type = %s, approved_at = NOW()
-                WHERE id = %s
+                WHERE id = %s{tc}
                 """,
-                (approver_id, approver_type, adjustment_id),
+                (approver_id, approver_type, adjustment_id, *tp),
             )
         conn.commit()
         AuditLogModel.log_action(
@@ -261,6 +275,10 @@ def approve_adjustment(adjustment_id):
         return redirect(fallback)
     finally:
         cursor.close()
+        try:
+            conn.autocommit = True
+        except Exception:
+            pass
         conn.close()
 
 

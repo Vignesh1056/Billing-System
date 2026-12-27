@@ -29,12 +29,21 @@
 {% block title %}{{ module_title }}{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% set can_write_generic = current_user.has_permission(permission_module, 'can_add') or current_user.has_permission(permission_module, 'can_edit') or current_user.has_permission(permission_module, 'can_delete') or (module_id == 'products_adjustment' and current_user.has_permission('Stock Adjustment', 'can_approve')) %}
+{% if not can_write_generic %}
+{{ vo.banner(module_title) }}
+{% endif %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="fw-bold mb-0">{{ module_title }}</h4>
     <div class="d-flex gap-2">
         {% if current_user.has_permission(permission_module, 'can_add') %}
         <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addRecordModal">
             <i class="fas fa-plus me-1"></i> Add Record
+        </button>
+        {% else %}
+        <button class="btn btn-sm btn-outline-secondary" disabled title="View-only: {{ permission_module }} (Add) permission required">
+            <i class="fas fa-lock me-1"></i> View-Only
         </button>
         {% endif %}
     </div>
@@ -63,6 +72,10 @@
                             {% if field.type == 'checkbox' %}
                                 <span class="status-badge {{ 'status-badge-success' if r.data.get(field.name) else 'status-badge-neutral' }}">
                                     {{ 'Yes' if r.data.get(field.name) else 'No' }}
+                                </span>
+                            {% elif module_id == 'products_adjustment' and field.name == 'status' %}
+                                <span class="status-badge {{ 'status-badge-warning' if r.data.get(field.name) == 'Pending' else 'status-badge-success' }}">
+                                    {{ r.data.get(field.name, '') }}
                                 </span>
                             {% else %}
                                 {{ r.data.get(field.name, '') }}
@@ -129,6 +142,9 @@
                             <option value="{{ p.id }}">{{ p.name }} (Stock: {{ p.stock_quantity }})</option>
                             {% endfor %}
                         </select>
+                        {% elif module_id == 'products_adjustment' and field.name == 'qty' %}
+                        <input type="number" step="1" class="form-control" name="{{ field.name }}" required placeholder="e.g. 10 or -5">
+                        <div class="form-text">Use positive numbers to add stock, negative numbers to reduce stock.</div>
                         {% elif field.type == 'textarea' %}
                         <textarea class="form-control" name="{{ field.name }}" rows="3" required></textarea>
                         {% else %}

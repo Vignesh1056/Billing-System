@@ -3,6 +3,10 @@
 {% block title %}Employee Management{% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not current_user.has_permission('Employee Details', 'can_add') and not current_user.has_permission('Employee Details', 'can_edit') %}
+{{ vo.banner('Employee Details') }}
+{% endif %}
 <div class="container-fluid py-2">
     <!-- Header Section -->
     <div class="row mb-4 align-items-center">

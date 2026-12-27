@@ -45,17 +45,19 @@ def management():
         deliveries = DeliveryModel.get_management_deliveries(
             assigned_to, can_view_cost, status_only
         )
-        invoices = DeliveryModel.get_invoices() if can_manage else []
+        invoices = DeliveryModel.get_invoices(exclude_active_deliveries=True) if can_manage else []
+        edit_invoices = DeliveryModel.get_invoices(exclude_active_deliveries=False) if can_manage else []
         employees = DeliveryModel.get_active_employees() if can_manage else []
         delivery_number = DeliveryModel.generate_delivery_number()
     except Exception as error:
         logger.error(f'Unable to load delivery management: {error}')
         flash('Delivery Management could not be loaded. Please try again.', 'danger')
-        deliveries, invoices, employees, delivery_number = [], [], [], ''
+        deliveries, invoices, edit_invoices, employees, delivery_number = [], [], [], [], ''
     return render_template(
         'delivery_management.html',
         deliveries=deliveries,
         invoices=invoices,
+        edit_invoices=edit_invoices,
         employees=employees,
         delivery_number=delivery_number
     )

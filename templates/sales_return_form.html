@@ -141,14 +141,25 @@
         const tbody = $('#itemsTableBody');
         tbody.empty();
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function(ch) {
+                return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch];
+            });
+        }
+
         const items = Array.isArray(sale.items) ? sale.items : [];
         if (!items.length) {
             tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">No line items found on this invoice.</td></tr>');
         }
         items.forEach((item, index) => {
             const qtyPurchased = parseInt(item.quantity, 10) || 1;
-            const unitPrice = (parseFloat(item.selling_price) || 0) + ((parseFloat(item.gst_amount) || 0) / qtyPurchased);
+            const sellingPrice = parseFloat(item.selling_price) || 0;
+            const gstAmount = parseFloat(item.gst_amount) || 0;
+            const unitPrice = sellingPrice + (gstAmount / qtyPurchased);
             const hasProduct = Number.isInteger(Number(item.product_id)) && Number(item.product_id) > 0;
+            const isArchived = item.product_is_active !== undefined && Number(item.product_is_active) === 0;
+            const safeName = escapeHtml(item.product_name || 'Deleted Product');
+            const archivedBadge = isArchived ? ' <span class="status-badge status-badge-neutral ms-1">Deleted / Archived</span>' : '';
             const returnQuantityInput = hasProduct
                 ? `<input type="number" class="form-control form-control-sm return-qty-input"
                           name="return_qty[]" min="0" max="${qtyPurchased}" value="0"
@@ -159,11 +170,12 @@
             const tr = `
                 <tr>
                     <td class="px-4">
-                        <input type="hidden" name="product_id[]" value="${item.product_id}">
+                        <input type="hidden" name="product_id[]" value="${item.product_id || ''}">
                         <input type="hidden" name="refund_price[]" value="${unitPrice.toFixed(2)}">
-                        <p class="mb-0 fw-bold">${item.product_name}</p>
+                        <p class="mb-0 fw-bold">${safeName}${archivedBadge}</p>
+                        ${gstAmount > 0 ? `<small class="text-muted">Incl. GST {{ company.currency }}${(gstAmount / qtyPurchased).toFixed(2)}/unit</small>` : ''}
                     </td>
-                    <td><span class="badge bg-secondary">${item.quantity}</span></td>
+                    <td><span class="badge bg-secondary">${qtyPurchased}</span></td>
                     <td>{{ company.currency }}${unitPrice.toFixed(2)}</td>
                     <td>${returnQuantityInput}</td>
                     <td class="fw-bold text-danger refund-line-total">{{ company.currency }}0.00</td>

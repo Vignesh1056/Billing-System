@@ -19387,3 +19387,92 @@ TypeError: 'builtin_function_or_method' object is not iterable
 2026-12-28 12:44:26,802 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:44:26] "[31m[1mGET /notifications/get_notifications HTTP/1.1[0m" 429 -
 2026-12-28 12:44:32,434 [INFO] flask-limiter: ratelimit 200 per 1 hour (127.0.0.1) exceeded at endpoint: notifications.get_notifications
 2026-12-28 12:44:32,434 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:44:32] "[31m[1mGET /notifications/get_notifications HTTP/1.1[0m" 429 -
+2026-12-28 12:46:35,382 [INFO] database: Initializing MySQL connection pool...
+2026-12-28 12:46:35,448 [INFO] mysql.connector: package: mysql.connector.plugins
+2026-12-28 12:46:35,448 [INFO] mysql.connector: plugin_name: mysql_native_password
+2026-12-28 12:46:35,448 [INFO] mysql.connector: AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-28 12:46:35,467 [INFO] database: Database connection pool initialized successfully.
+2026-12-28 12:46:36,780 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-28 12:46:36,781 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-12-28 12:46:37,029 [WARNING] Invoice_scanner.ocr_engine: PaddleOCR unavailable: No module named 'setuptools' — scanned images will not be OCR'd
+2026-12-28 12:46:37,029 [INFO] Invoice_scanner.controller: PaddleOCR warmed up
+2026-12-28 12:46:38,474 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:46:38,630 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "GET /dashboard/ HTTP/1.1" 200 -
+2026-12-28 12:46:38,658 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-28 12:46:38,659 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-28 12:46:38,670 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+2026-12-28 12:46:38,952 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:46:48,930 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:46:56,678 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:46:59,449 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:46:59] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:09,443 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:19,467 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:29,444 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:39,456 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:49,464 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:47:56,680 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:47:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:48:49,445 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:48:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:48:56,772 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:48:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:48:57,773 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:48:57] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:48:57,921 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:48:57] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:48:58,669 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:48:58] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-12-28 12:49:10,831 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:10] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:49:10,977 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:10] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:49:11,306 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:11] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-28 12:49:11,490 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:11] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-12-28 12:49:21,233 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:21] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:49:21,346 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:21] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:49:21,519 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:21] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-28 12:49:49,435 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:49:56,767 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:49:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:50:39,801 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:39] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:50:39,955 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:39] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:50:40,233 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:40] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-28 12:50:41,839 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:41] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:50:42,202 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:42] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-28 12:50:46,881 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:46] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-28 12:50:47,156 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:47] "GET /auth/login?next=http://gulf-refold-yen.ngrok-free.dev/ HTTP/1.1" 200 -
+2026-12-28 12:50:48,917 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:48] "GET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1" 200 -
+2026-12-28 12:50:49,463 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:50:51,803 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:51] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-12-28 12:50:56,777 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:50:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:51:39,010 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:51:39] "POST /auth/login HTTP/1.1" 200 -
+2026-12-28 12:51:40,647 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:51:40] "[36mGET /uploads/logo_860e9cec7f5a4b9bb37ac5e43d7ca3c6.jpeg HTTP/1.1[0m" 304 -
+2026-12-28 12:51:49,446 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:51:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:51:56,726 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:51:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:51:58,912 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:51:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:09,454 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:19,448 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:29,431 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:39,459 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:49,450 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:56,880 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:52:59,443 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:52:59] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:53:49,548 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:53:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:53:56,808 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:53:56] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:54:09,328 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:54:16,737 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:16] "GET /dev/login HTTP/1.1" 200 -
+2026-12-28 12:54:16,817 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:16] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-12-28 12:54:30,060 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:30] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:54:39,455 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:54:49,458 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:54:59,433 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:54:59] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:09,461 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:19,457 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:29,453 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:38,926 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:48,926 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:55:58,920 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:55:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:08,924 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:08] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:18,928 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:18] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:28,926 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:28] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:38,933 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:38] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:48,915 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:48] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:56:58,916 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:56:58] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:09,456 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:09] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:19,456 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:19] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:29,449 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:29] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:39,440 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:39] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:49,457 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:49] "GET /notifications/get_notifications HTTP/1.1" 200 -
+2026-12-28 12:57:59,436 [INFO] werkzeug: 127.0.0.1 - - [28/Dec/2026 12:57:59] "GET /notifications/get_notifications HTTP/1.1" 200 -

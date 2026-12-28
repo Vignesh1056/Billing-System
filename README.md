@@ -38,16 +38,24 @@ A professional Flask + MySQL Billing, Point of Sale (POS), Inventory, HR, Delive
 - **XAMPP** (or any local MySQL server).
 
 ### 2. Create Virtual Environment & Install Dependencies
+The virtual environment (`.venv/`) is **not** committed to Git, so create it locally after cloning:
+
 ```powershell
-python -m venv .venv
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser  # one-time, PowerShell
-.venv\Scripts\activate
-pip install -r requirements.txt
+# Use Python 3.12 explicitly if multiple versions are installed
+py -3.12 -m venv .venv
+# Or, if Python 3.12 is your default `python`:
+# python -m venv .venv
+
+# Install dependencies (works even without activating .venv in PowerShell)
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+*(Optional activation if you prefer shorter commands: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once, then `.venv\Scripts\activate`.)*
 
 If using PaddleOCR, restore pinned numpy/scipy/opencv versions overwritten by `pdf2docx`:
 ```powershell
-pip install --force-reinstall --no-deps numpy==1.26.4 scipy==1.11.4 opencv-python==4.6.0.66 opencv-contrib-python==4.6.0.66
+.venv\Scripts\python.exe -m pip install --force-reinstall --no-deps numpy==1.26.4 scipy==1.11.4 opencv-python==4.6.0.66 opencv-contrib-python==4.6.0.66
 ```
 
 ### 3. Configure Environment Variables (`.env`)
@@ -143,10 +151,18 @@ Developer login is **never stored in the database** and returns **404** when dis
    - Disable again (`DEV_LOGIN_ENABLED=false`) when not actively debugging.
 
 ### 7. Set Up Ollama (Optional — Invoice Scanner LLM Fallback)
-```powershell
-ollama pull qwen2.5:3b-instruct
-```
-If Ollama is not running, the scanner falls back to regex extraction and marks results for review.
+1. Install Ollama from https://ollama.com/download.
+2. Start Ollama by launching the **Ollama** app from the Start Menu, or running:
+   ```powershell
+   ollama serve
+   ```
+3. Pull the required model (first time only):
+   ```powershell
+   ollama pull qwen2.5:3b-instruct
+   ```
+4. Verify it's running by opening **`http://localhost:11434`** (should show `Ollama is running`) or running `ollama list`.
+
+If Ollama is not running, the scanner still works on digital PDFs using regex extraction and marks results for review.
 
 ### 8. Run the Application
 ```powershell
@@ -156,7 +172,7 @@ The server starts at **`http://127.0.0.1:5000`** (opens automatically in your de
 
 - Sign in at **`/auth/login`** with any `users` or `employees` account (unified single form — no account-type toggle needed).
 - Restart Flask whenever you change `.env` settings (for example `DEV_LOGIN_ENABLED`).
-- A startup warning about `PaddleOCR unavailable` is safe to ignore unless you use image OCR in the Invoice Scanner.
+- If PaddleOCR logs `No module named 'setuptools'`, run `.venv\Scripts\python.exe -m pip install setuptools` and restart Flask.
 
 ---
 

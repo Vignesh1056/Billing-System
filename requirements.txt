@@ -37,6 +37,8 @@ pymupdf>=1.26.7,<2
 # scipy 1.12+ requires numpy 2.x, so pin to 1.11.4.
 # pdf2docx (pulled in by paddleocr) overwrites opencv and numpy — see README
 # for the mandatory force-reinstall step after pip install.
+# Python 3.12 venv does not include setuptools by default, and paddleocr 2.7.3 imports it
+setuptools
 paddlepaddle==2.6.2
 paddleocr==2.7.3
 numpy==1.26.4

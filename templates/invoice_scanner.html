@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set can_scan_invoices = current_user.has_permission('Purchases', 'can_add') %}
 {% block title %}Invoice Scanner{% endblock %}
 
 {% block extra_css %}
@@ -186,6 +187,10 @@
 {% endblock %}
 
 {% block content %}
+{% import '_view_only.html' as vo with context %}
+{% if not can_scan_invoices %}
+{{ vo.banner('Invoice Scanner (requires Purchases: Add)') }}
+{% endif %}
 <!-- Page Header -->
 <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
     <div>
@@ -225,13 +230,19 @@
             </div>
             <div class="scanner-panel-body">
                 <!-- Drop Zone -->
-                <div class="drop-zone mb-3" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <div class="drop-zone mb-3 {% if not can_scan_invoices %}opacity-50{% endif %}" id="dropZone"
+                     {% if can_scan_invoices %}onclick="document.getElementById('fileInput').click()"{% else %}style="cursor: not-allowed;" title="View-only: Purchases (Add) permission required"{% endif %}>
                     <i class="fas fa-cloud-upload-alt d-block mx-auto"></i>
+                    {% if can_scan_invoices %}
                     <p class="fw-semibold mb-1" style="color: var(--text-main);">Drag & drop files here</p>
                     <p>or <span class="browse-link">browse to upload</span></p>
                     <p class="mt-2" style="font-size:0.75rem;">Supports PDF, images, Excel, and CSV files</p>
+                    {% else %}
+                    <p class="fw-semibold mb-1" style="color: var(--text-main);">Scanning disabled (View-Only)</p>
+                    <p class="mb-0" style="font-size:0.75rem;">Sign in as Manager or Inventory Staff to upload and scan invoices.</p>
+                    {% endif %}
                 </div>
-                <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.xls,.xlsx,.xlsm,.csv" class="d-none">
+                <input type="file" id="fileInput" multiple accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.xls,.xlsx,.xlsm,.csv" class="d-none" {% if not can_scan_invoices %}disabled{% endif %}>
 
                 <!-- File Queue -->
                 <div id="fileQueue"></div>
@@ -344,6 +355,7 @@
 {% block extra_js %}
 <script>
 const CSRF = $('meta[name="csrf-token"]').attr('content');
+const CAN_SCAN = {{ 'true' if can_scan_invoices else 'false' }};
 
 let fileQueue = [];       // {file, id, status, jobId}
 let resultCount = 0;
@@ -366,6 +378,10 @@ document.getElementById('fileInput').addEventListener('change', e => {
 });
 
 function addFiles(files) {
+    if (!CAN_SCAN) {
+        if (window.showViewOnlyNotice) window.showViewOnlyNotice('Scanning invoices requires Purchases (Add) permission.');
+        return;
+    }
     const allowed = ['pdf','png','jpg','jpeg','bmp','tif','tiff','xls','xlsx','xlsm','csv'];
     files.forEach(f => {
         const ext = f.name.split('.').pop().toLowerCase();
@@ -445,7 +461,13 @@ async function processFile(item) {
             body: fd
         });
         const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'Upload failed');
+        if (res.status === 403) {
+            setFileStatus(item.id, 'error', 'View-only access', 0);
+            item.status = 'error';
+            if (window.showViewOnlyNotice) window.showViewOnlyNotice(data.message);
+            return;
+        }
+        if (!data.success) throw new Error(data.error || data.message || 'Upload failed');
         jobId = data.job_id;
         item.jobId = jobId;
     } catch (e) {

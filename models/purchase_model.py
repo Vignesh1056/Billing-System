@@ -200,15 +200,17 @@ class PurchaseModel:
 
     @staticmethod
     def get_pending_approvals():
+        from utils.tenant import table_has_column
         tc, tp = scoped_where_sql("purchases", alias="p", include_branch=True)
+        ts_col = "p.created_at" if table_has_column("purchases", "created_at") else "p.purchase_date"
         query = f"""
             SELECT p.id, p.purchase_number, p.grand_total, p.created_by,
-                   p.created_by_type, p.approval_status, p.created_at,
+                   p.created_by_type, p.approval_status, {ts_col} AS created_at,
                    s.name AS supplier_name
             FROM purchases p
             LEFT JOIN suppliers s ON s.id = p.supplier_id
             WHERE p.approval_status = 'Pending'{tc}
-            ORDER BY p.created_at ASC
+            ORDER BY {ts_col} ASC
         """
         return Database.fetch_all(query, tuple(tp))
 

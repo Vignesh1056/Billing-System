@@ -103,14 +103,13 @@
 <!-- Create / Onboard Company Modal -->
 <div class="modal fade" id="createCompanyModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
+        <form method="POST" action="{{ url_for('superadmin.create_company') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-header">
                 <h5 class="modal-title">Onboard New Company</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form method="POST" action="{{ url_for('superadmin.create_company') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-body">
+            <div class="modal-body">
                     <div class="surface-subtle rounded p-3 mb-3">
                         <div class="fw-semibold small text-uppercase text-muted mb-2">1. Company Details</div>
                         <div class="row g-2">
@@ -187,13 +186,12 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create Company</button>
-                </div>
-            </form>
-        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Create Company</button>
+            </div>
+        </form>
     </div>
 </div>
 

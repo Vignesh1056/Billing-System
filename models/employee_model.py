@@ -50,6 +50,12 @@ class EmployeeModel:
         return Database.fetch_all(query, tuple(tp))
 
     @classmethod
+    def get_employee_by_id_unscoped(cls, emp_id):
+        """Unscoped lookup used by Flask-Login user_loader (avoids recursive current_user access)."""
+        query = "SELECT * FROM employees WHERE id = %s"
+        return Database.fetch_one(query, (emp_id,))
+
+    @classmethod
     def get_employee_by_id(cls, emp_id):
         tc, tp = scoped_where_sql("employees", include_branch=True)
         query = f"SELECT * FROM employees WHERE id = %s{tc}"

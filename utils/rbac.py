@@ -138,10 +138,10 @@ ROUTE_PERMISSIONS = {
     "settings.system": ("System Settings", "can_view"),
     "settings.session_timeout": ("Session Timeout", "can_view"),
     "notifications.get_notifications": ("Dashboard", "can_view"),
-    "notifications.mark_read": ("Dashboard", "can_edit"),
-    "notifications.read_all": ("Dashboard", "can_edit"),
-    "notifications.clear_all": ("Dashboard", "can_edit"),
-    "notifications.delete": ("Dashboard", "can_edit"),
+    "notifications.mark_read": ("Dashboard", "can_view"),
+    "notifications.read_all": ("Dashboard", "can_view"),
+    "notifications.clear_all": ("Dashboard", "can_view"),
+    "notifications.delete": ("Dashboard", "can_view"),
     "notifications.count": ("Dashboard", "can_view"),
     "notifications.settings": ("Dashboard", "can_edit"),
     "invoice_scanner.index": ("Invoice Scanner", "can_view"),
@@ -212,6 +212,12 @@ def enforce_route_permission():
     endpoint = request.endpoint
     if endpoint == "static" or request.path == "/favicon.ico":
         return None
+    if endpoint == "uploaded_file" and request.method == "GET":
+        # Allow public branding assets (company logo/favicon) on the login page
+        # without redirecting unauthenticated requests back to /auth/login.
+        filename = (request.view_args or {}).get("filename", "")
+        if filename.startswith(("logo_", "favicon_")) and ".." not in filename and "/" not in filename and "\\" not in filename:
+            return None
     if endpoint in ("dev.login", "dev.logout", "dev.console"):
         return None
     if current_user.is_authenticated and getattr(current_user, "is_developer", False):
@@ -244,7 +250,7 @@ def enforce_route_permission():
             abort(403)
         return None
     if endpoint in (
-        "auth.logout", "auth.logout_auto", "auth.keep_alive",
+        "index", "auth.logout", "auth.logout_auto", "auth.keep_alive",
         "profile.index", "profile.update_info", "profile.update_password",
         "profile.upload_picture", "reports.hub",
     ):
@@ -254,12 +260,21 @@ def enforce_route_permission():
     policy = route_permission(endpoint, request.method, request.view_args)
     if policy is None:
         if not current_user.is_authenticated:
+            if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.path.startswith(("/notifications/", "/reports/api/")):
+                from flask import jsonify
+                return jsonify({"success": False, "message": "Authentication required."}), 401
             return redirect(url_for("auth.login", next=request.url))
         abort(403)
     if not current_user.is_authenticated:
+        if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest" or request.path.startswith(("/notifications/", "/reports/api/")):
+            from flask import jsonify
+            return jsonify({"success": False, "message": "Authentication required."}), 401
         return redirect(url_for("auth.login", next=request.url))
     module, action = policy
     if not current_user.has_permission(module, action):
+        if endpoint == "dashboard.index" and request.method == "GET":
+            from routes.auth import _landing_page
+            return redirect(_landing_page())
         current_app.logger.warning(
             "Permission denied for user %s on %s (%s)",
             current_user.get_id(),

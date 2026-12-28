@@ -102,7 +102,7 @@ def check_dev_gate():
 
 
 @dev_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("3 per minute")
+@limiter.limit("3 per minute", methods=["POST"])
 def login():
     if current_user.is_authenticated and getattr(current_user, "is_developer", False):
         return redirect(url_for("dev.console"))

@@ -158,13 +158,12 @@
 <!-- Generate Payroll Modal -->
 <div class="modal fade" id="generatePayrollModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg rounded-4">
+        <form action="{{ url_for('employees.generate_payroll') }}" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-header border-bottom-0 pb-0">
                 <h5 class="modal-title fw-bold">Generate Payroll</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ url_for('employees.generate_payroll') }}" method="POST">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-body">
                     {% if employees %}
                     <div class="mb-3">
@@ -227,8 +226,7 @@
                     <button type="submit" class="btn btn-primary">Generate Payslip</button>
                     {% endif %}
                 </div>
-            </form>
-        </div>
+        </form>
     </div>
 </div>
 {% endblock %}

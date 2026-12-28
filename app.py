@@ -70,7 +70,7 @@ def create_app():
         if str(user_id).startswith('EMP_'):
             from models.employee_model import EmployeeModel
             real_id = user_id.replace('EMP_', '')
-            emp_data = EmployeeModel.get_employee_by_id(real_id)
+            emp_data = EmployeeModel.get_employee_by_id_unscoped(real_id)
             if emp_data:
                 return EmployeeUser(emp_data)
         else:
@@ -122,7 +122,11 @@ def create_app():
     
     @app.route('/')
     def index():
-        return redirect(url_for('dashboard.index'))
+        from flask_login import current_user
+        if not current_user.is_authenticated:
+            return redirect(url_for('auth.login'))
+        from routes.auth import _landing_page
+        return redirect(_landing_page())
         
     @app.route('/uploads/<filename>')
     def uploaded_file(filename):
@@ -216,8 +220,7 @@ def create_app():
                     {"name": "WhatsApp Settings", "route": "settings.whatsapp", "module": "WhatsApp Settings"},
                     {"name": "Backup & Restore", "route": "dashboard.backup", "module": "Backup & Restore"},
                     {"name": "System Settings", "route": "settings.system", "module": "System Settings"},
-                    {"name": "Session Timeout", "route": "settings.session_timeout", "module": "Session Timeout"},
-                    {"name": "Roles & Permissions", "route": "dashboard.roles", "module": "Roles & Permissions"}
+                    {"name": "Session Timeout", "route": "settings.session_timeout", "module": "Session Timeout"}
                 ]
             }
         ]

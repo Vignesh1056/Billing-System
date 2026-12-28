@@ -494,7 +494,7 @@
             $.post("{{ url_for('notifications.clear_all') }}", fetchNotifications);
         };
 
-        {% if not current_user.is_super_admin %}
+        {% if not current_user.is_super_admin and current_user.has_permission('Dashboard', 'can_view') %}
         fetchNotifications();
         setInterval(fetchNotifications, 10000);
         {% endif %}

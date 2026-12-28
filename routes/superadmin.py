@@ -63,7 +63,8 @@ def create_admin():
     if len(password) < 8:
         flash("Password must be at least 8 characters.", "danger")
         return redirect(url_for("superadmin.admins"))
-    if UserModel.get_user_by_username(username):
+    from models.employee_model import EmployeeModel
+    if UserModel.get_user_by_username(username) or EmployeeModel.get_employee_by_username(username):
         flash(f"Username '{username}' is already taken.", "warning")
         return redirect(url_for("superadmin.admins"))
     if company_id is not None and TenantModel._has_table("companies"):

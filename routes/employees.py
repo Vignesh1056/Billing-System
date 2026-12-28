@@ -33,18 +33,41 @@ def _parse_amount(value, label):
         raise ValueError(f"{label} is above the maximum supported amount.")
     return amount
 
+def _is_privileged_role(role_id):
+    if not role_id or not str(role_id).isdigit():
+        return False
+    rid = int(role_id)
+    if UserModel.is_super_admin_role(rid) or UserModel.is_protected_role(rid):
+        return True
+    role_name = (UserModel.get_role_name(rid) or '').strip().lower()
+    return role_name in ('admin', 'super admin')
+
+
+def _assignable_employee_roles():
+    """Returns only non-admin operational roles assignable via HR Employee Management."""
+    allowed = []
+    for role in UserModel.get_roles() or []:
+        if _is_privileged_role(role.get('id')):
+            continue
+        name = (role.get('role_name') or '').strip().lower()
+        if name in ('admin', 'super admin'):
+            continue
+        allowed.append(role)
+    return allowed
+
+
 @employee_bp.route('/')
 @login_required
-@permission_required('Human Resources', 'can_view')
+@permission_required('Employee Details', 'can_view')
 def index():
     employees = EmployeeModel.get_all_employees()
-    roles = UserModel.get_roles()
+    roles = _assignable_employee_roles()
     
     return render_template('employees.html', employees=employees, roles=roles)
 
 @employee_bp.route('/generate_id', methods=['GET'])
 @login_required
-@permission_required('Human Resources', 'can_add')
+@permission_required('Employee Details', 'can_add')
 def generate_id():
     try:
         from models.company_model import CompanyModel
@@ -58,7 +81,7 @@ def generate_id():
 
 @employee_bp.route('/add', methods=['POST'])
 @login_required
-@permission_required('Human Resources', 'can_add')
+@permission_required('Employee Details', 'can_add')
 def add_employee():
     try:
         data = request.form
@@ -66,7 +89,7 @@ def add_employee():
         mobile = data.get('phone')
         email = data.get('email')
         address = data.get('address')
-        username = data.get('username')
+        username = (data.get('username') or '').strip()
         password = data.get('password')
         role_id = data.get('role_id')
         joining_date = data.get('joining_date')
@@ -74,9 +97,12 @@ def add_employee():
         
         login_enabled = 'Yes' if data.get('login_enabled') == 'on' else 'No'
         status = data.get('status', 'Active')
+
+        if _is_privileged_role(role_id):
+            flash("Admin and Super Admin accounts can only be created by a Super Admin.", "danger")
+            return redirect(url_for('employees.index'))
         
-        existing = EmployeeModel.get_employee_by_username(username)
-        if existing and username:
+        if username and (EmployeeModel.get_employee_by_username(username) or UserModel.get_user_by_username(username)):
             flash(f"Username {username} already exists.", "danger")
             return redirect(url_for('employees.index'))
             
@@ -118,7 +144,7 @@ def add_employee():
 
 @employee_bp.route('/get/<int:id>', methods=['GET'])
 @login_required
-@permission_required('Human Resources', 'can_view')
+@permission_required('Employee Details', 'can_view')
 def get_employee(id):
     emp = EmployeeModel.get_employee_by_id(id)
     if emp:
@@ -127,7 +153,7 @@ def get_employee(id):
 
 @employee_bp.route('/edit/<int:id>', methods=['POST'])
 @login_required
-@permission_required('Human Resources', 'can_edit')
+@permission_required('Employee Details', 'can_edit')
 def edit_employee(id):
     try:
         data = request.form
@@ -135,7 +161,7 @@ def edit_employee(id):
         name = data.get('name')
         mobile = data.get('phone')
         email = data.get('email')
-        username = data.get('username')
+        username = (data.get('username') or '').strip()
         role_id = data.get('role_id')
         department = data.get('department', 'General')
         status = data.get('status', 'Active')
@@ -149,6 +175,15 @@ def edit_employee(id):
         if not target:
             flash("Employee not found.", "danger")
             return redirect(url_for('employees.index'))
+
+        if _is_privileged_role(role_id) or _is_privileged_role(target.get('role')):
+            flash("Admin and Super Admin accounts can only be managed by a Super Admin.", "danger")
+            return redirect(url_for('employees.index'))
+
+        if username and username != (target.get('username') or ''):
+            if EmployeeModel.get_employee_by_username(username) or UserModel.get_user_by_username(username):
+                flash(f"Username {username} already exists.", "danger")
+                return redirect(url_for('employees.index'))
             
         success = EmployeeModel.update_employee(
             id, emp_id, name, username, email, mobile, role_id, department, status, login_enabled,
@@ -171,7 +206,7 @@ def edit_employee(id):
 
 @employee_bp.route('/toggle_status/<int:id>', methods=['POST'])
 @login_required
-@permission_required('Human Resources', 'can_edit')
+@permission_required('Employee Details', 'can_edit')
 def toggle_status(id):
     try:
         if hasattr(current_user, 'real_id') and str(id) == str(current_user.real_id):
@@ -205,7 +240,7 @@ def toggle_status(id):
 
 @employee_bp.route('/delete/<int:id>', methods=['DELETE'])
 @login_required
-@permission_required('Human Resources', 'can_delete')
+@permission_required('Employee Details', 'can_edit')
 def delete_employee(id):
     try:
         if hasattr(current_user, 'real_id') and str(id) == str(current_user.real_id):

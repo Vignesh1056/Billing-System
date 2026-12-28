@@ -131,79 +131,63 @@ class DeveloperUser(UserMixin):
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     if current_user.is_authenticated:
         return redirect(_landing_page())
 
-    login_type = request.args.get('login_type', 'Administrator')
-    if login_type not in ('Administrator', 'Employee'):
-        login_type = 'Administrator'
-        
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
-        remember = True if request.form.get('remember') else False
-        login_type = request.form.get('login_type', 'Administrator')
-        if login_type not in ('Administrator', 'Employee'):
-            login_type = 'Administrator'
-        
-        if login_type == 'Employee':
-            auth_result = EmployeeModel.authenticate(username, password)
-            if auth_result['status'] == 'success':
-                user_obj = EmployeeUser(auth_result['user'])
-                
-                # Secure Session Rotation
-                session.clear() 
-                
-                login_user(user_obj, remember=remember)
-                session['role'] = user_obj.role
-                
-                history_id = LoginHistoryModel.log_login(user_obj.real_id, user_obj.name or user_obj.username, user_obj.role)
-                session['history_id'] = history_id
-                
-                AuditLogModel.log_action(user_obj.real_id, username, "Employee logged in successfully")
-                
-                flash(f"Welcome back, {user_obj.name}!", "success")
-                return redirect(_landing_page())
-            else:
-                if auth_result['status'] == 'locked':
-                    flash(auth_result['message'], "danger")
-                else:
-                    flash(auth_result['message'], "danger")
-                return redirect(url_for('auth.login', login_type='Employee'))
-        else:
-            # UserModel.authenticate handles brute force, locking, and audit logs internally
+        username = (request.form.get('username') or '').strip()
+        password = request.form.get('password') or ''
+        remember = bool(request.form.get('remember'))
+
+        # Unified login: check `users` first; only check `employees` if the
+        # username does not exist in `users` (prevents locked/wrong-password
+        # user accounts from falling through to the employees table).
+        user_record = UserModel.get_user_by_username(username) if username else None
+
+        if user_record:
             auth_result = UserModel.authenticate(username, password)
-            
             if auth_result['status'] == 'success':
                 user_obj = User(auth_result['user'])
-                
-                # Secure Session Rotation
-                session.clear() # Prevent session fixation
-                
+                session.clear()
                 login_user(user_obj, remember=remember)
                 session['role'] = user_obj.role
                 logger.info(f"User {username} logged in successfully.")
-                
-                # Log history
+
                 history_id = LoginHistoryModel.log_login(int(user_obj.id), user_obj.name or user_obj.username, user_obj.role)
                 if history_id:
                     session['history_id'] = history_id
-                
 
                 next_page = request.args.get('next', '')
                 parsed_next = urlparse(next_page)
                 if next_page and not parsed_next.scheme and not parsed_next.netloc and next_page.startswith('/') and not next_page.startswith('//'):
                     return redirect(next_page)
                 return redirect(_landing_page())
-                
-            elif auth_result['status'] == 'locked':
-                flash(auth_result['message'], 'danger')
-            else:
-                flash(auth_result['message'], 'danger')
-            
-    return render_template('login.html', login_type=login_type)
+            flash(auth_result['message'], 'danger')
+        else:
+            auth_result = EmployeeModel.authenticate(username, password)
+            if auth_result['status'] == 'success':
+                user_obj = EmployeeUser(auth_result['user'])
+                session.clear()
+                login_user(user_obj, remember=remember)
+                session['role'] = user_obj.role
+
+                history_id = LoginHistoryModel.log_login(user_obj.real_id, user_obj.name or user_obj.username, user_obj.role)
+                if history_id:
+                    session['history_id'] = history_id
+
+                AuditLogModel.log_action(user_obj.real_id, username, "Employee logged in successfully")
+                flash(f"Welcome back, {user_obj.name}!", "success")
+
+                next_page = request.args.get('next', '')
+                parsed_next = urlparse(next_page)
+                if next_page and not parsed_next.scheme and not parsed_next.netloc and next_page.startswith('/') and not next_page.startswith('//'):
+                    return redirect(next_page)
+                return redirect(_landing_page())
+            flash(auth_result['message'], 'danger')
+
+    return render_template('login.html')
 
 @auth_bp.route('/logout')
 @login_required
@@ -248,7 +232,7 @@ def unlock_user(user_id):
     return {"status": "success", "message": "User unlocked"}
 
 @auth_bp.route('/forgot-password', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def forgot_password():
     if request.method == 'POST':
         # Simple placeholder for forgot password logic.

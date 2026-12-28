@@ -91,7 +91,7 @@
             {% if current_user.has_permission('Delivery & Logistics', 'can_add') or not current_user.has_permission('Delivery & Logistics', 'can_view_all') %}
             <div class="col-12">
                 <span class="text-muted small d-block">Items</span>
-                {% for item in selected_delivery.items or [] %}
+                {% for item in selected_delivery.get('items') or [] %}
                 <span class="me-2">{{ item.product_name }} × {{ item.quantity }}</span>
                 {% else %}<span>—</span>{% endfor %}
             </div>

@@ -14,10 +14,11 @@ A professional Flask + MySQL Billing, Point of Sale (POS), Inventory, HR, Delive
 - **Reports Hub (`/reports/hub`)**: Unified 10-section reporting hub (Dashboard, Sales, Purchases, Stock, GST, Profit & Loss, Customers, Suppliers, Employees, Delivery) with charts, filters, search, sorting, pagination, branch filter, and CSV/Excel/PDF exports.
 - **Invoice Scanner**: Automated invoice extraction using PaddleOCR with optional local Ollama LLM fallback.
 - **Multi-Company & Multi-Branch**: Single MySQL database isolated by `company_id` with location-level `branch_id` differentiation and branch-locked user support.
-- **Role-Based Access Control**: Granular module permissions (`can_view`, `can_add`, `can_edit`, `can_delete`, `can_void`, `can_approve`, `can_view_all`, `can_view_cost`) with calm View-Only banners and disabled write controls for read-only roles.
-- **Super Admin Panel**: Separate oversight tier managing companies (onboarding + HQ branch + initial Admin), Admin accounts, audit logs, and `Admin` role permissions only.
+- **Role-Based Access Control**: Granular module permissions (`can_view`, `can_add`, `can_edit`, `can_delete`, `can_void`, `can_approve`, `can_view_all`, `can_view_cost`) with calm View-Only banners, disabled write controls, and automatic landing-page redirects for roles without Dashboard access.
+- **Unified Login (`/auth/login`)**: Single Username + Password form for both system accounts (`users`) and staff/driver logins (`employees`) — no separate Administrator/Employee tab toggle. Cross-table username checks prevent collisions, and `Admin` / `Super Admin` cannot be created from HR → Employee Details.
+- **Super Admin Panel**: Separate oversight tier managing companies (onboarding + HQ branch + initial Admin), Admin accounts, audit logs, and **Admin Permissions** (sole entry point for `dashboard.roles`, edits only the `Admin` role).
 - **Developer Diagnostics (`/dev/login`)**: Isolated `.env`-configured read-only console (`/dev/console`) for health, logs, schema, and security inspection (disabled by default).
-- **Security & Operations**: `bcrypt` password hashing, CSRF protection, rate limiting, brute-force account lockout, prepared SQL statements, and database backup/restore.
+- **Security & Operations**: `bcrypt` password hashing, CSRF protection, `POST`-only login rate limiting, brute-force account lockout, prepared SQL statements, personal notification inbox clearing (even for view-only Admin), and database backup/restore.
 
 ---
 
@@ -50,7 +51,11 @@ pip install --force-reinstall --no-deps numpy==1.26.4 scipy==1.11.4 opencv-pytho
 ```
 
 ### 3. Configure Environment Variables (`.env`)
-Copy `.env.example` to `.env` and fill in your local values (never commit `.env`):
+Copy `.env.example` to `.env` (never commit `.env`) and fill in your local values:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```env
 DB_HOST=localhost
@@ -81,8 +86,9 @@ DEV_SESSION_MINUTES=15
 ```
 
 ### 4. Set Up Database & Run Migrations
-1. Start **MySQL** in XAMPP and import the base SQL schema into `billing_system_db_v2` (matching `DB_NAME` in `.env`).
-2. Run the idempotent migrations in order:
+1. Start **MySQL** (and Apache if using phpMyAdmin) in XAMPP.
+2. Open `http://localhost/phpmyadmin/`, create a database named **`billing_system_db_v2`** (matching `DB_NAME` in `.env`), and import **`database/billing_system_db_v2.sql`** *(do not import the legacy `billing_system_db(OLD).sql` file)*.
+3. Run the idempotent migrations in order from the project root:
 
 ```powershell
 # RBAC roles and permissions
@@ -146,7 +152,11 @@ If Ollama is not running, the scanner falls back to regex extraction and marks r
 ```powershell
 .venv\Scripts\python.exe app.py
 ```
-The server starts at `http://127.0.0.1:5000`.
+The server starts at **`http://127.0.0.1:5000`** (opens automatically in your default browser).
+
+- Sign in at **`/auth/login`** with any `users` or `employees` account (unified single form — no account-type toggle needed).
+- Restart Flask whenever you change `.env` settings (for example `DEV_LOGIN_ENABLED`).
+- A startup warning about `PaddleOCR unavailable` is safe to ignore unless you use image OCR in the Invoice Scanner.
 
 ---
 

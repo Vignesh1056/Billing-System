@@ -156,37 +156,6 @@
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
         }
 
-        .role-selector {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            padding: 0.25rem;
-            background-color: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            margin-bottom: 1rem;
-        }
-
-        .role-option {
-            padding: 0.5rem 0.75rem;
-            text-align: center;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--text-muted);
-            transition: background-color 150ms ease, color 150ms ease;
-            border: none;
-            background: transparent;
-        }
-
-        .role-option.active {
-            background-color: var(--bg-panel);
-            color: var(--text-main);
-            font-weight: 600;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-        }
-
         .form-label {
             font-size: 0.8rem;
             font-weight: 600;
@@ -298,7 +267,7 @@
             <div class="auth-card">
                 <div class="mb-4">
                     <h2 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Sign in</h2>
-                    <p class="small mb-0" style="color: var(--text-muted);">Enter your credentials to continue.</p>
+                    <p class="small mb-0" style="color: var(--text-muted);">Enter your username and password to continue.</p>
                 </div>
 
                 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -312,18 +281,8 @@
                   {% endif %}
                 {% endwith %}
 
-                <div class="role-selector" role="tablist" aria-label="Account type">
-                    <button type="button" class="role-option {% if login_type == 'Administrator' %}active{% endif %}" onclick="selectRole('Administrator', this)">
-                        <i class="fas fa-user-shield me-1"></i> Administrator
-                    </button>
-                    <button type="button" class="role-option {% if login_type == 'Employee' %}active{% endif %}" onclick="selectRole('Employee', this)">
-                        <i class="fas fa-user-tie me-1"></i> Employee
-                    </button>
-                </div>
-
                 <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="hidden" name="login_type" id="loginType" value="{{ login_type }}">
 
                     <div class="mb-3">
                         <label class="form-label" for="usernameField">Username</label>
@@ -357,10 +316,6 @@
                         <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                     </button>
                 </form>
-
-                <p class="small text-center mt-3 mb-0" style="color: var(--text-muted);">
-                    Employee accounts must sign in with the Employee tab.
-                </p>
             </div>
         </main>
     </div>
@@ -393,16 +348,6 @@
             pwdInput.type = isHidden ? 'text' : 'password';
             icon.classList.toggle('fa-eye', !isHidden);
             icon.classList.toggle('fa-eye-slash', isHidden);
-        }
-
-        function selectRole(role, element) {
-            document.querySelectorAll('.role-option').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-            document.getElementById('loginType').value = role;
-
-            const userField = document.getElementById('usernameField');
-            userField.placeholder = role === 'Administrator' ? 'Enter admin username' : 'Enter employee username';
-            userField.focus();
         }
 
         document.getElementById('loginForm').addEventListener('submit', function() {

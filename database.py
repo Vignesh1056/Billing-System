@@ -100,28 +100,28 @@ class Database:
             cursor = conn.cursor()
             cursor.execute(query, params or ())
             conn.commit()
-            
-            # For transaction queries, we might want to return lastrowid or rowcount
             last_id = cursor.lastrowid
             affected_rows = cursor.rowcount
-            
-            cursor.close()
-            conn.close()
-            
-            # Return last_id if it exists, otherwise affected rows count
             return last_id if last_id else affected_rows
         except mysql.connector.Error as err:
             logger.error(f"SQL Execution Error: Query: {query} | Error: {err}")
             if conn:
                 try:
                     conn.rollback()
-                except:
+                except Exception:
                     pass
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
             raise err
+        finally:
+            if cursor:
+                try:
+                    cursor.close()
+                except Exception:
+                    pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     @classmethod
     def fetch_all(cls, query, params=None):
@@ -132,17 +132,21 @@ class Database:
             conn = cls.get_connection()
             cursor = conn.cursor(dictionary=True)
             cursor.execute(query, params or ())
-            results = cursor.fetchall()
-            cursor.close()
-            conn.close()
-            return results
+            return cursor.fetchall()
         except mysql.connector.Error as err:
             logger.error(f"SQL FetchAll Error: Query: {query} | Error: {err}")
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
             return []
+        finally:
+            if cursor:
+                try:
+                    cursor.close()
+                except Exception:
+                    pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     @classmethod
     def fetch_one(cls, query, params=None):
@@ -153,17 +157,21 @@ class Database:
             conn = cls.get_connection()
             cursor = conn.cursor(dictionary=True)
             cursor.execute(query, params or ())
-            result = cursor.fetchone()
-            cursor.close()
-            conn.close()
-            return result
+            return cursor.fetchone()
         except mysql.connector.Error as err:
             logger.error(f"SQL FetchOne Error: Query: {query} | Error: {err}")
-            if cursor:
-                cursor.close()
-            if conn:
-                conn.close()
             return None
+        finally:
+            if cursor:
+                try:
+                    cursor.close()
+                except Exception:
+                    pass
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     @classmethod
     def execute_transaction(cls, statements):

@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}Products Management{% endblock %}
-
-{% block content %}
-{% import '_view_only.html' as vo with context %}
 {% set can_add_product = current_user.has_permission('Products', 'can_add') %}
 {% set can_edit_product = current_user.has_permission('Products', 'can_edit') %}
 {% set can_delete_product = current_user.has_permission('Products', 'can_delete') %}
 {% set can_view_product_cost = current_user.has_permission('Products', 'can_view_cost') %}
+
+{% block title %}Products Management{% endblock %}
+
+{% block content %}
+{% import '_view_only.html' as vo with context %}
 {% if not can_add_product and not can_edit_product and not can_delete_product %}
 {{ vo.banner('Products') }}
 {% endif %}
@@ -325,6 +326,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if can_edit_product or can_delete_product %}
 <script>
     document.addEventListener('click', function(e) {
         const editBtn = e.target.closest('.btn-edit-product');
@@ -404,4 +406,5 @@
         }
     });
 </script>
+{% endif %}
 {% endblock %}
